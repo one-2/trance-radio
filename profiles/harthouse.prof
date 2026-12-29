@@ -19,10 +19,11 @@ chords = 0 0 0 4M
 chords = 0 0 b1M 0
 chords = 0 b1M 0 4M
 
+limiter = 22
 [section intro]
 units = 2 3
 play = kick hats@1 clap@2 seq@1 bass@2
-lpf = 28 50
+lpf = 58 90
 
 [section build]
 units = 2 2
@@ -45,9 +46,9 @@ delay_wet = 50
 units = 1 2
 key_shift = 1 6
 play = seq seq2@last pad
-lpf = 20 80
+lpf = 60 C0
 crash = on
-pad_vol = 30
+pad_vol = 58
 reverb_wet = 70
 delay_wet = 80
 
@@ -68,7 +69,7 @@ ghost = 12
 
 [part bass]
 pattern = -.x.-.x.-.x.-.x.
-pattern = -..x-..x-..x-..x
+pattern = -.x.-.x.-.x.-.xx
 low = 33
 vol = 7F
 
@@ -94,7 +95,7 @@ lengths = 16 12
 evolve = on
 
 [part pad]
-low = 48
+low = 55
 kind = triad
 
 [inst kick]
@@ -168,18 +169,18 @@ ENVMOD = B0
 ACCENT = D0
 DIST = 60
 pan = 60
-low_cut = 150
+low_cut = 90
 
 [inst pad]
 type = POLY
-volume = 30
+volume = 40
 reverb = 60
 SWITCH = 10
 CUTOFF = 50
 ATK = 60
 SUS = C0
 REL = 30
-low_cut = 300
+low_cut = 200
 bell = 3500 -5
 
 [inst lead]
@@ -199,7 +200,7 @@ ENVMOD = 90
 ACCENT = C0
 DIST = 30
 pan = A0
-low_cut = 150
+low_cut = 90
 
 [vary]
 seq.CUTOFF = 30 60
@@ -219,8 +220,8 @@ delay_time = 10
 delay_feedback = 60 88
 delay_tone = 90
 delay_reverb = 10
-reverb_low_cut = 200
+reverb_low_cut = 500
 reverb_high_cut = 6000
-delay_low_cut = 200
+delay_low_cut = 500
 delay_high_cut = 4000
 reverb_pre = 25

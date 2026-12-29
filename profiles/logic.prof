@@ -19,6 +19,7 @@ chords = 0 0 0 4M
 chords = 0 0 5 4M
 chords = 0 6m 0 4M
 
+limiter = 63
 [section intro]
 units = 1 2
 play = pad stab hats@1 lead@1 bass@1
@@ -50,7 +51,7 @@ play = pad lead hats seq
 crash = on
 pad_hold = on
 pad_vol = 48
-lpf = 40 90
+lpf = 60 A0
 reverb_wet = 90
 
 [part kick]
@@ -71,9 +72,9 @@ vol = 4C
 ghost = 8
 
 [part bass]
-pattern = -.x.-..x-.x.-..o
-pattern = -.x.-.x.-..b-.5.
-pattern = -..x-.x.-..x-.o.
+pattern = -.x.-.x.-.xx-.o.
+pattern = -.x.-.x.-.x.-.b5
+pattern = -.xx-.x.-.x.-.o.
 low = 33
 vol = 6C
 
@@ -167,12 +168,12 @@ low_cut = 200
 
 [inst bass]
 type = FM
-volume = 98
+volume = C0
 mod_ratio = 100
 mod_level = 70
 mod_rate = 99 55 30 70
 mod_env = 99 60 0 0
-car_rate = 99 40 30 70
+car_rate = 99 40 30 85
 car_env = 99 85 70 0
 feedback = 3
 low_cut = 35
@@ -203,7 +204,7 @@ ATK = 20
 DEC = 48
 SUS = A0
 REL = 30
-low_cut = 300
+low_cut = 200
 bell = 3500 -5
 
 [inst lead]

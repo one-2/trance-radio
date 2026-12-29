@@ -17,6 +17,7 @@ chords = 0 0 3 0
 chords = 0 0 6 6
 chords = 0 5 0 6
 
+limiter = E0
 [section intro]
 units = 2 3
 play = pad bass lead@1 seq@last
@@ -149,10 +150,10 @@ low_cut = 200
 
 [inst bass]
 type = POLY
-volume = 70
+volume = 90
 reverb = 60
 SWITCH = 10
-SUB = 20
+SUB = 00
 CUTOFF = 38
 ATK = 50
 SUS = FF
@@ -191,7 +192,7 @@ REL = 68
 RATE = 40
 DELAY = 40
 LFODCO = 20
-low_cut = 300
+low_cut = 200
 bell = 3500 -5
 
 [inst lead]

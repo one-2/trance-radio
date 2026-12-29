@@ -17,10 +17,11 @@ chords = 0 0 3 3
 chords = 0 0 6 6
 chords = 0 0 5 6
 
+limiter = FF
 [section intro]
 units = 2 3
 play = kick pad hats@1 bass@2 seq@1
-lpf = 30 68
+lpf = 50 80
 pad_vol = 48
 reverb_wet = 80
 
@@ -44,9 +45,9 @@ units = 2 3
 play = pad lead seq@1
 crash = on
 pad_hold = on
-pad_vol = 40
+pad_vol = 38
 lead_vol = 60
-lpf = 30 70
+lpf = 50 90
 reverb_wet = 80
 delay_wet = 78
 
@@ -65,9 +66,9 @@ vol = 40
 ghost = 12
 
 [part bass]
-pattern = -.x...x.-.x...x.
-pattern = -.xx..x.-.xx..x.
 pattern = -.x.-.x.-.x.-.x.
+pattern = -.xx-.x.-.xx-.x.
+pattern = -.x.-.x.-.x.-.xx
 low = 33
 vol = 7F
 
@@ -105,7 +106,7 @@ follow = key
 [inst kick]
 type = SAMPLE
 sample = Kicks/bd_fat.flac
-volume = C8
+volume = E0
 reverb = 00
 low_cut = 30
 
@@ -179,9 +180,9 @@ low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 35
-reverb = 51
-chorus = 51
+volume = 28
+reverb = 3D
+chorus = 3D
 SWITCH = 14
 PWM = 60
 SUB = 30
@@ -191,7 +192,7 @@ ATK = 48
 DEC = 50
 SUS = E0
 REL = 50
-low_cut = 300
+low_cut = 200
 bell = 3500 -5
 
 [inst lead]

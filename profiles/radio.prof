@@ -20,10 +20,11 @@ chords = 0 0 5 6
 chords = 0 0 3 3
 chords = 0 5 0 6
 
+limiter = 38
 [section intro]
 units = 2 2
 play = kick hats clap@1 bass@half pad@1 seq@1
-lpf = 58 58
+lpf = 60 80
 crash = on
 pad_vol = 48
 
@@ -44,7 +45,7 @@ lpf = 60 E8
 [section breakdown]
 units = 2 2
 play = pad lead seq@last
-lpf = 40 40
+lpf = 68 68
 crash = on
 lead_thin = on
 pad_vol = 68
@@ -98,7 +99,7 @@ density = 50
 accent = 20
 mutate = 1
 evolve = on
-gate = 1
+gate = 0
 follow = key
 
 [part stab]
@@ -176,8 +177,8 @@ low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 60
-reverb = 60
+volume = 40
+reverb = 40
 SWITCH = 14
 PWM = A0
 SUB = 40
@@ -186,12 +187,12 @@ ENV = 98
 ATK = 48
 SUS = D0
 REL = 2C
-low_cut = 300
+low_cut = 200
 bell = 3500 -5
 
 [inst lead]
 type = POLY
-volume = 70
+volume = FF
 delay = 50
 SWITCH = 10
 CUTOFF = 90
@@ -228,9 +229,9 @@ reverb_damp = 80
 delay_time = 10
 delay_feedback = 50 80
 delay_reverb = 20
-reverb_low_cut = 200
+reverb_low_cut = 300
 reverb_high_cut = 6000
-delay_low_cut = 200
+delay_low_cut = 300
 delay_high_cut = 4000
 reverb_pre = 25
 chorus_mode = 0

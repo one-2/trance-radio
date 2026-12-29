@@ -20,10 +20,11 @@ chords = 0 5 0 4M
 chords = 0 0 3 4M
 chords = 0 0 0 0
 
+limiter = E6
 [section intro]
 units = 2 3
 play = pad kick@1 hats@1 seq@1 bass@2
-lpf = 30 70
+lpf = 50 90
 crash = on
 pad_vol = 58
 reverb_wet = 90
@@ -100,7 +101,7 @@ density = 75
 accent = 20
 mutate = 1
 evolve = on
-gate = 1
+gate = 0
 follow = key
 
 [inst kick]
@@ -174,9 +175,9 @@ low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 25
-reverb = 33
-chorus = 39
+volume = 16
+reverb = 20
+chorus = 22
 SWITCH = 24
 PWM = 90
 CUTOFF = A8
@@ -190,12 +191,12 @@ REL = 50
 RATE = 34
 DELAY = 60
 LFODCO = 14
-low_cut = 300
+low_cut = 200
 bell = 3500 -5
 
 [inst lead]
 type = FM
-volume = 83
+volume = C8
 delay = 60
 reverb = 50
 mod_ratio = 350

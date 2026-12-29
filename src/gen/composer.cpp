@@ -372,8 +372,10 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
                 const int root = in_octave((u.key + (pad.followChord ? u.chordRoot[chord] : 0)) % 12, pad.low);
                 const int type = pad.followChord ? u.chordType[chord] : pad_chord(u.mode, 0, pad.chordKind);
                 put(u, T_PAD, bar, step, root, I_PAD, sec.padVol);
-                const int strum = rng.range(3);
-                if (pad.chord) fx(u, T_PAD, bar, step, 0, FXN_CHORD, type * 16 + strum);
+                // The low digit is the inversion. One per cycle: a gated pad repeats its chord exactly.
+                // The draw stays, so that the random notes after it do not move.
+                rng.range(3);
+                if (pad.chord) fx(u, T_PAD, bar, step, 0, FXN_CHORD, type * 16 + static_cast<int>(s_.cycle % 3));
                 padPlayed = true;
             }
         }
