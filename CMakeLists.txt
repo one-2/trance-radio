@@ -44,6 +44,12 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/engine/native/CMakeLists.txt")
     message(FATAL_ERROR "engine/ is empty: run `sh tools/fetch-engine.sh`")
 endif()
 add_subdirectory(engine/native native EXCLUDE_FROM_ALL)
+# The engine builds with -ffast-math on ARM only. Here it does on x86 and WebAssembly too: the chords cost
+# CPU, and this takes a few percent back. Its files that need IEEE rounding (MONO, the decoders) turn it
+# off themselves. The sequencer (songcore) is not affected, so the notes are the same.
+if(NOT MSVC)
+    target_compile_options(pockettracker PRIVATE -ffast-math)
+endif()
 
 # Each sample as an array of bytes, after its SHA-256 matches sounds/SOURCES.tsv.
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/sounds/SOURCES.tsv" sources)
