@@ -61,9 +61,9 @@ struct PartDef {
     bool arp = false;
     std::vector<int> arpShape{0, 1, 2, 3};
     int strong = 70, weak = 32, grid = 1;
-    // stab
+    // stab, pad
     int every = 4;
-    bool chord = false;
+    bool chord = false;                  // play the chord (CHD), not one note; a pad does unless it says off
     // pad
     int chordKind = 0;                   // 0 triad, 1 seventh, 2 add9, 3 sus2
 };

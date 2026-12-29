@@ -226,7 +226,8 @@ Top, before the first block:
 | `follow = key` | seq, seq2, pad | stay on the key (a drone), not on the chord |
 | `style = walk` or `arp` | lead | random melody, or a chord arpeggio with `shape` |
 | `strong`, `weak`, `grid` | lead | percent of notes on beats and between them; 16ths between notes |
-| `every`, `chord` | stab | every Nth bar; play the chord |
+| `every` | stab | every Nth bar |
+| `chord` | stab, pad | play the chord (CHD). Default: stab `off`, pad `on` |
 | `kind` | pad | `triad`, `seventh`, `add9`, `sus2` |
 
 `[inst NAME]` for all of `kick clap hat openhat bass seq pad lead riser stab`: `type` (`ACID`,

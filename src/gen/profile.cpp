@@ -345,6 +345,7 @@ std::string complete(const Profile& p) {
 
 bool parse_profile(const std::string& text, Profile& out, std::string& error) {
     out = Profile{};
+    out.parts[P_PAD].chord = true;
     enum Where { TOP, SECTION, PART, INST, EFFECTS, VARY } where = TOP;
     int index = 0, line = 0;
     std::istringstream in(text);

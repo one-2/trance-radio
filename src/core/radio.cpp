@@ -244,8 +244,10 @@ void Radio::compose_into(int slot) {
                 pad.note = static_cast<int8_t>(52 + (a.chordRoot[i] + 8) % 12);
                 pad.inst = I_PAD;
                 pad.vol = 0x58;
-                pad.fx[0] = FXN_CHORD;
-                pad.val[0] = static_cast<uint8_t>(a.chordType[i] * 16);
+                if (profiles()[static_cast<size_t>(u.profile)].parts[P_PAD].chord) {
+                    pad.fx[0] = FXN_CHORD;
+                    pad.val[0] = static_cast<uint8_t>(a.chordType[i] * 16);
+                }
             }
         }
         for (int t = 0; t < TRACKS; ++t)

@@ -84,6 +84,7 @@ lengths = 16 8
 pattern = -.xx-.xx-.xx-.xx
 low = 55
 kind = add9
+chord = off          # one note: the sound that the owner approved. `on` plays the chord
 
 [part lead]
 low = 60
