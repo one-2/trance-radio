@@ -115,7 +115,6 @@ int differing(const std::array<int8_t, MOTIF_STEPS>& a, const std::array<int8_t,
     return d;
 }
 
-constexpr int KICK_NOTE = 36, CLAP_NOTE = 50, HAT_NOTE = 72, NOISE_NOTE = 60;
 constexpr int PART_TRACK[PARTS] = {T_KICK, T_CLAP, T_HATS, T_BASS, T_ACID, T_PAD, T_LEAD, T_FX, T_FX};
 
 }  // namespace
@@ -127,7 +126,7 @@ uint64_t note_hash(const Unit& u) {
             for (int s = 0; s < STEPS; ++s) {
                 const Cell& c = u.cells[t][b][s];
                 int n = c.note;
-                if (n >= 0 && t >= T_BASS && c.inst != I_RISER) n = n - u.key + 128;
+                if (n >= 0 && t >= T_BASS && c.inst != I_RISER && c.inst != I_CRASH) n = n - u.key + 128;
                 h = (h ^ static_cast<uint64_t>((n + 2) * 16 + c.inst)) * 0x100000001B3ULL;
             }
     return h;
@@ -361,7 +360,6 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
     if (!padPlayed) off(u, T_PAD, 0, 0, I_PAD);
 
     // ── sequences ──
-    bool stabTrackUsed = false;
     for (int which = 0; which < 2; ++which) {
         const int part = which == 0 ? P_SEQ : P_SEQ2;
         const int track = PART_TRACK[part];
@@ -410,7 +408,6 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
             }
         }
         if (!played) off(u, track, 0, 0, inst);
-        if (which == 1) stabTrackUsed = true;
     }
 
     // ── lead: a motif over each chord, or an arpeggio of it ──
@@ -450,11 +447,7 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
     }
     if (!leadPlayed) off(u, T_LEAD, 0, 0, I_LEAD);
 
-    // ── stabs, and one burst of noise at a section start ──
-    if (sec.crash && pos == 0 && !sec.riser && !stabTrackUsed) {
-        put(u, T_FX, 0, 0, NOISE_NOTE, I_RISER, 0x50);
-        fx(u, T_FX, 0, 0, 1, FXN_REVERB, 0xC0);
-    }
+    // ── stabs ──
     if (sec.play[P_STAB].on) {
         const PartDef& d = p.parts[P_STAB];
         const std::string* shape = pattern(P_STAB);
@@ -468,6 +461,21 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
                 put(u, T_FX, bar, step, in_octave((u.key + u.chordRoot[chord]) % 12, d.low), I_STAB, d.vol);
                 if (d.chord) fx(u, T_FX, bar, step, 0, FXN_CHORD, u.chordType[chord] * 16);
             }
+    }
+
+    // ── one crash at a section start ──
+    // All 8 tracks are in use. It takes the one that is silent longest from the section's first step:
+    // the stab and second-sequence track when free (a section with seq2 has no such track).
+    if (sec.crash && pos == 0 && !sec.riser) {
+        static constexpr int ORDER[4] = {T_FX, T_LEAD, T_PAD, T_CLAP};
+        int track = ORDER[0], free = -1;
+        for (int t : ORDER) {
+            int step = 0;
+            while (step < STEPS && u.cells[t][0][step].note < 0) ++step;
+            if (step > free) { free = step; track = t; }
+        }
+        put(u, track, 0, 0, NOISE_NOTE, I_CRASH, 0x50);
+        fx(u, track, 0, 0, 1, FXN_REVERB, 0xC0);
     }
 }
 
@@ -498,7 +506,8 @@ void Composer::vary(Unit& u, Rng& rng) const {
     const bool noise = u.section == BREAKDOWN;
     for (int i = 0; i < hits && !rolled; ++i) {
         const int step = rng.between(8, 15);
-        if (noise) put(u, T_FX, BARS - 1, step, NOISE_NOTE, I_RISER, rng.between(0x18, 0x40));
+        if (noise && p.breakFillHats) put(u, T_HATS, BARS - 1, step, HAT_NOTE, I_HAT, rng.between(0x18, 0x40));
+        else if (noise) put(u, T_FX, BARS - 1, step, NOISE_NOTE, I_RISER, rng.between(0x18, 0x40));
         else put(u, T_CLAP, BARS - 1, step, CLAP_NOTE, I_CLAP, rng.between(0x18, 0x48));
     }
     const int ghostBar = rng.range(BARS), ghost = rng.range(STEPS);

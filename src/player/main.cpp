@@ -174,8 +174,10 @@ int usage() {
 int check(const std::string& path) {
     auto engine = std::make_unique<AudioEngine>();
     songcore::SongcoreHost host(engine.get(), radio::RATE);
-    if (!host.load_project_file(path, "")) {
-        std::fprintf(stderr, "cannot load %s\n", path.c_str());
+    std::string error;
+    const std::string& samples = radio::sample_folder(error);
+    if (!error.empty() || !host.load_project_file(path, samples) || host.last_media_load().failed) {
+        std::fprintf(stderr, "cannot load %s %s\n", path.c_str(), error.c_str());
         return 1;
     }
     host.play_song(0);

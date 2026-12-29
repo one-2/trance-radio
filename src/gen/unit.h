@@ -13,13 +13,16 @@ constexpr int STEPS  = 16;
 // The names are the roles of the default style. A profile may use a track for another part: the
 // "acid" track is the sequence, and the "fx" track can hold stabs or a second sequence.
 enum Track { T_KICK, T_CLAP, T_HATS, T_BASS, T_ACID, T_PAD, T_LEAD, T_FX };
-enum Inst { I_KICK, I_CLAP, I_HAT, I_OPENHAT, I_BASS, I_ACID, I_PAD, I_LEAD, I_RISER, I_STAB, INSTRUMENTS };
+enum Inst { I_KICK, I_CLAP, I_HAT, I_OPENHAT, I_BASS, I_ACID, I_PAD, I_LEAD, I_RISER, I_STAB, I_CRASH, INSTRUMENTS };
 enum Fx : uint8_t { FXN_NONE, FXN_CHORD, FXN_LPF, FXN_HPF, FXN_REVERB, FXN_DELAY };
 enum Section { INTRO, BUILD, DROP, BREAKDOWN, SECTIONS };
 enum Mode { MINOR, HARMONIC_MINOR, PHRYGIAN, DORIAN, MAJOR, MODES };
 
 constexpr int8_t NOTE_EMPTY = -1;
 constexpr int8_t NOTE_OFF   = -2;
+
+// The notes of the drums and the noise. A sample plays at its own speed on its drum's note.
+constexpr int KICK_NOTE = 36, CLAP_NOTE = 50, HAT_NOTE = 72, NOISE_NOTE = 60;
 
 // The limits of any profile and of any manual setting.
 constexpr int MIN_BPM = 60;

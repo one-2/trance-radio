@@ -34,7 +34,11 @@ struct AgentSection {
     Cell    cells[TRACKS][BARS][STEPS];
 };
 
-// Checks what the profile reader cannot: engine parameter and model names. `error` says what is wrong.
+// The folder that holds the embedded samples as Samples/Factory/…, written at the first call.
+const std::string& sample_folder(std::string& error);
+bool has_sample(const std::string& name);   // "Kicks/bd_haus.flac"
+
+// Checks what the profile reader cannot: engine parameter, model and sample names. `error` says what is wrong.
 bool check_profiles(std::string& error);
 
 // Set by the program that hosts the radio: true while the engine's audio code runs.
@@ -63,6 +67,7 @@ class Radio {
     bool recompose_next();
     void write_slot(int slot, const Unit& u);
     void load_bank(int bank, int profile);
+    void load_sample(int id, const std::string& name);
     void enter_slot(int slot);
     void apply_patch(const Unit& u);
     void update_position();

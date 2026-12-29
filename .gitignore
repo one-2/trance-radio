@@ -5,3 +5,4 @@
 __pycache__/
 *.wav
 .claude/
+!/sounds/**/*.wav

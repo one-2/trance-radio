@@ -148,6 +148,17 @@ decay = 80
 volume = 50
 reverb = 70
 
+# the burst at a section start
+[inst crash]
+type = MACRO
+model = NOIS
+timbre = 170
+color = 128
+hold = 20
+decay = 80
+volume = 50
+reverb = 70
+
 [inst bass]
 type = MONO
 volume = 98

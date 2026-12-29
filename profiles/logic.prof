@@ -9,6 +9,7 @@ bpm_set = 120 138
 bpm_drift = 2
 modes = minor:100
 key_moves = 5 7 2 10
+break_fill = hats
 form = intro drop breakdown build drop
 harmony = chord
 chords = 0 5 2 6
@@ -108,42 +109,26 @@ weak = 20
 grid = 2
 
 [inst kick]
-type = MACRO
-model = KICK
-timbre = 128
-color = 100
-hold = 16
-decay = 36
+type = SAMPLE
+sample = Kicks/bd_haus.flac
 volume = D8
 reverb = 00
 
 [inst clap]
-type = MACRO
-model = SNAR
-timbre = 110
-color = 128
-hold = 10
-decay = 40
+type = SAMPLE
+sample = Snares/sn_generic.flac
 volume = 90
 reverb = 50
 
 [inst hat]
-type = MACRO
-model = CYMB
-timbre = 160
-color = 200
-hold = 0
-decay = 22
+type = SAMPLE
+sample = Hats/hat_cab.flac
 volume = 50
 reverb = 10
 
 [inst openhat]
-type = MACRO
-model = CYMB
-timbre = 160
-color = 200
-hold = 8
-decay = 48
+type = SAMPLE
+sample = Hats/drum_cymbal_pedal.flac
 volume = 48
 reverb = 10
 
@@ -154,6 +139,12 @@ timbre = 128
 color = 128
 hold = 16
 decay = 70
+volume = 40
+reverb = 70
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_splash_hard.flac
 volume = 40
 reverb = 70
 

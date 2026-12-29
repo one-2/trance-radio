@@ -19,6 +19,12 @@ endforeach()
 string(APPEND PROFILE_DATA "};\n")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/gen/profiles_data.h" CONTENT "${PROFILE_DATA}")
 
+# The drum samples (CC0, sounds/README.md) go into the program too.
+set(SAMPLES Kicks/bd_haus.flac Kicks/bd_klub.flac Kicks/bd_tek.flac Kicks/bd_fat.flac
+        Claps/clap_group.wav Claps/clap_solo.wav Snares/sn_generic.flac
+        Hats/drum_cymbal_closed.flac Hats/hat_cab.flac Hats/drum_cymbal_open.flac Hats/drum_cymbal_pedal.flac
+        Cymbals/drum_cymbal_soft.flac Cymbals/drum_cymbal_hard.flac Cymbals/drum_splash_hard.flac)
+
 # The generator needs no engine.
 add_library(composer STATIC src/gen/composer.cpp src/gen/profile.cpp)
 target_include_directories(composer PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gen")
@@ -39,7 +45,35 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/engine/native/CMakeLists.txt")
 endif()
 add_subdirectory(engine/native native EXCLUDE_FROM_ALL)
 
-add_library(radiocore STATIC src/core/radio.cpp src/core/commands.cpp)
+# Each sample as an array of bytes, after its SHA-256 matches sounds/SOURCES.tsv.
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/sounds/SOURCES.tsv" sources)
+set(SAMPLE_DATA "// Generated from sounds/. Do not edit.\n")
+set(SAMPLE_LIST "")
+set(at 0)
+foreach(sample IN LISTS SAMPLES)
+    set(file "${CMAKE_CURRENT_SOURCE_DIR}/sounds/Samples/Factory/${sample}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+    file(SHA256 "${file}" sha)
+    set(listed OFF)
+    foreach(line IN LISTS sources)
+        if(line MATCHES "^Samples/Factory/${sample}\t${sha}\t")
+            set(listed ON)
+        endif()
+    endforeach()
+    if(NOT listed)
+        message(FATAL_ERROR "sounds/Samples/Factory/${sample}: not in SOURCES.tsv with its SHA-256 ${sha}")
+    endif()
+    file(READ "${file}" hex HEX)
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+    string(APPEND SAMPLE_DATA "static const unsigned char SAMPLE_${at}[] = {${bytes}};\n")
+    string(APPEND SAMPLE_LIST "    {\"${sample}\", SAMPLE_${at}, sizeof SAMPLE_${at}},\n")
+    math(EXPR at "${at} + 1")
+endforeach()
+string(APPEND SAMPLE_DATA "static const struct { const char* name; const unsigned char* data; size_t size; } SAMPLES_DATA[] = {\n${SAMPLE_LIST}};\n")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/gen/samples_data.h" CONTENT "${SAMPLE_DATA}")
+
+add_library(radiocore STATIC src/core/radio.cpp src/core/commands.cpp src/core/samples.cpp)
+target_include_directories(radiocore PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gen")
 target_link_libraries(radiocore PUBLIC composer songcore)
 # As songcore: these files compile the sequencer's headers.
 target_compile_options(radiocore PUBLIC -fno-fast-math -ffp-contract=off)

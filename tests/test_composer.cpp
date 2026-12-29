@@ -35,7 +35,7 @@ static std::string content(const Unit& u) {
             for (int st = 0; st < STEPS; ++st) {
                 const Cell& c = u.cells[t][b][st];
                 int n = c.note;
-                if (n >= 0 && t >= T_BASS && c.inst != I_RISER) n = n - u.key + 128;
+                if (n >= 0 && t >= T_BASS && c.inst != I_RISER && c.inst != I_CRASH) n = n - u.key + 128;
                 s += std::to_string(n) + "." + std::to_string(c.inst) + " ";
             }
     return s;
@@ -237,6 +237,11 @@ static void per_profile(int profile) {
         const SectionDef& sec = def.sections[static_cast<size_t>(u->section)];
         CHECK(u->sectionUnits >= sec.unitsLo && u->sectionUnits <= sec.unitsHi, "section length in the stated range");
 
+        // One crash where the profile asks for it, in a section with a second sequence too.
+        int crashes = 0;
+        for (int t = 0; t < TRACKS; ++t) crashes += u->cells[t][0][0].note >= 0 && u->cells[t][0][0].inst == I_CRASH;
+        CHECK(crashes == (sec.crash && !sec.riser && u->unitInSection == 0), "a crash at the section's start");
+
         int kicks = 0;
         for (int t = 0; t < TRACKS; ++t)
             for (int bar = 0; bar < BARS; ++bar)
@@ -244,7 +249,7 @@ static void per_profile(int profile) {
                     const Cell& c = u->cells[t][bar][s];
                     CHECK(c.note >= NOTE_OFF && c.inst < INSTRUMENTS && c.vol >= 1 && c.vol <= 0x7F, "cell range");
                     CHECK(c.fx[0] <= FXN_DELAY && c.fx[1] <= FXN_DELAY, "fx");
-                    if (c.note >= 0 && t >= T_BASS && c.inst != I_RISER) CHECK(c.note >= 24 && c.note <= 96, "pitch range");
+                    if (c.note >= 0 && t >= T_BASS && c.inst != I_RISER && c.inst != I_CRASH) CHECK(c.note >= 24 && c.note <= 96, "pitch range");
                     if (t == T_KICK) kicks += c.note >= 0;
                 }
         if (!sec.play[P_KICK].on) CHECK(kicks == 0, "no kick where the profile has none");
@@ -329,7 +334,7 @@ static void chord_harmony() {
                         for (int t = T_BASS; t < TRACKS; ++t)
                             for (int s = 0; s < STEPS; ++s) {
                                 const Cell& cell = u->cells[t][bar][s];
-                                if (cell.note < 0 || cell.inst == I_RISER) continue;
+                                if (cell.note < 0 || cell.inst == I_RISER || cell.inst == I_CRASH) continue;
                                 ++notes;
                                 CHECK(fit.count((cell.note - u->key + 120) % 12), "a note fits the chord and the key");
                                 if (t == T_PAD || cell.fx[0] == FXN_CHORD)
