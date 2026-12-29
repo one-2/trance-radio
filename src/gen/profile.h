@@ -81,6 +81,8 @@ struct InstDef {
     bool defined = false;
     int type = S_POLY;
     int volume = 0x80, reverb = 0, delay = 0, chorus = 0, pan = 0x80;
+    // EQ, in Hz and dB; 0 Hz = that band is off
+    int lowCut = 0, highCut = 0, bellHz = 0, bellDb = 0;
     // SAMPLE: a file of sounds/Samples/Factory, and semitones up from its own pitch
     std::string sample;
     int tune = 0;
@@ -106,6 +108,8 @@ struct EffectsDef {
     int delayTime = 10, delayFeedbackLo = 0x50, delayFeedbackHi = 0x80, delayTone = 0xFF, delayReverb = 0x20;
     bool delayPong = false;
     int chorusMode = 0, chorusWet = 0x80;
+    // filters on what goes into the reverb and the delay, in Hz (0 = off), and the reverb's pre-delay
+    int reverbLowCut = 0, reverbHighCut = 0, delayLowCut = 0, delayHighCut = 0, reverbPre = 0;
 };
 
 struct Profile {
@@ -124,6 +128,7 @@ struct Profile {
     EffectsDef fx;
     bool fillSeq = false;                           // fills are sequence notes, not drums or noise
     bool breakFillHats = false;                     // a breakdown's fill is hats, not noise
+    int limiter = 0;                                // the master limiter's input gain, 00 = x1, FF = x4
 };
 
 // Reads the text of one .prof file. False with the line and the reason in `error`.

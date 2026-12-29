@@ -23,6 +23,23 @@ namespace {
 constexpr int SLOT_PHRASES = TRACKS * BARS;   // 64 per song row, 128 in all
 constexpr int SLOT_CHAINS  = TRACKS;
 
+// EQ presets: one per instrument (its number), and one each for what enters the reverb and the delay.
+constexpr int EQ_REVERB = 120, EQ_DELAY = 121;
+constexpr int EQ_FLAT_Q = 0x80, EQ_NO_GAIN = 120;   // cuts: Q 0.7; a bell: Q 1; 120 = 0 dB
+static_assert(BANKS * INSTRUMENTS <= EQ_REVERB, "an EQ preset per instrument");
+
+int eq_freq(int hz) { return static_cast<int>(std::lround(255.0 * std::log(hz / 20.0) / std::log(1000.0))); }
+
+// Low cut, bell, high cut into preset `slot`. -1 when all three are off, which bypasses the EQ.
+int set_eq(Project& p, int slot, int lowCut, int bellHz, int bellDb, int highCut) {
+    std::vector<songcore::EqBand>& bands = p.eqPresets[static_cast<size_t>(slot)].bands;
+    bands.assign(3, songcore::EqBand{});
+    if (lowCut) bands[0] = {EQ_LOW_CUT, eq_freq(lowCut), EQ_NO_GAIN, EQ_FLAT_Q};
+    if (bellHz) bands[1] = {EQ_BELL, eq_freq(bellHz), EQ_NO_GAIN + 10 * bellDb, EQ_FLAT_Q};
+    if (highCut) bands[2] = {EQ_HIGH_CUT, eq_freq(highCut), EQ_NO_GAIN, EQ_FLAT_Q};
+    return lowCut || bellHz || highCut ? slot : -1;
+}
+
 int fx_code(int f) {
     switch (f) {
         case FXN_CHORD: return songcore::FX_CHD;
@@ -230,8 +247,10 @@ void Radio::load_bank(int bank, int profile) {
         const InstDef& d = def.inst[static_cast<size_t>(i)];
         p.instruments[static_cast<size_t>(id)] = make_instrument(id, d);
         if (d.type == S_SAMPLE) load_sample(id, d.sample);
+        p.instruments[static_cast<size_t>(id)].eqSlot = set_eq(p, id, d.lowCut, d.bellHz, d.bellDb, d.highCut);
         host_->push_instrument(id, false);
     }
+    host_->push_globals();   // the EQ bands, before the first note
     bankProfile_[bank] = profile;
 }
 
@@ -337,6 +356,10 @@ void Radio::apply_patch(const Unit& u) {
     p.reverb.size = fx.reverbSize;
     p.reverb.decay = u.patch.reverbDecay;
     p.reverb.damp = fx.reverbDamp;
+    p.reverb.pre = (fx.reverbPre * 255 + 75) / 150;
+    p.reverbInputEq = set_eq(p, EQ_REVERB, fx.reverbLowCut, 0, 0, fx.reverbHighCut);
+    p.delayInputEq = set_eq(p, EQ_DELAY, fx.delayLowCut, 0, 0, fx.delayHighCut);
+    p.limiterPreGain = def.limiter;
     songcore::BusSlot& chorus = p.fxSlots[songcore::BUS_EXTRA_FIRST];
     chorus.wet = fx.chorusWet;
     chorus.fx[0] = fx.chorusMode;

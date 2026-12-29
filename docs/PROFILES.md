@@ -199,6 +199,8 @@ Top, before the first block:
 | `chords = 0 5 2 6` | four scale degrees (0 = the tonic), one per 2 bars; several lines = alternatives. Or `chords = walk 5 3 6 2 4` |
 | `harmony = chord` | every pitched part uses the current chord's scale. Allows `4M` (major), `6m` (minor) and `b1M` (root a semitone down). Needs lines of chords, not a walk. Default `key` |
 | `form` | the sections of one cycle: `intro`, `build`, `drop`, `breakdown` |
+| `limiter` | input gain of the master limiter, hex: `00` = x1 (default), `FF` = x4 |
+| `break_fill = hats` | a breakdown's fill is hats, not noise (default `noise`) |
 | `fill = seq` | fills are sequence notes. Else drums and noise. In a unit with a snare roll, the drum fill is in bar 4 |
 
 `[section NAME]`:
@@ -230,19 +232,25 @@ Top, before the first block:
 | `chord` | stab, pad | play the chord (CHD). Default: stab `off`, pad `on` |
 | `kind` | pad | `triad`, `seventh`, `add9`, `sus2` |
 
-`[inst NAME]` for all of `kick clap hat openhat bass seq pad lead riser stab`: `type` (`ACID`,
-`MONO`, `POLY`, `HOOVER`, `MACRO`, `FM`), `volume`, `reverb`, `delay`, `chorus`, `pan`. `MACRO` takes
-`model`, `timbre`, `color`, `hold`, `decay`. `FM` has two operators: `mod_` and `car_` with `ratio`
-(hundredths), `level` (0-99), `rate` and `env` (four values, 0-99), and `feedback`. The others take
-the engine's parameter names, for example `CUTOFF`. The engine's sampler is not used: the radio has
-no samples.
+`[inst NAME]` for all of `kick clap hat openhat bass seq pad lead riser stab crash`: `type` (`ACID`,
+`MONO`, `POLY`, `HOOVER`, `MACRO`, `FM`, `SAMPLE`), `volume`, `reverb`, `delay`, `chorus`, `pan`.
+`MACRO` takes `model`, `timbre`, `color`, `hold`, `decay`. `FM` has two operators: `mod_` and `car_`
+with `ratio` (hundredths), `level` (0-99), `rate` and `env` (four values, 0-99), and `feedback`. The
+others take the engine's parameter names, for example `CUTOFF`.
+
+`SAMPLE` plays a drum (kick, clap, hat, openhat, riser, crash only): `sample = Kicks/bd_haus.flac`, a
+file of `sounds/Samples/Factory/` that `CMakeLists.txt` lists; `tune` in semitones; `hold` and `decay`
+cut it short.
+
+EQ, in decimal Hz, for any instrument: `low_cut = 150`, `high_cut = 8000`, `bell = 3500 -5` (Hz, dB).
 
 `[vary]`: `seq.CUTOFF = 38 70` picks a new value in that range for each cycle (8 entries at most).
 
 `[effects]`: `reverb_algo` (0 default, 1 hall, 2 room, 3 plate, 4 foil), `reverb_size`,
 `reverb_decay = lo hi`, `reverb_damp`, `delay_time` (note value: 3 = 1/8, 10 = dotted 1/8),
 `delay_feedback = lo hi`, `delay_tone`, `delay_pong`, `delay_reverb`, `chorus_mode` (0-2),
-`chorus_wet`.
+`chorus_wet`. In decimal: `reverb_low_cut`, `reverb_high_cut`, `delay_low_cut`, `delay_high_cut`
+(Hz, on what goes in) and `reverb_pre` (pre-delay in ms, 0-150).
 
 To add a profile: add the file, add its name to `PROFILES` in `CMakeLists.txt` and to the matrix in
 `.github/workflows/ci.yml`, and change the count of 7 in the tests.
