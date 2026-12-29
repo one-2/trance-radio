@@ -11,6 +11,7 @@ constexpr int SCALE[MODES][7] = {
     {0, 2, 3, 5, 7, 8, 11},   // harmonic minor
     {0, 1, 3, 5, 7, 8, 10},   // phrygian
     {0, 2, 3, 5, 7, 9, 10},   // dorian
+    {0, 2, 4, 5, 7, 9, 11},   // major
 };
 
 // Semitones above the key of scale step `d` (any integer).
@@ -29,15 +30,35 @@ int triad_type(int mode, int d) {
     return fifth == 8 ? 5 : 0;
 }
 
+// The chord a pad plays on degree `d`, as the profile asks. A diminished triad becomes minor.
+int pad_chord(int mode, int d, int kind) {
+    const int triad = triad_type(mode, d);
+    const bool major = triad == 0 || triad == 5;
+    if (kind == 1) {
+        const int seventh = scale_semi(mode, d + 6) - scale_semi(mode, d);
+        return major ? (seventh == 11 ? 6 : 8) : 7;
+    }
+    if (kind == 2) return major ? 11 : 12;
+    if (kind == 3) return 2;
+    return major ? 0 : 1;
+}
+
 uint64_t mix(uint64_t a, uint64_t b) {
     Rng r(a ^ (b * 0xD6E8FEB86659FD93ULL));
     return r.next();
+}
+
+uint64_t name_hash(const std::string& s) {
+    uint64_t h = 0xCBF29CE484222325ULL;
+    for (char c : s) h = (h ^ static_cast<uint8_t>(c)) * 0x100000001B3ULL;
+    return h;
 }
 
 int clampi(int v, int lo, int hi) { return std::min(hi, std::max(lo, v)); }
 
 void put(Unit& u, int t, int bar, int step, int note, int inst, int vol) {
     Cell& c = u.cells[t][bar][step];
+    c = Cell{};
     c.note = static_cast<int8_t>(note);
     c.inst = static_cast<uint8_t>(inst);
     c.vol  = static_cast<uint8_t>(clampi(vol, 1, 0x7F));
@@ -47,9 +68,16 @@ void fx(Unit& u, int t, int bar, int step, int slot, int type, int value) {
     c.fx[slot]  = static_cast<uint8_t>(type);
     c.val[slot] = static_cast<uint8_t>(clampi(value, 0, 255));
 }
+void off(Unit& u, int t, int bar, int step, int inst) { put(u, t, bar, step, NOTE_OFF, inst, 0x7F); }
 
 // A MIDI note of pitch class `pc` in the octave that starts at `low`.
 int in_octave(int pc, int low) { return low + ((pc - low) % 12 + 12) % 12; }
+
+int playable(int note) {
+    while (note > 96) note -= 12;
+    while (note < 24) note += 12;
+    return note;
+}
 
 int differing(const std::array<int8_t, MOTIF_STEPS>& a, const std::array<int8_t, MOTIF_STEPS>& b) {
     int d = 0;
@@ -58,6 +86,7 @@ int differing(const std::array<int8_t, MOTIF_STEPS>& a, const std::array<int8_t,
 }
 
 constexpr int KICK_NOTE = 36, CLAP_NOTE = 50, HAT_NOTE = 72, NOISE_NOTE = 60;
+constexpr int PART_TRACK[PARTS] = {T_KICK, T_CLAP, T_HATS, T_BASS, T_ACID, T_PAD, T_LEAD, T_FX, T_FX};
 
 }  // namespace
 
@@ -68,69 +97,91 @@ uint64_t note_hash(const Unit& u) {
             for (int s = 0; s < STEPS; ++s) {
                 const Cell& c = u.cells[t][b][s];
                 int n = c.note;
-                if (n >= 0 && (t == T_BASS || t == T_ACID || t == T_PAD || t == T_LEAD)) n = n - u.key + 128;
+                if (n >= 0 && t >= T_BASS && c.inst != I_RISER) n = n - u.key + 128;
                 h = (h ^ static_cast<uint64_t>((n + 2) * 16 + c.inst)) * 0x100000001B3ULL;
             }
     return h;
 }
 
-Composer::Composer(uint64_t seed) {
+Composer::Composer(uint64_t seed, int profile) {
     s_.seed = seed;
-    Rng r(mix(seed, 0x5EED));
+    s_.profile = profile;
+    const Profile& p = this->profile();
+    Rng r(mix(seed, 0x5EED ^ name_hash(p.name)));
     s_.key = r.range(12);
-    s_.mode = MINOR;
-    s_.bpm = r.between(134, 140);
+    s_.bpm = r.between(p.bpmLo, p.bpmHi);
     begin_cycle();
 }
 
 void Composer::begin_cycle() {
-    Rng r(mix(s_.seed, 0x10000ULL + s_.cycle));
+    const Profile& p = profile();
+    Rng r(mix(mix(s_.seed, name_hash(p.name)), 0x10000ULL + s_.cycle));
+
+    int total = 0;
+    for (int w : p.modeWeight) total += w;
+    int pick = r.range(total);
+    for (int m = 0; m < MODES; ++m) {
+        pick -= p.modeWeight[static_cast<size_t>(m)];
+        if (pick < 0) { s_.mode = m; break; }
+    }
     if (s_.cycle > 0) {
-        // Around the circle of fifths, sometimes to the relative major's side. Never the same key.
-        static constexpr int MOVES[6] = {7, 7, 7, 5, 3, 10};
-        s_.key = (s_.key + MOVES[r.range(6)]) % 12;
-        const int m = r.range(100);
-        s_.mode = m < 70 ? MINOR : m < 80 ? HARMONIC_MINOR : m < 90 ? PHRYGIAN : DORIAN;
-        s_.bpm = clampi(s_.bpm + r.between(-2, 2), 132, 142);
+        s_.key = (s_.key + p.keyMoves[static_cast<size_t>(r.range(static_cast<int>(p.keyMoves.size())))]) % 12;
+        s_.bpm = clampi(s_.bpm + r.between(-p.bpmDrift, p.bpmDrift), p.bpmLo, p.bpmHi);
     }
 
-    // The form: intro, build, drop, breakdown, build, drop.
-    const uint8_t sections[6] = {INTRO, BUILD, DROP, BREAKDOWN, BUILD, DROP};
-    const uint8_t units[6] = {2, 1, static_cast<uint8_t>(r.between(2, 4)), 2, 1, static_cast<uint8_t>(r.between(2, 4))};
-    s_.planLen = 6;
+    s_.planLen = static_cast<int>(p.form.size());
     s_.planPos = 0;
     s_.unitInSection = 0;
-    for (int i = 0; i < 6; ++i) { s_.planSection[i] = sections[i]; s_.planUnits[i] = units[i]; }
+    for (int i = 0; i < s_.planLen; ++i) {
+        const SectionDef& sec = p.sections[static_cast<size_t>(p.form[static_cast<size_t>(i)])];
+        s_.planUnits[static_cast<size_t>(i)] = static_cast<uint8_t>(r.between(sec.unitsLo, sec.unitsHi));
+    }
 
     Motifs& m = s_.motifs;
-    // Chords: a walk from the tonic that skips diminished and augmented triads.
-    m.degree[0] = 0;
-    for (int i = 1; i < 4; ++i) {
-        static constexpr int CHOICE[6] = {5, 3, 6, 2, 4, 5};
-        int d = 0;
-        for (int tries = 0; tries < 16; ++tries) {
-            d = CHOICE[r.range(6)];
-            if (d != m.degree[i - 1] && triad_type(s_.mode, d) <= 1) break;
-            d = 0;
+    // Chords: a walk from the tonic that skips diminished and augmented triads, or a fixed progression.
+    if (!p.walk.empty()) {
+        m.degree[0] = 0;
+        for (int i = 1; i < 4; ++i) {
+            int d = 0;
+            for (int tries = 0; tries < 16; ++tries) {
+                d = p.walk[static_cast<size_t>(r.range(static_cast<int>(p.walk.size())))];
+                if (d != m.degree[i - 1] && triad_type(s_.mode, d) <= 1) break;
+                d = 0;
+            }
+            m.degree[i] = static_cast<uint8_t>(d);
         }
-        m.degree[i] = static_cast<uint8_t>(d);
+    } else {
+        const auto& prog = p.progressions[static_cast<size_t>(r.range(static_cast<int>(p.progressions.size())))];
+        for (int i = 0; i < 4; ++i) m.degree[i] = static_cast<uint8_t>(prog[static_cast<size_t>(i)]);
     }
-    static constexpr uint8_t BASS[5] = {0x0E, 0x04, 0x0C, 0x0A, 0x06};
-    m.bassSteps  = BASS[r.range(5)];
-    // ⚠️ Two statements: the order of two calls in one expression differs between compilers.
-    const uint64_t first = r.next();
-    m.bassOctave = static_cast<uint8_t>(first & r.next() & 0xFF);
-    for (int i = 0; i < 16; ++i) {
-        static constexpr int DEG[8] = {0, 0, 0, 7, 2, 4, 6, 1};
-        m.acid[i] = r.chance(72) ? static_cast<int8_t>(DEG[r.range(8)]) : REST;
-        m.acidAccent[i] = r.chance(25);
+    for (int part = 0; part < PARTS; ++part) {
+        const size_t n = p.parts[static_cast<size_t>(part)].patterns.size();
+        m.pattern[static_cast<size_t>(part)] = static_cast<uint8_t>(n ? r.range(static_cast<int>(n)) : 0);
     }
+    m.jump = 0;
+    for (int beat = 0; beat < 8; ++beat)
+        if (r.chance(p.parts[P_BASS].jump)) m.jump = static_cast<uint8_t>(m.jump | (1 << beat));
+
+    for (int which = 0; which < 2; ++which) {
+        const PartDef& d = p.parts[which == 0 ? P_SEQ : P_SEQ2];
+        SeqLine& line = s_.lines.seq[which];
+        line.length = d.lengths[static_cast<size_t>(r.range(static_cast<int>(d.lengths.size())))];
+        line.rate = d.rates[static_cast<size_t>(r.range(static_cast<int>(d.rates.size())))];
+        for (int i = 0; i < SEQ_MAX; ++i) {
+            const int degree = d.degrees[static_cast<size_t>(r.range(static_cast<int>(d.degrees.size())))];
+            line.step[static_cast<size_t>(i)] = r.chance(d.density) ? static_cast<int8_t>(degree) : REST;
+            line.accent[static_cast<size_t>(i)] = r.chance(d.accent);
+        }
+        line.step[0] = static_cast<int8_t>(d.degrees[0]);   // the line states its root
+    }
+
     // Lead: a walk over scale steps, on a random rhythm. Redrawn while it is near an earlier one.
+    const PartDef& lead = p.parts[P_LEAD];
     for (int attempt = 0; attempt < 32; ++attempt) {
         int d = 7 + 2 * r.range(3);
         for (int i = 0; i < MOTIF_STEPS; ++i) {
             const bool strong = i % 4 == 0;
-            if (r.chance(strong ? 70 : 32)) {
+            if (r.chance(strong ? lead.strong : lead.weak)) {
                 d = clampi(d + r.between(-3, 3), 4, 14);
                 m.lead[i] = static_cast<int8_t>(strong ? (d / 2) * 2 : d);   // strong steps: chord tones
             } else {
@@ -145,15 +196,11 @@ void Composer::begin_cycle() {
     s_.leadHistory[s_.leadCount % MOTIF_HISTORY] = m.lead;
     ++s_.leadCount;
 
-    Patch& p = m.patch;
-    p.acidCutoff = static_cast<uint8_t>(r.between(0x38, 0x70));
-    p.acidReso   = static_cast<uint8_t>(r.between(0xA8, 0xE8));
-    p.acidEnv    = static_cast<uint8_t>(r.between(0x60, 0xC0));
-    p.acidDecay  = static_cast<uint8_t>(r.between(0x50, 0x90));
-    p.acidDist   = static_cast<uint8_t>(r.between(0x00, 0x50));
-    p.leadCutoff = static_cast<uint8_t>(r.between(0x78, 0xC0));
-    p.delayFeedback = static_cast<uint8_t>(r.between(0x50, 0x80));
-    p.reverbDecay   = static_cast<uint8_t>(r.between(0x78, 0xA8));
+    Patch& patch = m.patch;
+    patch = Patch{};
+    for (size_t i = 0; i < p.vary.size(); ++i) patch.vary[i] = static_cast<uint8_t>(r.between(p.vary[i].lo, p.vary[i].hi));
+    patch.delayFeedback = static_cast<uint8_t>(r.between(p.fx.delayFeedbackLo, p.fx.delayFeedbackHi));
+    patch.reverbDecay = static_cast<uint8_t>(r.between(p.fx.reverbDecayLo, p.fx.reverbDecayHi));
 }
 
 void Composer::skip_section() {
@@ -164,140 +211,237 @@ void Composer::skip_section() {
     }
 }
 
-void Composer::arrange(Unit& u, const Controls& c, Rng& rng, int section, int pos, int len) const {
+void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const {
+    const Profile& p = profile();
     const Motifs& m = s_.motifs;
+    const SectionDef& sec = p.sections[static_cast<size_t>(u.section)];
     const int energy = c.energy, density = c.density;
-    const bool drop = section == DROP, intro = section == INTRO, build = section == BUILD,
-               brk = section == BREAKDOWN;
+    const int pos = u.unitInSection, len = u.sectionUnits;
+    const bool lastUnit = pos + 1 == len;
 
-    for (int bar = 0; bar < BARS; ++bar) {
-        const int chord = bar / 2;
-        const int rootPc = (u.key + u.chordRoot[chord]) % 12;
-        const bool lastBar = bar == BARS - 1;
+    // Whether a part sounds at this place.
+    const auto sounds = [&](int part, int bar, int step) {
+        const PlayRule& r = sec.play[static_cast<size_t>(part)];
+        if (!r.on || energy < r.energy) return false;
+        if (r.lastUnit && !lastUnit) return false;
+        if (r.half && pos == 0 && bar < BARS / 2) return false;
+        if (!r.half && pos < r.fromUnit) return false;
+        if (r.cut && lastUnit && bar == BARS - 1 && step >= STEPS / 2) return false;
+        return true;
+    };
+    const auto pattern = [&](int part) -> const std::string* {
+        const auto& v = p.parts[static_cast<size_t>(part)].patterns;
+        return v.empty() ? nullptr : &v[m.pattern[static_cast<size_t>(part)] % v.size()];
+    };
+    // How far through the section a 16th is, 0-255.
+    const auto progress = [&](int bar, int step) {
+        return (pos * BARS * STEPS + bar * STEPS + step) * 256 / (len * BARS * STEPS);
+    };
 
+    // ── drums ──
+    const std::string* kick = pattern(P_KICK);
+    const std::string* clap = pattern(P_CLAP);
+    const std::string* hats = pattern(P_HATS);
+    for (int bar = 0; bar < BARS; ++bar)
         for (int step = 0; step < STEPS; ++step) {
-            const int beatStep = step % 4;
-            // ── drums ──
-            if (!brk && beatStep == 0 && !(build && lastBar && step >= 8))
-                put(u, T_KICK, bar, step, KICK_NOTE, I_KICK, 0x7F);
-            if ((drop || (intro && pos > 0)) && (step == 4 || step == 12))
-                put(u, T_CLAP, bar, step, CLAP_NOTE, I_CLAP, drop ? 0x68 : 0x48);
-            if (!brk && beatStep == 2)
-                put(u, T_HATS, bar, step, HAT_NOTE, drop && energy >= 30 ? I_OPENHAT : I_HAT, 0x60);
-            else if (drop && energy >= 45 && rng.chance(energy))
-                put(u, T_HATS, bar, step, HAT_NOTE, I_HAT, beatStep == 0 ? 0x20 : 0x30);
+            const size_t at = static_cast<size_t>(step);
+            if (sounds(P_KICK, bar, step) && (*kick)[at] != '.')
+                put(u, T_KICK, bar, step, KICK_NOTE, I_KICK, (*kick)[at] == 'o' ? 0x50 : p.parts[P_KICK].vol);
+            if (sounds(P_CLAP, bar, step) && (*clap)[at] != '.')
+                put(u, T_CLAP, bar, step, CLAP_NOTE, I_CLAP, (*clap)[at] == 'o' ? 0x30 : p.parts[P_CLAP].vol);
+            if (sounds(P_HATS, bar, step)) {
+                const char h = (*hats)[at];
+                const int ghost = p.parts[P_HATS].ghost * energy / 100;
+                if (h == 'o' && sec.openHats && energy >= 30) put(u, T_HATS, bar, step, HAT_NOTE, I_OPENHAT, p.parts[P_HATS].vol);
+                else if (h == 'o' || h == 'x' || h == 'X') put(u, T_HATS, bar, step, HAT_NOTE, I_HAT, h == 'X' ? 0x7F : p.parts[P_HATS].vol);
+                else if (ghost > 0 && rng.chance(ghost)) put(u, T_HATS, bar, step, HAT_NOTE, I_HAT, step % 4 == 0 ? 0x20 : 0x30);
+            }
+        }
 
-            // ── bass: the steps between the kicks ──
-            if (drop || (intro && (pos > 0 || bar >= 4)) || (build && !lastBar)) {
-                const int beat = (bar % 2) * 4 + step / 4;
-                if (m.bassSteps & (1 << beatStep)) {
-                    const int up = (beatStep == 3 && (m.bassOctave & (1 << beat))) ? 12 : 0;
-                    put(u, T_BASS, bar, step, in_octave(rootPc, 33) + up, I_BASS, drop ? 0x70 : 0x58);
-                } else if (beatStep == 0) {
-                    put(u, T_BASS, bar, step, NOTE_OFF, I_BASS, 0x7F);
-                }
+    // ── bass ──
+    const std::string* bass = pattern(P_BASS);
+    bool bassSilent = true;
+    for (int bar = 0; bar < BARS; ++bar) {
+        const int root = in_octave((u.key + u.chordRoot[bar / 2]) % 12, p.parts[P_BASS].low);
+        for (int step = 0; step < STEPS; ++step) {
+            if (!sounds(P_BASS, bar, step)) continue;
+            const char b = (*bass)[static_cast<size_t>(step)];
+            const int beat = (bar % 2) * 4 + step / 4;
+            if (b == '-') {
+                off(u, T_BASS, bar, step, I_BASS);
+            } else if (b != '.') {
+                int up = b == 'o' ? 12 : b == '5' ? 7 : b == 'b' ? scale_semi(u.mode, 6) : 0;
+                if (b == 'x' && step % 4 == 3 && (m.jump & (1 << beat))) up = 12;
+                put(u, T_BASS, bar, step, playable(root + up), I_BASS, p.parts[P_BASS].vol + (b == 'X' ? 0x18 : 0));
+                bassSilent = false;
             }
         }
     }
+    if (bassSilent) off(u, T_BASS, 0, 0, I_BASS);
 
-    // ── build: a snare roll that doubles its rate, a noise riser, the filters open ──
-    if (build) {
-        for (int bar = 0; bar < BARS; ++bar) {
-            const int every = bar < 4 ? 4 : bar < 6 ? 2 : 1;
+    // ── build: a snare roll that doubles its rate, a noise riser ──
+    for (int bar = 0; bar < BARS; ++bar) {
+        const int every = bar < 4 ? 4 : bar < 6 ? 2 : 1;
+        if (sec.roll && lastUnit)
             for (int step = 0; step < STEPS; step += every)
                 put(u, T_CLAP, bar, step, CLAP_NOTE, I_CLAP, 0x20 + (bar * 16 + step) * 0x58 / 128);
+        if (sec.riser)
             for (int step = 0; step < STEPS; step += 2) {
-                put(u, T_FX, bar, step, NOISE_NOTE, I_RISER, 0x10 + (bar * 16 + step) * 0x48 / 128);
-                fx(u, T_FX, bar, step, 0, FXN_HPF, 0x20 + (bar * 16 + step));
+                const int x = progress(bar, step);
+                put(u, T_FX, bar, step, NOISE_NOTE, I_RISER, 0x10 + x * 0x48 / 256);
+                fx(u, T_FX, bar, step, 0, FXN_HPF, 0x20 + x * 0x80 / 256);
+            }
+    }
+
+    // ── pad: one chord every 2 bars, or the chord in the rhythm of the pattern ──
+    const std::string* gate = sec.padHold ? nullptr : pattern(P_PAD);
+    const PartDef& pad = p.parts[P_PAD];
+    bool padPlayed = false;
+    for (int bar = 0; bar < BARS; ++bar)
+        for (int step = 0; step < STEPS; ++step) {
+            if (!sounds(P_PAD, bar, step)) continue;
+            const bool fixedStart = !gate && bar % 2 == 0 && step == 0;
+            const char g = gate ? (*gate)[static_cast<size_t>(step)] : '.';
+            if (g == '-') {
+                off(u, T_PAD, bar, step, I_PAD);
+            } else if (fixedStart || g != '.') {
+                const int chord = bar / 2;
+                const int root = in_octave((u.key + (pad.followChord ? u.chordRoot[chord] : 0)) % 12, pad.low);
+                const int type = pad.followChord ? u.chordType[chord] : pad_chord(u.mode, 0, pad.chordKind);
+                put(u, T_PAD, bar, step, root, I_PAD, sec.padVol);
+                fx(u, T_PAD, bar, step, 0, FXN_CHORD, type * 16 + rng.range(3));
+                padPlayed = true;
             }
         }
-    }
+    if (!padPlayed) off(u, T_PAD, 0, 0, I_PAD);
 
-    // ── pad: one chord every 2 bars ──
-    if (drop || brk || build || (intro && pos > 0)) {
-        for (int chord = 0; chord < 4; ++chord) {
-            const int bar = chord * 2;
-            const int root = in_octave((u.key + u.chordRoot[chord]) % 12, 52);
-            put(u, T_PAD, bar, 0, root, I_PAD, brk ? 0x68 : 0x48);
-            fx(u, T_PAD, bar, 0, 0, FXN_CHORD, u.chordType[chord] * 16 + rng.range(3));
-            fx(u, T_PAD, bar, 0, 1, FXN_REVERB, brk ? 0xB0 : 0x60);
+    // ── sequences ──
+    bool stabTrackUsed = false;
+    for (int which = 0; which < 2; ++which) {
+        const int part = which == 0 ? P_SEQ : P_SEQ2;
+        const int track = PART_TRACK[part];
+        const int inst = which == 0 ? I_ACID : I_STAB;
+        const PartDef& d = p.parts[static_cast<size_t>(part)];
+        if (!sec.play[static_cast<size_t>(part)].on) {
+            if (which == 0) off(u, track, 0, 0, inst);
+            continue;
         }
-    } else {
-        put(u, T_PAD, 0, 0, NOTE_OFF, I_PAD, 0x7F);
-    }
-
-    // ── acid: a 16-step line that changes a little every unit ──
-    const bool acid = (drop && energy >= 20) || (build) || (intro && pos > 0) || (brk && pos + 1 == len);
-    if (acid) {
-        std::array<int8_t, 16> line = m.acid;
-        const int changes = 1 + pos + density / 40;
+        SeqLine line = lines.seq[which];
+        // A few notes change in every unit; more late in a section and at a high density.
+        const int changes = d.mutate ? d.mutate + (d.evolve ? 0 : pos) + density / 40 : 0;
         for (int i = 0; i < changes; ++i) {
-            const int at = rng.range(16);
-            line[at] = rng.chance(density) ? static_cast<int8_t>(rng.between(0, 7)) : REST;
+            const size_t at = static_cast<size_t>(rng.range(line.length));
+            const int degree = d.degrees[static_cast<size_t>(rng.range(static_cast<int>(d.degrees.size())))];
+            int8_t next = rng.chance((d.density + density) / 2) ? static_cast<int8_t>(degree) : REST;
+            // An evolving line must move: a change that changes nothing becomes a rest or the root.
+            if (d.evolve && next == line.step[at]) next = next == REST ? static_cast<int8_t>(d.degrees[0]) : REST;
+            line.step[at] = next;
         }
+        if (d.evolve) lines.seq[which] = line;
+        bool played = false;
         for (int bar = 0; bar < BARS; ++bar) {
-            const int degree = m.degree[bar / 2];
+            const int degree = d.followChord ? m.degree[bar / 2] : 0;
             for (int step = 0; step < STEPS; ++step) {
-                const int open = build ? 0x30 + (bar * 16 + step) * 0xB0 / 128 : brk ? 0x40 : intro ? 0x58 : -1;
-                if (line[step] >= 0) {
-                    const int note = in_octave(u.key, 36) + scale_semi(u.mode, degree + line[step]);
-                    put(u, T_ACID, bar, step, note, I_ACID, m.acidAccent[step] ? 0x68 : 0x3C);
-                    if (open >= 0) fx(u, T_ACID, bar, step, 0, FXN_LPF, open);
-                    if (step == 14) fx(u, T_ACID, bar, step, 1, FXN_DELAY, 0x80);
-                } else {
-                    put(u, T_ACID, bar, step, NOTE_OFF, I_ACID, 0x7F);
+                if (!sounds(part, bar, step)) continue;
+                const uint64_t t = s_.sixteenths + static_cast<uint64_t>(bar * STEPS + step);
+                const uint64_t phase = t % static_cast<uint64_t>(line.rate);
+                const size_t i = static_cast<size_t>(t / static_cast<uint64_t>(line.rate) % static_cast<uint64_t>(line.length));
+                if (phase != 0) {
+                    if (d.gate && phase == static_cast<uint64_t>(d.gate)) off(u, track, bar, step, inst);
+                    continue;
                 }
+                if (line.step[i] < 0) {
+                    off(u, track, bar, step, inst);
+                    continue;
+                }
+                const int note = in_octave(u.key, d.low) + scale_semi(u.mode, degree + line.step[i]);
+                put(u, track, bar, step, playable(note), inst, line.accent[i] ? d.vol + 0x2C : d.vol);
+                if (sec.lpfFrom >= 0)
+                    fx(u, track, bar, step, 0, FXN_LPF, sec.lpfFrom + (sec.lpfTo - sec.lpfFrom) * progress(bar, step) / 256);
+                if (d.delay && step == 14) fx(u, track, bar, step, 1, FXN_DELAY, d.delay);
+                played = true;
             }
         }
-    } else {
-        put(u, T_ACID, 0, 0, NOTE_OFF, I_ACID, 0x7F);
+        if (!played) off(u, track, 0, 0, inst);
+        if (which == 1) stabTrackUsed = true;
     }
 
-    // ── lead: the motif over each chord; the second half of each 4 bars answers ──
-    const bool lead = (drop && (pos > 0 || energy >= 70)) || brk;
-    if (lead) {
-        for (int bar = 0; bar < BARS; ++bar) {
-            const int degree = m.degree[bar / 2];
-            for (int step = 0; step < STEPS; ++step) {
-                const int i = (bar % 2) * STEPS + step;
-                int d = m.lead[i];
-                if (brk && step % 2 != 0) d = REST;
-                if (bar >= 4 && i >= 24 && d >= 0) d = 7 + (d + pos + bar) % 5;
-                if (d >= 0 && (step % 4 == 0 || rng.chance(40 + density))) {
-                    int note = in_octave(u.key, 48) + scale_semi(u.mode, degree + d);
-                    while (note > 88) note -= 12;
-                    put(u, T_LEAD, bar, step, note, I_LEAD, step % 4 == 0 ? 0x60 : 0x48);
-                    fx(u, T_LEAD, bar, step, 0, FXN_DELAY, brk ? 0x90 : 0x48);
-                    if (brk) fx(u, T_LEAD, bar, step, 1, FXN_REVERB, 0xA0);
+    // ── lead: a motif over each chord, or an arpeggio of it ──
+    const PartDef& lead = p.parts[P_LEAD];
+    bool leadPlayed = false;
+    for (int bar = 0; bar < BARS; ++bar) {
+        const int degree = m.degree[bar / 2];
+        for (int step = 0; step < STEPS; ++step) {
+            if (!sounds(P_LEAD, bar, step)) continue;
+            const int i = (bar % 2) * STEPS + step;
+            int d = REST;
+            if (lead.arp) {
+                static constexpr int TONE[9] = {0, 2, 4, 7, 9, 11, 14, 16, 18};
+                const int every = lead.grid;
+                if (step % every == 0) {
+                    const size_t n = lead.arpShape.size();
+                    // Each cycle's motif turns the shape, so two cycles differ.
+                    const size_t turn = static_cast<size_t>(m.lead[(bar / 2) * 4] + 1);
+                    d = 7 + TONE[lead.arpShape[(static_cast<size_t>(bar * STEPS + step) / static_cast<size_t>(every) + turn) % n]];
                 }
+            } else {
+                if (step % lead.grid == 0) d = m.lead[static_cast<size_t>(i)];
+                if (bar >= 4 && i >= 24 && d >= 0) d = 7 + (d + pos + bar) % 5;   // the answer
+            }
+            if (sec.leadThin && step % 2 != 0) d = REST;
+            if (d >= 0 && (step % 4 == 0 || rng.chance(40 + density))) {
+                const int note = in_octave(u.key, lead.low) + scale_semi(u.mode, degree + d);
+                put(u, T_LEAD, bar, step, playable(note > 88 ? note - 12 : note), I_LEAD,
+                    step % 4 == 0 ? sec.leadVol : sec.leadVol * 3 / 4);
+                if (lead.delay) fx(u, T_LEAD, bar, step, 0, FXN_DELAY, lead.delay);
+                leadPlayed = true;
+            } else if (lead.gate && i % lead.gate == 0) {
+                off(u, T_LEAD, bar, step, I_LEAD);
             }
         }
-    } else {
-        put(u, T_LEAD, 0, 0, NOTE_OFF, I_LEAD, 0x7F);
     }
+    if (!leadPlayed) off(u, T_LEAD, 0, 0, I_LEAD);
 
-    // ── fx: stabs in the drop, one crash of noise at each section start ──
-    if (!build) {
-        if (pos == 0) {
-            put(u, T_FX, 0, 0, NOISE_NOTE, I_RISER, 0x50);
-            fx(u, T_FX, 0, 0, 1, FXN_REVERB, 0xC0);
-        }
-        if (drop && energy >= 40) {
-            const int at = 2 + 4 * rng.range(4);
-            for (int bar = 3; bar < BARS; bar += 4)
-                put(u, T_FX, bar, at, in_octave((u.key + u.chordRoot[bar / 2]) % 12, 48), I_STAB, 0x50);
-        }
+    // ── stabs, and one burst of noise at a section start ──
+    if (sec.crash && pos == 0 && !sec.riser && !stabTrackUsed) {
+        put(u, T_FX, 0, 0, NOISE_NOTE, I_RISER, 0x50);
+        fx(u, T_FX, 0, 0, 1, FXN_REVERB, 0xC0);
+    }
+    if (sec.play[P_STAB].on) {
+        const PartDef& d = p.parts[P_STAB];
+        const std::string* shape = pattern(P_STAB);
+        const int offbeat = 2 + 4 * rng.range(4);
+        for (int bar = d.every - 1; bar < BARS; bar += d.every)
+            for (int step = 0; step < STEPS; ++step) {
+                if (!sounds(P_STAB, bar, step)) continue;
+                const bool hit = shape ? (*shape)[static_cast<size_t>(step)] != '.' : step == offbeat;
+                if (!hit) continue;
+                const int chord = bar / 2;
+                put(u, T_FX, bar, step, in_octave((u.key + u.chordRoot[chord]) % 12, d.low), I_STAB, d.vol);
+                if (d.chord) fx(u, T_FX, bar, step, 0, FXN_CHORD, u.chordType[chord] * 16);
+            }
     }
 }
 
 // The last bar's fill and ghost notes: what makes two units of one section differ.
 void Composer::vary(Unit& u, Rng& rng) const {
-    const int t = (u.section == BREAKDOWN) ? T_FX : T_CLAP;
+    const Profile& p = profile();
     const int hits = rng.between(1, 4);
+    if (p.fillSeq) {
+        const PartDef& d = p.parts[P_SEQ];
+        for (int i = 0; i < hits; ++i) {
+            const int step = rng.between(8, 15);
+            const int degree = d.degrees[static_cast<size_t>(rng.range(static_cast<int>(d.degrees.size())))];
+            const int note = in_octave(u.key, d.low + 12) + scale_semi(u.mode, degree);
+            put(u, T_ACID, BARS - 1, step, playable(note), I_ACID, rng.between(0x20, 0x40));
+        }
+        return;
+    }
+    const bool noise = u.section == BREAKDOWN;
     for (int i = 0; i < hits; ++i) {
         const int step = rng.between(8, 15);
-        if (t == T_FX) put(u, t, BARS - 1, step, NOISE_NOTE, I_RISER, rng.between(0x18, 0x40));
-        else put(u, t, BARS - 1, step, CLAP_NOTE, I_CLAP, rng.between(0x18, 0x48));
+        if (noise) put(u, T_FX, BARS - 1, step, NOISE_NOTE, I_RISER, rng.between(0x18, 0x40));
+        else put(u, T_CLAP, BARS - 1, step, CLAP_NOTE, I_CLAP, rng.between(0x18, 0x48));
     }
     const int ghostBar = rng.range(BARS), ghost = rng.range(STEPS);
     if (u.cells[T_HATS][ghostBar][ghost].note == NOTE_EMPTY)
@@ -305,38 +449,57 @@ void Composer::vary(Unit& u, Rng& rng) const {
 }
 
 void Composer::compose(Unit& u, const Controls& c, bool advanceForm, int section) {
+    const bool switched = c.profile >= 0 && c.profile != s_.profile &&
+                          c.profile < static_cast<int>(profiles().size());
+    if (switched) {
+        // A new cycle in the new style. The key, the unit count and the history of units stay.
+        s_.profile = c.profile;
+        const Profile& next = profile();
+        Rng r(mix(mix(s_.seed, name_hash(next.name)), 0x20000ULL + s_.unitIndex));
+        s_.bpm = r.between(next.bpmLo, next.bpmHi);
+        ++s_.cycle;
+        begin_cycle();
+    }
+    const Profile& p = profile();
+
     u = Unit{};
-    const int planned = s_.planSection[s_.planPos];
-    const int sec = section >= 0 ? section : planned;
-    const int pos = advanceForm ? s_.unitInSection : 0;
-    const int len = advanceForm ? s_.planUnits[s_.planPos] : 1;
+    const int planned = p.form[static_cast<size_t>(s_.planPos)];
+    u.section = section >= 0 ? section : planned;
+    // An inserted section that the profile does not have plays like the planned one.
+    if (!p.sections[static_cast<size_t>(u.section)].unitsLo) u.section = planned;
+    u.formStep = s_.planPos;
+    u.unitInSection = advanceForm ? s_.unitInSection : 0;
+    u.sectionUnits = advanceForm ? s_.planUnits[static_cast<size_t>(s_.planPos)] : 1;
 
     u.index = s_.unitIndex;
     u.cycle = s_.cycle;
-    u.section = sec;
-    u.unitInSection = pos;
-    u.sectionUnits = len;
-    u.bpm = c.bpm ? clampi(c.bpm, MIN_BPM, MAX_BPM) : s_.bpm;
+    u.profile = s_.profile;
+    u.bpm = c.bpm ? clampi(c.bpm, p.bpmSetLo, p.bpmSetHi) : s_.bpm;
     u.key = c.key >= 0 ? c.key % 12 : s_.key;
     u.mode = c.mode >= 0 ? c.mode % MODES : s_.mode;
+
+    const SectionDef& sec = p.sections[static_cast<size_t>(u.section)];
     u.patch = s_.motifs.patch;
-    u.patch.delayWet  = static_cast<uint8_t>(sec == BREAKDOWN ? 0x80 : 0x58);
-    u.patch.reverbWet = static_cast<uint8_t>(sec == BREAKDOWN ? 0x90 : 0x60);
-    u.patch.acidCutoff = static_cast<uint8_t>(clampi(u.patch.acidCutoff + (c.energy - 60) / 2 + pos * 6, 0, 255));
+    u.patch.delayWet = static_cast<uint8_t>(sec.delayWet);
+    u.patch.reverbWet = static_cast<uint8_t>(sec.reverbWet);
+    // Energy and the place in the section open the sequence's filter.
+    for (size_t i = 0; i < p.vary.size(); ++i)
+        if (p.vary[i].inst == I_ACID && p.vary[i].param == "CUTOFF")
+            u.patch.vary[i] = static_cast<uint8_t>(clampi(u.patch.vary[i] + (c.energy - 60) / 2 + u.unitInSection * 4, 0, 255));
     for (int i = 0; i < 4; ++i) {
         const int d = s_.motifs.degree[i];
         u.chordRoot[i] = static_cast<uint8_t>(scale_semi(u.mode, d) % 12);
-        const int type = triad_type(u.mode, d);
-        u.chordType[i] = static_cast<uint8_t>(type <= 1 ? type : 1);
+        u.chordType[i] = static_cast<uint8_t>(pad_chord(u.mode, d, p.parts[P_PAD].chordKind));
     }
 
     const uint64_t recent = std::min<uint64_t>(s_.hashCount, UNIT_HISTORY);
     for (int attempt = 0;; ++attempt) {
         Rng rng(mix(mix(s_.seed, s_.unitIndex), 0x7000ULL + static_cast<uint64_t>(attempt)));
+        Lines lines = s_.lines;
         for (auto& t : u.cells)
             for (auto& b : t)
                 for (Cell& cell : b) cell = Cell{};
-        arrange(u, c, rng, sec, pos, len);
+        arrange(u, c, rng, lines);
         vary(u, rng);
         const uint64_t h = note_hash(u);
         bool seen = false;
@@ -345,12 +508,19 @@ void Composer::compose(Unit& u, const Controls& c, bool advanceForm, int section
             if (seen) ++s_.repeatFallbacks;
             s_.unitHash[s_.hashCount % UNIT_HISTORY] = h;
             ++s_.hashCount;
+            s_.lines = lines;
             break;
         }
     }
 
+    // After a switch, nothing of the old style holds on: every track has a note or an OFF at once.
+    if (switched)
+        for (int t = 0; t < TRACKS; ++t)
+            if (u.cells[t][0][0].note == NOTE_EMPTY) off(u, t, 0, 0, I_KICK);
+
+    s_.sixteenths += BARS * STEPS;
     ++s_.unitIndex;
-    if (advanceForm && ++s_.unitInSection >= s_.planUnits[s_.planPos]) skip_section();
+    if (advanceForm && ++s_.unitInSection >= s_.planUnits[static_cast<size_t>(s_.planPos)]) skip_section();
 }
 
 }  // namespace radio

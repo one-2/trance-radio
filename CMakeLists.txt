@@ -7,8 +7,21 @@ project(trance-radio LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# The profiles' text goes into the program. The order is the order of the lists; the first is the default.
+set(PROFILES radio eye-q harthouse logic shingo-nakamura berlin-school tdj)
+set(PROFILE_DATA "// Generated from profiles/*.prof. Do not edit.\nstatic const char* const PROFILE_TEXTS[] = {\n")
+foreach(profile IN LISTS PROFILES)
+    set(file "${CMAKE_CURRENT_SOURCE_DIR}/profiles/${profile}.prof")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+    file(READ "${file}" text)
+    string(APPEND PROFILE_DATA "R\"PROF(${text})PROF\",\n")
+endforeach()
+string(APPEND PROFILE_DATA "};\n")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/gen/profiles_data.h" CONTENT "${PROFILE_DATA}")
+
 # The generator needs no engine.
-add_library(composer STATIC src/gen/composer.cpp)
+add_library(composer STATIC src/gen/composer.cpp src/gen/profile.cpp)
+target_include_directories(composer PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gen")
 target_compile_options(composer PRIVATE -Wall -Wextra -Werror)
 
 add_executable(test-composer tests/test_composer.cpp)
@@ -39,7 +52,7 @@ if(EMSCRIPTEN)
             -sINITIAL_MEMORY=256MB
             -sALLOW_MEMORY_GROWTH=1
             -sENVIRONMENT=worker
-            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_state
+            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_state,_radio_profiles,_radio_set_profile
             -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPF32
             -sASSERTIONS=1)
 else()

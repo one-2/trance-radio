@@ -10,21 +10,26 @@ constexpr int TRACKS = 8;
 constexpr int BARS   = 8;
 constexpr int STEPS  = 16;
 
+// The names are the roles of the default style. A profile may use a track for another part: the
+// "acid" track is the sequence, and the "fx" track can hold stabs or a second sequence.
 enum Track { T_KICK, T_CLAP, T_HATS, T_BASS, T_ACID, T_PAD, T_LEAD, T_FX };
 enum Inst { I_KICK, I_CLAP, I_HAT, I_OPENHAT, I_BASS, I_ACID, I_PAD, I_LEAD, I_RISER, I_STAB, INSTRUMENTS };
 enum Fx : uint8_t { FXN_NONE, FXN_CHORD, FXN_LPF, FXN_HPF, FXN_REVERB, FXN_DELAY };
 enum Section { INTRO, BUILD, DROP, BREAKDOWN, SECTIONS };
-enum Mode { MINOR, HARMONIC_MINOR, PHRYGIAN, DORIAN, MODES };
+enum Mode { MINOR, HARMONIC_MINOR, PHRYGIAN, DORIAN, MAJOR, MODES };
 
 constexpr int8_t NOTE_EMPTY = -1;
 constexpr int8_t NOTE_OFF   = -2;
 
-constexpr int MIN_BPM = 130;
-constexpr int MAX_BPM = 145;
+// The limits of any profile and of any manual setting.
+constexpr int MIN_BPM = 60;
+constexpr int MAX_BPM = 180;
+
+constexpr int VARY_MAX = 8;   // instrument parameters that a profile changes from cycle to cycle
 
 struct Cell {
     int8_t  note = NOTE_EMPTY;   // MIDI number, NOTE_EMPTY or NOTE_OFF
-    uint8_t inst = 0;
+    uint8_t inst = 0;            // Inst
     uint8_t vol  = 0x7F;         // 00-7F
     uint8_t fx[2]  = {FXN_NONE, FXN_NONE};
     uint8_t val[2] = {0, 0};
@@ -32,15 +37,16 @@ struct Cell {
 
 // Timbre and send settings that change from unit to unit.
 struct Patch {
-    uint8_t acidCutoff = 0x50, acidReso = 0xC0, acidEnv = 0x90, acidDecay = 0x70, acidDist = 0x20;
-    uint8_t leadCutoff = 0x90;
+    uint8_t vary[VARY_MAX] = {};   // one value per entry of the profile's [vary] list
     uint8_t delayFeedback = 0x70, delayWet = 0x60, reverbWet = 0x70, reverbDecay = 0x90;
 };
 
 struct Unit {
     uint64_t index = 0;
     uint32_t cycle = 0;
+    int      profile = 0;      // index into profiles()
     int      section = INTRO;
+    int      formStep = 0;     // index into the profile's form
     int      unitInSection = 0;
     int      sectionUnits = 1;
     int      bpm = 138;
@@ -63,7 +69,7 @@ inline const char* key_name(int k) {
     return N[((k % 12) + 12) % 12];
 }
 inline const char* mode_name(int m) {
-    static const char* const N[MODES] = {"minor", "harmonic-minor", "phrygian", "dorian"};
+    static const char* const N[MODES] = {"minor", "harmonic-minor", "phrygian", "dorian", "major"};
     return (m >= 0 && m < MODES) ? N[m] : "?";
 }
 inline const char* track_name(int t) {

@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = tdj
+title = Present-day euphoric trance with Eurodance colour (after TDJ)
+bpm = 138 145
+bpm_set = 130 150
+bpm_drift = 2
+modes = major:45 minor:55
+key_moves = 2 5 7
+form = intro drop breakdown build drop
+chords = 0 5 2 6
+chords = 5 3 0 4
+chords = 3 4 2 5
+chords = 0 4 5 3
+
+[section intro]
+units = 1 1
+play = kick pad hats seq
+crash = on
+lpf = 40 A0
+pad_vol = 40
+
+[section build]
+units = 1 1
+play = kick@cut hats bass@cut pad seq lead
+roll = on
+riser = on
+lpf = 50 F0
+
+[section drop]
+units = 2 3
+play = kick clap hats bass pad seq lead stab
+open_hats = on
+crash = on
+pad_vol = 50
+lead_vol = 64
+reverb_wet = 60
+
+[section breakdown]
+units = 1 2
+play = pad seq lead@1
+crash = on
+pad_hold = on
+pad_vol = 6C
+lead_vol = 48
+reverb_wet = A0
+delay_wet = 80
+
+[part kick]
+pattern = x...x...x...x...
+vol = 7F
+
+[part clap]
+pattern = ....x.......x...
+vol = 78
+
+[part hats]
+pattern = ..o...o...o...o.
+pattern = x.o.x.oxx.o.x.ox
+vol = 68
+ghost = 80
+
+[part bass]
+pattern = -xxx-xxx-xxx-xxx
+pattern = -.xo-.xo-.xo-.xo
+low = 33
+vol = 68
+jump = 15
+
+[part seq]
+low = 55
+vol = 48
+delay = 60
+degrees = 0 2 4 7 4
+density = 55
+accent = 30
+mutate = 2
+rates = 2
+lengths = 16 8
+
+[part pad]
+pattern = -.xx-.xx-.xx-.xx
+low = 55
+kind = add9
+
+[part lead]
+low = 60
+delay = 60
+style = arp
+grid = 1
+shape = 0 2 3 2 4 3 2 1
+
+[part stab]
+low = 48
+vol = 58
+every = 2
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 150
+color = 100
+hold = 28
+decay = 42
+volume = E0
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 150
+color = 180
+hold = 10
+decay = 40
+volume = 90
+reverb = 50
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 200
+color = 210
+hold = 0
+decay = 22
+volume = 58
+reverb = 10
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 200
+color = 210
+hold = 10
+decay = 56
+volume = 54
+reverb = 10
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 170
+color = 128
+hold = 20
+decay = 80
+volume = 50
+reverb = 70
+
+[inst bass]
+type = MONO
+volume = 98
+OSC = F6
+CUTOFF = 4C
+RESO = 30
+ENV = 60
+DECAY = 40
+
+[inst seq]
+type = MACRO
+model = VOWL
+timbre = 190
+color = 100
+hold = 20
+decay = 48
+volume = 60
+delay = 60
+reverb = 50
+
+[inst pad]
+type = POLY
+volume = 5C
+reverb = 70
+chorus = C0
+SWITCH = 16
+PWM = C0
+SUB = 50
+CUTOFF = C8
+RESO = 18
+ENV = 90
+ATK = 10
+SUS = F0
+REL = 30
+RATE = 58
+
+[inst lead]
+type = POLY
+volume = 64
+delay = 60
+reverb = 30
+chorus = 60
+SWITCH = 12
+SUB = 30
+CUTOFF = A8
+RESO = 48
+ENV = C0
+DEC = 28
+SUS = 20
+REL = 24
+
+[inst stab]
+type = HOOVER
+volume = 58
+delay = 50
+reverb = 40
+chorus = 80
+
+[vary]
+pad.CUTOFF = B0 E0
+lead.CUTOFF = 90 D0
+
+[effects]
+reverb_algo = 2
+reverb_size = 70
+reverb_decay = 90 B0
+reverb_damp = 90
+delay_time = 10
+delay_feedback = 58 78
+delay_tone = E0
+delay_pong = on
+delay_reverb = 30
+chorus_mode = 2
+chorus_wet = 90

@@ -47,6 +47,11 @@ bool note_number(const std::string& s, int& midi) {
     return true;
 }
 
+const char* chord_suffix(int chd) {
+    static const char* const N[] = {"", "m", "sus2", "sus4", "dim", "aug", "maj7", "m7", "7", "6", "m6", "add9", "madd9"};
+    return chd >= 0 && chd < 13 ? N[chd] : "";
+}
+
 int chord_index(const std::string& q) {
     static const struct { const char* name; int chd; } Q[] = {
         {"maj", 0}, {"min", 1}, {"m", 1}, {"sus2", 2}, {"sus4", 3}, {"dim", 4},
@@ -212,9 +217,11 @@ std::string Radio::state_json() {
     };
     json chords = json::array();
     for (int i = 0; i < 4; ++i)
-        chords.push_back(std::string(key_name(u.key + u.chordRoot[i])) + (u.chordType[i] == 0 ? "" : "m"));
+        chords.push_back(std::string(key_name(u.key + u.chordRoot[i])) + chord_suffix(u.chordType[i]));
     return dump(json{
         {"ok", true},
+        {"profile", profiles()[static_cast<size_t>(u.profile)].name},
+        {"next_profile", profiles()[static_cast<size_t>(n.profile)].name},
         {"seed", std::to_string(composer_.state().seed)},
         {"section", label(u)},
         {"next_section", label(n)},
@@ -234,6 +241,15 @@ std::string Radio::state_json() {
     });
 }
 
+std::string Radio::profiles_json() {
+    json list = json::array();
+    for (const Profile& p : profiles())
+        list.push_back({{"name", p.name}, {"title", p.title}, {"bpm", {p.bpmLo, p.bpmHi}}, {"bpm_set", {p.bpmSetLo, p.bpmSetHi}}});
+    return dump(json{{"ok", true},
+                     {"playing", profiles()[static_cast<size_t>(slots_[current_]->profile)].name},
+                     {"profiles", list}});
+}
+
 std::string Radio::command(const std::string& line) {
     if (line.size() > MAX_LINE) return fail("request too long");
     try {
@@ -250,10 +266,22 @@ std::string Radio::command(const std::string& line) {
         const std::string cmd = j["cmd"].get<std::string>();
 
         if (cmd == "get_state") return state_json();
+        if (cmd == "get_profiles") return profiles_json();
 
         const auto applied = [](bool now) {
             return dump(json{{"ok", true}, {"applies", now ? "next_unit" : "unit_after_next"}});
         };
+
+        if (cmd == "set_profile") {
+            if (!j.contains("name") || !j["name"].is_string()) return fail("missing \"name\"");
+            const int profile = find_profile(j["name"].get<std::string>());
+            if (profile < 0) return fail("unknown profile; get_profiles lists them");
+            controls_.profile = profile;
+            const Profile& p = profiles()[static_cast<size_t>(profile)];
+            // A tempo that was set by hand and that the new style does not allow goes back to automatic.
+            if (controls_.bpm && (controls_.bpm < p.bpmSetLo || controls_.bpm > p.bpmSetHi)) controls_.bpm = 0;
+            return applied(recompose_next());
+        }
 
         if (cmd == "set") {
             Controls c = controls_;
@@ -263,8 +291,10 @@ std::string Radio::command(const std::string& line) {
                 if (k == "cmd") continue;
                 const bool isAuto = v.is_string() && v.get<std::string>() == "auto";
                 if (k == "bpm") {
+                    const Profile& p = profiles()[static_cast<size_t>(controls_.profile)];
                     if (isAuto) c.bpm = 0;
-                    else if (!get_int(v, MIN_BPM, MAX_BPM, c.bpm)) return fail("bpm must be 130-145 or \"auto\"");
+                    else if (!get_int(v, p.bpmSetLo, p.bpmSetHi, c.bpm))
+                        return fail("bpm must be " + std::to_string(p.bpmSetLo) + "-" + std::to_string(p.bpmSetHi) + " or \"auto\"");
                 } else if (k == "energy") {
                     if (!get_int(v, 0, 100, c.energy)) return fail("energy must be 0-100");
                 } else if (k == "density") {
@@ -282,7 +312,7 @@ std::string Radio::command(const std::string& line) {
                         if (s[at] != ' ') return fail(why);
                         mode = 0;
                         while (mode < MODES && s.substr(at + 1) != mode_name(mode)) ++mode;
-                        if (mode == MODES) return fail("mode is minor, harmonic-minor, phrygian or dorian");
+                        if (mode == MODES) return fail("mode is minor, harmonic-minor, phrygian, dorian or major");
                     }
                     c.key = pc;
                     c.mode = mode;

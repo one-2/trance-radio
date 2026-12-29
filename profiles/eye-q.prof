@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = eye-q
+title = Early 1990s Frankfurt, melodic and layered (after the Eye Q label)
+bpm = 130 136
+bpm_set = 128 142
+bpm_drift = 1
+modes = harmonic-minor:50 minor:35 dorian:15
+key_moves = 7 5 3 8
+form = intro build drop breakdown build drop
+chords = walk 5 3 6 2 4 5 3
+
+[section intro]
+units = 2 3
+play = pad kick@1 hats@1 seq@1 bass@2
+lpf = 30 70
+crash = on
+pad_vol = 58
+reverb_wet = 90
+
+[section build]
+units = 1 2
+play = kick hats bass pad seq lead@1
+lpf = 50 B0
+riser = on
+pad_vol = 58
+
+[section drop]
+units = 3 4
+play = kick clap hats bass pad seq lead
+crash = on
+pad_vol = 50
+lead_vol = 58
+reverb_wet = 70
+
+[section breakdown]
+units = 3 4
+play = pad lead bass@last
+crash = on
+pad_vol = 70
+lead_vol = 50
+reverb_wet = B0
+delay_wet = 80
+
+[part kick]
+pattern = x...x...x...x...
+vol = 6C
+
+[part clap]
+pattern = ....x.......x...
+vol = 48
+
+[part hats]
+pattern = ..x...x...x...x.
+pattern = ..o...o...o...o.
+vol = 48
+ghost = 30
+
+[part bass]
+pattern = x.......5.......
+pattern = -.x.-.x.-.5.-.x.
+pattern = x.....x.....5...
+low = 33
+vol = 60
+
+[part seq]
+low = 48
+vol = 34
+degrees = 0 2 4 7 4 2 9
+density = 85
+accent = 10
+mutate = 1
+lengths = 16 12
+
+[part pad]
+low = 52
+kind = add9
+
+[part lead]
+low = 60
+delay = 70
+style = arp
+grid = 2
+shape = 0 1 2 3 4 3 2 1
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 128
+color = 64
+hold = 20
+decay = 40
+volume = C8
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 128
+color = 140
+hold = 6
+decay = 30
+volume = 60
+reverb = 60
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 180
+color = 170
+hold = 0
+decay = 20
+volume = 40
+reverb = 20
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 180
+color = 170
+hold = 6
+decay = 44
+volume = 3C
+reverb = 20
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 20
+decay = 90
+volume = 40
+reverb = 90
+
+[inst bass]
+type = MONO
+volume = 90
+CUTOFF = 3C
+RESO = 28
+ENV = 40
+DECAY = 70
+SUB = 70
+
+[inst seq]
+type = ACID
+volume = 60
+delay = 60
+reverb = 40
+WAVE = FF
+RESO = 58
+ENVMOD = 40
+
+[inst pad]
+type = POLY
+volume = 5C
+reverb = 80
+chorus = 90
+SWITCH = 24
+PWM = 90
+CUTOFF = A8
+RESO = 10
+ENV = 80
+KYBD = C0
+ATK = 68
+DEC = 40
+SUS = FF
+REL = 50
+RATE = 34
+DELAY = 60
+LFODCO = 14
+
+[inst lead]
+type = FM
+volume = 68
+delay = 60
+reverb = 50
+mod_ratio = 350
+mod_level = 62
+mod_rate = 99 40 25 60
+mod_env = 99 55 0 0
+car_rate = 99 45 25 50
+car_env = 99 75 0 0
+
+[inst stab]
+type = POLY
+volume = 50
+reverb = 80
+SWITCH = 12
+
+[vary]
+seq.CUTOFF = 40 68
+seq.DECAY = 60 90
+pad.CUTOFF = 90 C0
+
+[effects]
+reverb_algo = 1
+reverb_size = A0
+reverb_decay = 90 B8
+reverb_damp = 70
+delay_time = 10
+delay_feedback = 70 90
+delay_tone = B0
+delay_pong = on
+delay_reverb = 50
+chorus_mode = 0
+chorus_wet = 80

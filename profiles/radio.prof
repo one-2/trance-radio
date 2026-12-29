@@ -1,0 +1,200 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = radio
+title = Trance Radio, the default style
+bpm = 132 142
+bpm_set = 130 145
+bpm_drift = 2
+modes = minor:70 harmonic-minor:10 phrygian:10 dorian:10
+key_moves = 7 7 7 5 3 10
+form = intro build drop breakdown build drop
+chords = walk 5 3 6 2 4 5
+
+[section intro]
+units = 2 2
+play = kick hats clap@1 bass@half pad@1 seq@1
+lpf = 58 58
+crash = on
+pad_vol = 48
+
+[section build]
+units = 1 1
+play = kick@cut hats bass@cut pad seq
+lpf = 30 E0
+roll = on
+riser = on
+
+[section drop]
+units = 2 4
+play = kick clap hats bass pad seq@e20 lead@1 stab@e40
+open_hats = on
+crash = on
+
+[section breakdown]
+units = 2 2
+play = pad lead seq@last
+lpf = 40 40
+crash = on
+lead_thin = on
+pad_vol = 68
+reverb_wet = 90
+delay_wet = 80
+
+[part kick]
+pattern = x...x...x...x...
+vol = 7F
+
+[part clap]
+pattern = ....x.......x...
+vol = 68
+
+[part hats]
+pattern = ..o...o...o...o.
+vol = 60
+ghost = 100
+
+[part bass]
+pattern = -xxx-xxx-xxx-xxx
+pattern = -.x.-.x.-.x.-.x.
+pattern = -.xx-.xx-.xx-.xx
+pattern = -x.x-x.x-x.x-x.x
+pattern = -xx.-xx.-xx.-xx.
+low = 33
+vol = 70
+jump = 25
+
+[part seq]
+low = 36
+vol = 3C
+delay = 80
+degrees = 0 0 0 7 2 4 6 1
+density = 72
+accent = 25
+mutate = 1
+
+[part pad]
+low = 52
+
+[part lead]
+low = 48
+delay = 48
+strong = 70
+weak = 32
+
+[part stab]
+low = 48
+vol = 50
+every = 4
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 128
+color = 80
+hold = 24
+decay = 40
+volume = E0
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 128
+color = 160
+hold = 8
+decay = 34
+volume = 88
+reverb = 40
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 192
+color = 192
+hold = 0
+decay = 24
+volume = 58
+reverb = 00
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 192
+color = 192
+hold = 8
+decay = 52
+volume = 50
+reverb = 00
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 16
+decay = 60
+volume = 50
+reverb = 60
+
+[inst bass]
+type = MONO
+volume = A0
+CUTOFF = 44
+RESO = 38
+ENV = 58
+DECAY = 48
+
+[inst seq]
+type = ACID
+volume = 90
+delay = 40
+reverb = 18
+
+[inst pad]
+type = POLY
+volume = 60
+reverb = 60
+SWITCH = 14
+PWM = A0
+SUB = 40
+CUTOFF = 88
+ENV = 98
+ATK = 48
+SUS = D0
+REL = 2C
+
+[inst lead]
+type = POLY
+volume = 70
+delay = 50
+SWITCH = 12
+CUTOFF = 90
+RESO = 40
+ENV = B0
+DEC = 34
+SUS = 40
+REL = 24
+
+[inst stab]
+type = HOOVER
+volume = 60
+delay = 40
+
+[vary]
+seq.CUTOFF = 38 70
+seq.RESO = A8 E8
+seq.ENVMOD = 60 C0
+seq.DECAY = 50 90
+seq.DIST = 00 50
+lead.CUTOFF = 78 C0
+
+[effects]
+reverb_algo = 2
+reverb_size = 60
+reverb_decay = 78 A8
+reverb_damp = 80
+delay_time = 10
+delay_feedback = 50 80
+delay_reverb = 20

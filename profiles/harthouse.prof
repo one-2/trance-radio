@@ -1,0 +1,205 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = harthouse
+title = Early 1990s Frankfurt, hard minimal acid (after the Harthouse label)
+bpm = 138 144
+bpm_set = 135 150
+bpm_drift = 2
+modes = phrygian:65 minor:35
+key_moves = 7 1 5
+form = intro build drop breakdown build drop
+chords = 0 0 0 0
+chords = 0 0 0 1
+
+[section intro]
+units = 2 3
+play = kick hats@1 clap@2 seq@1 bass@2
+lpf = 28 50
+
+[section build]
+units = 2 2
+play = kick@cut hats clap@1 seq seq2@1 bass@cut
+lpf = 30 F0
+roll = on
+riser = on
+delay_wet = 50
+
+[section drop]
+units = 4 6
+play = kick clap hats bass seq seq2@1
+lpf = 90 FF
+open_hats = on
+crash = on
+reverb_wet = 40
+delay_wet = 50
+
+[section breakdown]
+units = 1 2
+play = seq seq2@last pad
+lpf = 20 80
+crash = on
+pad_vol = 30
+reverb_wet = 70
+delay_wet = 80
+
+[part kick]
+pattern = x...x...x...x...
+vol = 7F
+
+[part clap]
+pattern = ....x.......x...
+vol = 70
+
+[part hats]
+pattern = ..o...o...o...o.
+pattern = x.o.x.o.x.o.x.o.
+pattern = xxoxxxoxxxoxxxox
+vol = 68
+ghost = 60
+
+[part bass]
+pattern = -.x.-.x.-.x.-.x.
+pattern = -..x-..x-..x-..x
+low = 33
+vol = 68
+
+[part seq]
+low = 36
+vol = 44
+delay = 60
+degrees = 0 0 0 0 7 1 3 0
+density = 80
+accent = 35
+mutate = 1
+lengths = 16
+evolve = on
+
+[part seq2]
+low = 48
+vol = 30
+degrees = 0 0 7 8 1 5
+density = 45
+accent = 30
+mutate = 1
+lengths = 16 12 14
+evolve = on
+
+[part pad]
+low = 48
+kind = sus2
+follow = key
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 160
+color = 120
+hold = 28
+decay = 44
+volume = E0
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 140
+color = 190
+hold = 8
+decay = 30
+volume = 90
+reverb = 18
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 215
+color = 220
+hold = 0
+decay = 18
+volume = 60
+reverb = 00
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 215
+color = 220
+hold = 10
+decay = 48
+volume = 58
+reverb = 00
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 150
+color = 128
+hold = 16
+decay = 60
+volume = 50
+reverb = 30
+
+[inst bass]
+type = MONO
+volume = 90
+CUTOFF = 38
+RESO = 20
+ENV = 30
+DECAY = 40
+
+[inst seq]
+type = ACID
+volume = 94
+delay = 30
+reverb = 10
+RESO = D8
+ENVMOD = B0
+ACCENT = D0
+DIST = 60
+
+[inst pad]
+type = POLY
+volume = 30
+reverb = 60
+SWITCH = 12
+CUTOFF = 50
+ATK = 60
+SUS = C0
+REL = 30
+
+[inst lead]
+type = POLY
+volume = 40
+SWITCH = 11
+
+[inst stab]
+type = ACID
+volume = 74
+delay = 50
+reverb = 18
+WAVE = FF
+RESO = E0
+ENVMOD = 90
+ACCENT = C0
+DIST = 30
+
+[vary]
+seq.CUTOFF = 30 60
+seq.RESO = C8 F0
+seq.ENVMOD = 90 D0
+seq.DECAY = 38 80
+seq.DIST = 40 A0
+stab.CUTOFF = 58 90
+stab.DECAY = 40 70
+
+[effects]
+reverb_algo = 2
+reverb_size = 28
+reverb_decay = 40 60
+reverb_damp = 60
+delay_time = 10
+delay_feedback = 60 88
+delay_tone = 90
+delay_reverb = 10

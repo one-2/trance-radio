@@ -18,6 +18,9 @@ constexpr int BLOCK        = 256;
 constexpr int SAVE_UNITS   = 32;    // history kept for save: 256 bars
 constexpr int QUEUE_DEPTH  = 8;
 constexpr int MAX_REPEAT   = 8;
+// Instrument banks. A change of profile loads the new instruments into a bank that is not playing, so
+// the old notes end with their own sounds.
+constexpr int BANKS        = 3;
 
 // A section that an agent wrote. Tracks without `given` come from the generator.
 struct AgentSection {
@@ -31,12 +34,15 @@ struct AgentSection {
     Cell    cells[TRACKS][BARS][STEPS];
 };
 
+// Checks what the profile reader cannot: engine parameter and model names. `error` says what is wrong.
+bool check_profiles(std::string& error);
+
 // Set by the program that hosts the radio: true while the engine's audio code runs.
 extern void (*audio_section_hook)(bool inside);
 
 class Radio {
   public:
-    Radio(uint64_t seed, std::string saveDir);
+    Radio(uint64_t seed, std::string saveDir, int profile = 0);
     ~Radio();
 
     // Interleaved stereo float at RATE. `frames` is a multiple of BLOCK.
@@ -46,6 +52,7 @@ class Radio {
     std::string command(const std::string& line);
 
     std::string state_json();
+    std::string profiles_json();
     uint64_t units_started() const { return unitsStarted_; }
     uint64_t invalid_cells() const { return invalidCells_; }
     uint64_t repeat_fallbacks() const { return composer_.state().repeatFallbacks; }
@@ -55,6 +62,7 @@ class Radio {
     void compose_into(int slot);
     bool recompose_next();
     void write_slot(int slot, const Unit& u);
+    void load_bank(int bank, int profile);
     void enter_slot(int slot);
     void apply_patch(const Unit& u);
     void update_position();
@@ -68,6 +76,8 @@ class Radio {
 
     // The two song rows, and what it took to compose the one that waits (to compose it again).
     std::unique_ptr<Unit> slots_[2];
+    int slotBank_[2] = {0, 0};
+    int bankProfile_[BANKS] = {-1, -1, -1};
     std::unique_ptr<Composer> snapshot_;
     int  agentLeftBefore_ = 0, queueHeadBefore_ = 0;
     bool skipRequested_ = false;
@@ -78,6 +88,7 @@ class Radio {
     int agentLeft_ = 0;   // units still to play of the section at the head
 
     std::unique_ptr<std::array<Unit, SAVE_UNITS>> history_;
+    std::array<uint8_t, SAVE_UNITS> historyBank_{};
     uint64_t unitsStarted_ = 0;
     uint64_t invalidCells_ = 0;
     int current_ = 0;

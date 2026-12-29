@@ -1,0 +1,216 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = shingo-nakamura
+title = Melodic progressive: piano, soft pads, slow tempo (after Shingo Nakamura)
+bpm = 121 124
+bpm_set = 118 128
+bpm_drift = 1
+modes = minor:60 major:30 dorian:10
+key_moves = 7 5 3 9
+form = intro build drop breakdown build drop
+chords = 0 5 2 6
+chords = 5 6 0 0
+chords = 0 3 5 4
+chords = 5 3 0 6
+chords = 0 6 5 3
+
+[section intro]
+units = 2 3
+play = kick pad hats@1 bass@2 seq@1
+lpf = 30 68
+pad_vol = 48
+reverb_wet = 80
+
+[section build]
+units = 1 2
+play = kick hats bass pad seq lead
+lpf = 48 A0
+riser = on
+
+[section drop]
+units = 3 4
+play = kick clap hats bass pad seq lead
+crash = on
+pad_vol = 4C
+lead_vol = 64
+reverb_wet = 68
+
+[section breakdown]
+units = 2 3
+play = pad lead seq@1
+crash = on
+pad_hold = on
+pad_vol = 64
+lead_vol = 6C
+lpf = 30 70
+reverb_wet = A8
+delay_wet = 78
+
+[part kick]
+pattern = x...x...x...x...
+vol = 68
+
+[part clap]
+pattern = ....x.......x...
+vol = 44
+
+[part hats]
+pattern = ..x...x...x...x.
+pattern = ..o...o...o...o.
+vol = 40
+ghost = 45
+
+[part bass]
+pattern = -.x...x.-.x...x.
+pattern = -.xx..x.-.xx..x.
+pattern = x.....x...x.....
+low = 33
+vol = 64
+
+[part seq]
+low = 60
+vol = 28
+delay = 60
+degrees = 0 4 7 9 4 2
+density = 55
+accent = 10
+mutate = 1
+rates = 1 2
+lengths = 16 12
+
+[part pad]
+pattern = -.x.-.x.-.x.-.x.
+low = 52
+kind = seventh
+
+[part lead]
+low = 60
+delay = 50
+strong = 72
+weak = 30
+grid = 2
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 128
+color = 48
+hold = 20
+decay = 42
+volume = C8
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 90
+color = 180
+hold = 4
+decay = 30
+volume = 58
+reverb = 60
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 150
+color = 160
+hold = 0
+decay = 18
+volume = 38
+reverb = 18
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 150
+color = 160
+hold = 6
+decay = 36
+volume = 34
+reverb = 18
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 110
+color = 128
+hold = 30
+decay = 110
+volume = 30
+reverb = 80
+
+[inst bass]
+type = MONO
+volume = 98
+OSC = 80
+SUB = 50
+CUTOFF = 30
+RESO = 10
+ENV = 28
+DECAY = 80
+SUSTN = 90
+
+[inst seq]
+type = POLY
+volume = 50
+delay = 60
+reverb = 50
+SWITCH = 10
+CUTOFF = 68
+RESO = 30
+ENV = B0
+DEC = 24
+SUS = 00
+REL = 28
+
+[inst pad]
+type = POLY
+volume = 54
+reverb = 80
+chorus = 80
+SWITCH = 14
+PWM = 60
+SUB = 30
+CUTOFF = 80
+ENV = 88
+ATK = 48
+DEC = 50
+SUS = E0
+REL = 50
+
+[inst lead]
+type = FM
+volume = 84
+delay = 38
+reverb = 68
+mod_ratio = 100
+mod_level = 68
+mod_rate = 99 50 30 60
+mod_env = 99 62 0 0
+car_rate = 99 30 20 50
+car_env = 99 82 0 0
+
+[inst stab]
+type = POLY
+volume = 40
+SWITCH = 12
+
+[vary]
+seq.CUTOFF = 50 88
+pad.CUTOFF = 70 98
+
+[effects]
+reverb_algo = 1
+reverb_size = 80
+reverb_decay = 80 A0
+reverb_damp = 60
+delay_time = 10
+delay_feedback = 48 68
+delay_tone = A0
+delay_pong = on
+delay_reverb = 40
+chorus_mode = 0
+chorus_wet = 80

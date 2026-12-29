@@ -81,8 +81,15 @@ try:
     assert rpc("initialize", {"protocolVersion": "2025-06-18"})["result"]["capabilities"] == {"tools": {}}
     server.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
     names = [t["name"] for t in rpc("tools/list")["result"]["tools"]]
-    assert names == ["get_state", "set", "skip_section", "queue_section", "clear_queue", "save_bars"], names
+    assert names == ["get_state", "get_profiles", "set_profile", "set", "skip_section", "queue_section", "clear_queue",
+                     "save_bars"], names
     assert rpc("nope")["error"]["code"] == -32601
+
+    listed = ok("get_profiles")
+    assert listed["playing"] == "radio" and [p["name"] for p in listed["profiles"]][0] == "radio", listed
+    assert len(listed["profiles"]) == 7, listed
+    refused("set_profile", name="no-such-style")
+    refused("set_profile")
 
     state = ok("get_state")
     assert state["section"] == "intro" and state["seed"] == "11" and 130 <= state["bpm"] <= 145, state

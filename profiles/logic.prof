@@ -1,0 +1,229 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = logic
+title = Early 1990s Frankfurt, trance to house and breakbeat (after the Logic label)
+bpm = 124 132
+bpm_set = 120 138
+bpm_drift = 2
+modes = dorian:55 minor:45
+key_moves = 5 7 2 10
+form = intro drop breakdown build drop
+chords = 0 0 3 3
+chords = 0 6 3 4
+chords = 0 3 0 4
+chords = 0 2 3 4
+
+[section intro]
+units = 1 2
+play = pad stab hats@1 lead@1 bass@1
+crash = on
+pad_vol = 60
+pad_hold = on
+reverb_wet = A0
+delay_wet = 80
+
+[section build]
+units = 1 1
+play = kick@cut clap hats bass pad stab
+roll = on
+riser = on
+
+[section drop]
+units = 2 4
+play = kick clap hats bass pad seq@1 stab lead@1
+open_hats = on
+crash = on
+pad_vol = 44
+reverb_wet = 58
+
+[section breakdown]
+units = 1 2
+play = pad lead hats seq
+crash = on
+pad_hold = on
+pad_vol = 68
+lpf = 40 90
+reverb_wet = 90
+
+[part kick]
+pattern = x...x...x...x...
+pattern = x.....x...x.....
+pattern = x..x..x...x..x..
+vol = 74
+
+[part clap]
+pattern = ....x.......x...
+pattern = ....x.......x..o
+vol = 70
+
+[part hats]
+pattern = x.o.x.o.x.o.x.o.
+pattern = xxoxxxoxxxoxxxox
+vol = 4C
+ghost = 40
+
+[part bass]
+pattern = x..o..x...x.o...
+pattern = x.....o.x..b..5.
+pattern = x..x..5...o..x..
+low = 33
+vol = 6C
+
+[part seq]
+low = 48
+vol = 34
+delay = 70
+degrees = 0 2 4 6 7
+density = 45
+accent = 20
+mutate = 2
+rates = 1 2
+lengths = 16 12
+
+[part pad]
+pattern = ..x...........x.
+low = 55
+kind = seventh
+
+[part stab]
+pattern = ..x.....x..x....
+pattern = x..x....x.x.....
+pattern = ...x..x.....x...
+low = 52
+vol = 58
+every = 1
+chord = on
+
+[part lead]
+low = 55
+delay = 60
+strong = 55
+weak = 20
+grid = 2
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 128
+color = 100
+hold = 16
+decay = 36
+volume = D8
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 110
+color = 128
+hold = 10
+decay = 40
+volume = 90
+reverb = 50
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 160
+color = 200
+hold = 0
+decay = 22
+volume = 50
+reverb = 10
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 160
+color = 200
+hold = 8
+decay = 48
+volume = 48
+reverb = 10
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 16
+decay = 70
+volume = 40
+reverb = 70
+
+[inst bass]
+type = FM
+volume = 98
+mod_ratio = 100
+mod_level = 70
+mod_rate = 99 55 30 70
+mod_env = 99 60 0 0
+car_rate = 99 40 30 70
+car_env = 99 85 70 0
+feedback = 3
+
+[inst seq]
+type = MONO
+volume = 60
+delay = 50
+reverb = 30
+OSC = 0F
+PW = 30
+CUTOFF = 68
+RESO = 70
+ENV = 60
+DECAY = 40
+SUSTN = 00
+
+[inst pad]
+type = POLY
+volume = 50
+reverb = 60
+chorus = 70
+SWITCH = 11
+CUTOFF = 80
+ENV = 90
+ATK = 20
+DEC = 48
+SUS = A0
+REL = 30
+
+[inst lead]
+type = MACRO
+model = VOWL
+timbre = 110
+color = 150
+hold = 30
+decay = 70
+volume = 58
+delay = 60
+reverb = 50
+
+[inst stab]
+type = FM
+volume = 58
+delay = 38
+reverb = 30
+mod_ratio = 200
+mod_level = 64
+mod_rate = 99 60 40 70
+mod_env = 99 80 60 0
+car_rate = 99 55 40 70
+car_env = 99 80 0 0
+
+[vary]
+seq.CUTOFF = 50 90
+pad.CUTOFF = 68 A0
+
+[effects]
+reverb_algo = 3
+reverb_decay = 70 90
+reverb_damp = 80
+delay_time = 10
+delay_feedback = 40 68
+delay_tone = C0
+delay_reverb = 20
+chorus_mode = 1
+chorus_wet = 70

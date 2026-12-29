@@ -40,10 +40,14 @@ chords: optional, 4 names (one per 2 bars) such as ["Am","F","C","G"] for the ge
 TOOLS = [
     {"name": "get_state", "description": "Section, bar, BPM, key, chords, settings and queue of the running player.",
      "inputSchema": schema()},
+    {"name": "get_profiles", "description": "The styles (profiles) the player has, with their tempo ranges, and the one that plays.",
+     "inputSchema": schema()},
+    {"name": "set_profile", "description": "Change the whole style from the next 8-bar unit, without a gap. get_profiles lists the names.",
+     "inputSchema": schema({"name": {"type": "string", "maxLength": 31}}, ["name"])},
     {"name": "set", "description": "Change settings from the next 8-bar unit. \"auto\" gives bpm or key back to the generator.",
      "inputSchema": schema({
-         "bpm": {"description": "130-145 or \"auto\""},
-         "key": {"type": "string", "description": "\"A\", \"F# phrygian\" (minor, harmonic-minor, phrygian, dorian) or \"auto\""},
+         "bpm": {"description": "a number inside the profile's bpm_set range, or \"auto\""},
+         "key": {"type": "string", "description": "\"A\", \"F# phrygian\" (minor, harmonic-minor, phrygian, dorian, major) or \"auto\""},
          "energy": {"type": "integer", "minimum": 0, "maximum": 100},
          "density": {"type": "integer", "minimum": 0, "maximum": 100}})},
     {"name": "skip_section", "description": "End the current section after the current 8-bar unit.",

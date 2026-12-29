@@ -162,8 +162,9 @@ std::string default_socket() {
 
 int usage() {
     std::fprintf(stderr,
-                 "usage: trance-radio [--seed N] [--seconds S] [--realtime] [--socket PATH | --no-socket]\n"
-                 "                    [--save-dir DIR] [--stats FILE]\n"
+                 "usage: trance-radio [--profile NAME] [--seed N] [--seconds S] [--realtime]\n"
+                 "                    [--socket PATH | --no-socket] [--save-dir DIR] [--stats FILE]\n"
+                 "       trance-radio profiles\n"
                  "       trance-radio check SONG.ptp\n"
                  "Writes 48000 Hz stereo signed 16-bit little-endian PCM to stdout.\n");
     return 64;
@@ -195,9 +196,20 @@ int check(const std::string& path) {
 
 int main(int argc, char** argv) {
     if (argc == 3 && std::string(argv[1]) == "check") return check(argv[2]);
+    std::string profileError;
+    if (!radio::check_profiles(profileError)) {
+        std::fprintf(stderr, "built-in profile %s\n", profileError.c_str());
+        return 1;
+    }
+    if (argc == 2 && std::string(argv[1]) == "profiles") {
+        for (const radio::Profile& p : radio::profiles())
+            std::printf("%-16s %d-%d BPM  %s\n", p.name.c_str(), p.bpmLo, p.bpmHi, p.title.c_str());
+        return 0;
+    }
 
     uint64_t seed = 1;
     double seconds = 0;
+    int profile = 0;
     bool realtime = false, useSocket = true;
     std::string socketPath = default_socket(), saveDir = ".", statsPath;
     for (int i = 1; i < argc; ++i) {
@@ -210,6 +222,13 @@ int main(int argc, char** argv) {
         else if (a == "--no-socket") useSocket = false;
         else if (a == "--save-dir" && more) saveDir = argv[++i];
         else if (a == "--stats" && more) statsPath = argv[++i];
+        else if (a == "--profile" && more) {
+            profile = radio::find_profile(argv[++i]);
+            if (profile < 0) {
+                std::fprintf(stderr, "unknown profile %s; `trance-radio profiles` lists them\n", argv[i]);
+                return 64;
+            }
+        }
         else return usage();
     }
     if (isatty(STDOUT_FILENO)) {
@@ -224,7 +243,7 @@ int main(int argc, char** argv) {
     std::signal(SIGINT, on_signal);
     std::signal(SIGTERM, on_signal);
 
-    radio::Radio r(seed, saveDir);
+    radio::Radio r(seed, saveDir, profile);
     radio::audio_section_hook = [](bool inside) { g_inAudio = inside; };
     Control control;
     if (useSocket) {
