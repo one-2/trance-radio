@@ -211,7 +211,7 @@ low_cut = 150
 type = POLY
 volume = 50
 reverb = 80
-SWITCH = 12
+SWITCH = 10
 pan = A0
 low_cut = 150
 

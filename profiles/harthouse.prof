@@ -186,7 +186,7 @@ bell = 3500 -5
 [inst lead]
 type = POLY
 volume = 40
-SWITCH = 11
+SWITCH = 10
 low_cut = 150
 
 [inst stab]

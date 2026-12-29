@@ -211,7 +211,7 @@ low_cut = 150
 [inst stab]
 type = POLY
 volume = 40
-SWITCH = 12
+SWITCH = 10
 pan = A0
 low_cut = 150
 
