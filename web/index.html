@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trance Radio</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; background: #0b0b14; color: #e8e8f0; text-align: center; padding: 2em; }
+  button { font: inherit; font-size: 1.6em; padding: .5em 2em; cursor: pointer; }
+  dl { display: inline-grid; grid-template-columns: auto auto; gap: .3em 1.5em; text-align: left; }
+  dt { color: #99a; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  a { color: #9cf; }
+</style>
+<h1>Trance Radio</h1>
+<p><button id="start">Start</button></p>
+<dl>
+  <dt>Section</dt><dd id="section">-</dd>
+  <dt>BPM</dt><dd id="bpm">-</dd>
+  <dt>Key</dt><dd id="key">-</dd>
+  <dt>Seed</dt><dd id="seed">-</dd>
+</dl>
+<p id="status">Generated in your browser. No two visits with different seeds are the same.</p>
+<p><small>GPL-3.0-or-later; contains AGPL-3.0 parts.
+  <a href="NOTICE.md">Notices</a>, <a href="LICENSE">GPL</a>, <a href="LICENSE-AGPL-3.0.txt">AGPL</a>.
+  Source: <a href="https://github.com/one-2/trance-radio">trance-radio</a>,
+  engine: <a href="https://github.com/one-2/TranceTracker">TranceTracker</a>.</small></p>
+<script src="page.js"></script>
+</html>

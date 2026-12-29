@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, 'feat/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Player, tests, 2 h render, MCP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the engine pin
+        id: engine
+        run: echo "pin=$(cat engine.pin)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: one-2/TranceTracker
+          ref: ${{ steps.engine.outputs.pin }}
+          path: engine
+          persist-credentials: false
+      - name: Versions
+        run: |
+          cmake --version
+          g++ --version
+          python3 --version
+          nproc
+      - name: Generator tests
+        run: |
+          cmake -S . -B build-gen -DCMAKE_BUILD_TYPE=Release -DRADIO_ENGINE=OFF
+          cmake --build build-gen -j"$(nproc)"
+          ./build-gen/test-composer
+      - name: Build the player
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target trance-radio -j"$(nproc)"
+      - name: 3 minute sample
+        run: |
+          mkdir -p out
+          ./build/trance-radio --seed 7 --seconds 180 --no-socket | python3 -I tools/pcm2wav.py out/sample-seed7.wav
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sample-wav
+          path: out/sample-seed7.wav
+          retention-days: 14
+      - name: MCP server against a running player
+        timeout-minutes: 7
+        run: python3 -I tests/mcp_test.py "$PWD/build/trance-radio" "$PWD/mcp/trance_mcp.py" "$PWD/out/mcp"
+      - name: Render 2 hours
+        timeout-minutes: 15
+        run: |
+          ./build/trance-radio --seed 1 --seconds 7200 --no-socket --stats out/soak.jsonl > /dev/null
+          python3 -I tests/check_stats.py out/soak.jsonl 7200
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: soak-stats
+          path: |
+            out/soak.jsonl
+            out/mcp/*.ptp
+            out/mcp/*.jsonl
+          retention-days: 14
+
+  web:
+    name: Web build and headless Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the engine pin
+        id: engine
+        run: echo "pin=$(cat engine.pin)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: one-2/TranceTracker
+          ref: ${{ steps.engine.outputs.pin }}
+          path: engine
+          persist-credentials: false
+      # emscripten/emsdk:4.0.10, the image TranceTracker builds its web page with.
+      - name: Build
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            emscripten/emsdk@sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7 \
+            bash -c 'emcmake cmake -C engine/shell/web/cache.cmake -S . -B build-web && cmake --build build-web --target trance -j"$(nproc)"'
+          mkdir -p site
+          cp web/index.html web/page.js web/worker.js build-web/trance.js build-web/trance.wasm site/
+          cp LICENSE NOTICE.md engine.pin site/
+          cp engine/native/synths/va/mono/sh101/LICENSE site/LICENSE-AGPL-3.0.txt
+          cp engine/CREDITS.md site/ENGINE-CREDITS.md
+          cp -r engine/docs/licenses site/engine-licenses
+          cp engine/THIRD-PARTY-NOTICES.md site/ENGINE-THIRD-PARTY-NOTICES.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: site/
+          retention-days: 14
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.16.0'
+      - name: Smoke test in headless Chromium
+        timeout-minutes: 5
+        run: |
+          export CHROMIUM_BIN="${CHROMIUM_BIN:-$(command -v chromium || command -v google-chrome)}"
+          "$CHROMIUM_BIN" --version
+          node web/smoke.mjs site web-smoke.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: web-screenshot
+          path: web-smoke.png
+          retention-days: 14
