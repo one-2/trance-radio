@@ -19,7 +19,8 @@ A profile selects the whole style: `radio` (default), `eye-q`, `harthouse`, `log
 `shingo-nakamura`, `berlin-school`, `tdj`. Each is a text file in `profiles/`. See `docs/PROFILES.md`.
 
 **The radio has no connection with any artist or record label named in a profile.** A name says which
-style the profile refers to. All notes are generated. No melody, riff, sample or song is copied.
+style the profile refers to. All notes are generated. No melody, riff or song is copied. The drums
+are CC0 samples (`sounds/README.md`); `tdj` synthesises its drums.
 
 ## Listen
 

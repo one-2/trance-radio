@@ -149,6 +149,8 @@ jobs:
           mkdir -p site
           cp web/index.html web/page.js web/worker.js build-web/trance.js build-web/trance.wasm site/
           cp LICENSE NOTICE.md engine.pin site/
+          cp sounds/LICENSE-CC0.txt site/SOUNDS-LICENSE-CC0.txt
+          cp sounds/SOURCES.tsv site/SOUNDS-SOURCES.tsv
           cp engine/native/synths/va/mono/mz101/LICENSE site/LICENSE-AGPL-3.0.txt
           cp engine/CREDITS.md site/ENGINE-CREDITS.md
           cp -r engine/docs/licenses site/engine-licenses

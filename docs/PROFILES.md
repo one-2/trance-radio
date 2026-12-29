@@ -20,12 +20,29 @@ The old notes end with their old instruments. The reverb, delay and chorus setti
 | Name | BPM (automatic) | In one line |
 |---|---|---|
 | `radio` (default) | 132-142 | the style before profiles |
-| `eye-q` | 130-136 | melodic, layered, minor with a major V, long breakdowns, arpeggios |
+| `eye-q` | 130-136 | hypnotic and layered, minor with a major V, a short bell figure |
 | `harthouse` | 138-144 | two acid lines, dark minor progressions, long drops, no lead melody |
-| `logic` | 124-132 | broken kick patterns, FM stabs, minor with seventh chords, vowel lead |
-| `shingo-nakamura` | 121-124 | FM piano, soft pumping pad, gentle drums, major and minor |
+| `logic` | 124-132 | broken kick patterns, FM stabs, minor with seventh chords, a short saw figure |
+| `shingo-nakamura` | 121-124 | a short FM piano figure, soft pumping pad, gentle drums, major and minor |
 | `berlin-school` | 96-116 | no drums, evolving sequences of 7 to 16 steps over a drone |
 | `tdj` | 138-145 | major and minor, rolling bass, gated wide pad, fast arpeggio, vowel chops |
+
+## The sound of all styles but `tdj`
+
+The owner's demo style: hypnotic, minimal, repetitive, but progressive. No chiptune sounds.
+
+| Rule | In the data |
+|---|---|
+| The chords stay on the tonic for most of a line | `chords` |
+| The lead is a figure of 1 or 2 bars, not a melody | `style = loop` |
+| Figures change by 1 or 2 notes in 8 bars | `evolve = on`, `mutate = 1` |
+| A section grows by its filter and by parts that enter | `lpf`, `@N` |
+| Drums are CC0 samples (`sounds/`), not synthesised | `type = SAMPLE` |
+| No square or pulse voice for a lead or a sequence | `[inst lead]`, `[inst seq]` |
+| Each part has its place: EQ, pan, filtered reverb and delay, bass between the kicks | `low_cut`, `pan`, `*_cut` |
+
+`tdj` keeps the sound that the owner approved: synthesised `MACRO` drums, arpeggio, one-note pad
+(`chord = off`; `on` plays the chord).
 
 ## What the sources are worth
 
@@ -38,7 +55,7 @@ compared the output with records by ear.
 ## radio
 
 The style before this change, now written as data: intro, build, drop, breakdown, build, drop;
-132-142 BPM; minor keys; 909-style drums, SH-101-style bass, 303-style line, pad, lead, hoover stab.
+132-142 BPM; minor keys; sampled drums, SH-101-style bass, 303-style line, pad, short lead figure, hoover stab.
 The same seed does not give the same notes as the version before profiles.
 
 ## The three Frankfurt labels
@@ -49,7 +66,7 @@ The same seed does not give the same notes as the version before profiles.
 | Harmony | minor, add9; V and bII | minor, triads; bII | minor, sevenths; IV, V and bvii |
 | Breakdown key, semitones up | 3 or 5 | 1 or 6 | 10 or 5 |
 | Kick | soft, four on the floor | hard, four on the floor | three patterns, two of them broken |
-| Main voice | arpeggio (FM bell) | two acid lines | stabs and a vowel lead |
+| Main voice | a short FM bell figure | two acid lines | stabs and a short saw figure |
 | Breakdown | 24-32 bars | 8-16 bars | 8-16 bars, drums go on lightly |
 
 From sources: Eye Q took a softer approach than Harthouse, which was harder and more minimal.
@@ -63,11 +80,11 @@ that you set (`set key`) stays in the breakdown too.
 
 Chords in A minor. **Bold** chords have a note outside A minor.
 
-| Profile | Progressions | Breakdown |
+| Profile | Progressions (2 bars a chord) | Breakdown |
 |---|---|---|
-| `eye-q` | i-VI-III-VII (Am F C G); i-VI-iv-**V** (Am F Dm **E**); i-iv-VI-**V** (Am Dm F **E**); i-VII-VI-**V** (Am G F **E**); i-III-iv-**V** (Am C Dm **E**); i-VI-**bII**-**V** (Am F **Bb E**) | C or D minor |
-| `harthouse` | i-VII-VI-VII (Am G F G); i-VII-VI-**V** (Am G F **E**); i-VI-VII-**V** (Am F G **E**); i-iv-**bII**-**V** (Am Dm **Bb E**); i-VI-**bII**-i (Am F **Bb** Am); i-**bII**-VII-i (Am **Bb** G Am) | A# or D# minor |
-| `logic` | i-VI-III-VII (Am F C G); i-VII-VI-VII (Am G F G); i-**IV**-VI-VII (Am **D** F G); i-VI-iv-**V** (Am F Dm **E**); i-III-**IV**-**V** (Am C **D E**); i-**bvii**-VI-**V** (Am **Gm** F **E**) | G or D minor |
+| `eye-q` | Am Am F F; Am Am Am **E**; Am Am **Bb** Am; Am Am F **E**; Am F Am **E**; Am Am Dm **E**; Am only | C or D minor |
+| `harthouse` | Am only; Am Am Am **Bb**; Am Am G Am; Am Am Am **E**; Am Am **Bb** Am; Am **Bb** Am **E** | A# or D# minor |
+| `logic` | Am Am F F; Am Am Am G; Am Am **D D**; Am Am Am **E**; Am Am F **E**; Am **Gm** Am **E** | G or D minor |
 
 While a chord sounds, bass, pad, stab, lead and sequences use one scale: the key's minor scale with
 the chord's three notes written over it. Under E major the G is G# in every part. The tests check
@@ -84,7 +101,7 @@ movement outside the key, more standard progressions. No source gives chords for
 | Trance label in the Frankfurt area (Offenbach), from about 1990-1992; stopped in 1997. Harthouse was its sublabel | source |
 | Softer approach than Harthouse; melodic, layered, hypnotic, with classical ambitions | source |
 | Producers included Ralf Hildenbeutel, Stevie B-Zet, A.C. Boutsen, Oliver Lieb | source (not used in the data) |
-| Tempo, the progressions, add9 pads with chorus, long breakdowns, arpeggios, hall reverb, ping-pong delay | judgement |
+| Tempo, the progressions, add9 pads with chorus, long breakdowns, a repeating bell figure, hall reverb, ping-pong delay | judgement |
 
 Sources (search summaries):
 - "Eye Q (record label)", <https://en.wikipedia.org/wiki/Eye_Q_(record_label)>
