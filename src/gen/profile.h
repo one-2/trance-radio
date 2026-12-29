@@ -58,6 +58,7 @@ struct PartDef {
     bool evolve = false;                 // changes stay and add up until the next cycle
     bool followChord = true;             // false: the sequence or pad stays on the key (a drone)
     // lead
+    bool loop = false;                   // a short figure that repeats, with the sequences' keys
     bool arp = false;
     std::vector<int> arpShape{0, 1, 2, 3};
     int strong = 70, weak = 32, grid = 1;

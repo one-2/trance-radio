@@ -226,7 +226,7 @@ Top, before the first block:
 | `degrees`, `density`, `accent`, `mutate`, `gate` | seq, seq2 | note choices, percent of notes, percent of accents, notes changed per unit, note length in 16ths |
 | `evolve = on` | seq, seq2 | changes stay and add up until the next cycle |
 | `follow = key` | seq, seq2, pad | stay on the key (a drone), not on the chord |
-| `style = walk` or `arp` | lead | random melody, or a chord arpeggio with `shape` |
+| `style = walk`, `arp` or `loop` | lead | random melody, a chord arpeggio with `shape`, or a short repeating figure. `loop` takes `lengths`, `rates`, `degrees`, `density`, `accent`, `mutate` (notes per unit, no more), `evolve`, `gate`, `follow` |
 | `strong`, `weak`, `grid` | lead | percent of notes on beats and between them; 16ths between notes |
 | `every` | stab | every Nth bar |
 | `chord` | stab, pad | play the chord (CHD). Default: stab `off`, pad `on` |

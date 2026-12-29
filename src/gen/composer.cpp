@@ -117,6 +117,32 @@ int differing(const std::array<int8_t, MOTIF_STEPS>& a, const std::array<int8_t,
 
 constexpr int PART_TRACK[PARTS] = {T_KICK, T_CLAP, T_HATS, T_BASS, T_ACID, T_PAD, T_LEAD, T_FX, T_FX};
 
+// A new line: its length, its speed and its steps.
+SeqLine draw_line(const PartDef& d, Rng& r) {
+    SeqLine line;
+    line.length = d.lengths[static_cast<size_t>(r.range(static_cast<int>(d.lengths.size())))];
+    line.rate = d.rates[static_cast<size_t>(r.range(static_cast<int>(d.rates.size())))];
+    for (int i = 0; i < SEQ_MAX; ++i) {
+        const int degree = d.degrees[static_cast<size_t>(r.range(static_cast<int>(d.degrees.size())))];
+        line.step[static_cast<size_t>(i)] = r.chance(d.density) ? static_cast<int8_t>(degree) : REST;
+        line.accent[static_cast<size_t>(i)] = r.chance(d.accent);
+    }
+    line.step[0] = static_cast<int8_t>(d.degrees[0]);   // the line states its root
+    return line;
+}
+
+// Changes `changes` steps of a line. An evolving line must move: a change that changes nothing becomes
+// a rest or the root.
+void mutate_line(SeqLine& line, const PartDef& d, int changes, int density, Rng& rng) {
+    for (int i = 0; i < changes; ++i) {
+        const size_t at = static_cast<size_t>(rng.range(line.length));
+        const int degree = d.degrees[static_cast<size_t>(rng.range(static_cast<int>(d.degrees.size())))];
+        int8_t next = rng.chance((d.density + density) / 2) ? static_cast<int8_t>(degree) : REST;
+        if (d.evolve && next == line.step[at]) next = next == REST ? static_cast<int8_t>(d.degrees[0]) : REST;
+        line.step[at] = next;
+    }
+}
+
 }  // namespace
 
 uint64_t note_hash(const Unit& u) {
@@ -191,17 +217,11 @@ void Composer::begin_cycle() {
     for (int beat = 0; beat < 8; ++beat)
         if (r.chance(p.parts[P_BASS].jump)) m.jump = static_cast<uint8_t>(m.jump | (1 << beat));
 
-    for (int which = 0; which < 2; ++which) {
-        const PartDef& d = p.parts[which == 0 ? P_SEQ : P_SEQ2];
-        SeqLine& line = s_.lines.seq[which];
-        line.length = d.lengths[static_cast<size_t>(r.range(static_cast<int>(d.lengths.size())))];
-        line.rate = d.rates[static_cast<size_t>(r.range(static_cast<int>(d.rates.size())))];
-        for (int i = 0; i < SEQ_MAX; ++i) {
-            const int degree = d.degrees[static_cast<size_t>(r.range(static_cast<int>(d.degrees.size())))];
-            line.step[static_cast<size_t>(i)] = r.chance(d.density) ? static_cast<int8_t>(degree) : REST;
-            line.accent[static_cast<size_t>(i)] = r.chance(d.accent);
-        }
-        line.step[0] = static_cast<int8_t>(d.degrees[0]);   // the line states its root
+    for (int which = 0; which < 2; ++which) s_.lines.seq[which] = draw_line(p.parts[which == 0 ? P_SEQ : P_SEQ2], r);
+    if (p.parts[P_LEAD].loop) {
+        // Its own draws, so that a profile without a loop keeps its notes.
+        Rng own(mix(mix(s_.seed, name_hash(p.name)), 0x40000ULL + s_.cycle));
+        s_.lines.lead = draw_line(p.parts[P_LEAD], own);
     }
 
     // Lead: a walk over scale steps, on a random rhythm. Redrawn while it is near an earlier one.
@@ -373,14 +393,7 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
         SeqLine line = lines.seq[which];
         // A few notes change in every unit; more late in a section and at a high density.
         const int changes = d.mutate ? d.mutate + (d.evolve ? 0 : pos) + density / 40 : 0;
-        for (int i = 0; i < changes; ++i) {
-            const size_t at = static_cast<size_t>(rng.range(line.length));
-            const int degree = d.degrees[static_cast<size_t>(rng.range(static_cast<int>(d.degrees.size())))];
-            int8_t next = rng.chance((d.density + density) / 2) ? static_cast<int8_t>(degree) : REST;
-            // An evolving line must move: a change that changes nothing becomes a rest or the root.
-            if (d.evolve && next == line.step[at]) next = next == REST ? static_cast<int8_t>(d.degrees[0]) : REST;
-            line.step[at] = next;
-        }
+        mutate_line(line, d, changes, density, rng);
         if (d.evolve) lines.seq[which] = line;
         bool played = false;
         for (int bar = 0; bar < BARS; ++bar) {
@@ -413,7 +426,34 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
     // ── lead: a motif over each chord, or an arpeggio of it ──
     const PartDef& lead = p.parts[P_LEAD];
     bool leadPlayed = false;
-    for (int bar = 0; bar < BARS; ++bar) {
+    if (lead.loop && sec.play[P_LEAD].on) {
+        SeqLine line = lines.lead;
+        mutate_line(line, lead, lead.mutate, density, rng);   // no more late in a section: it stays a figure
+        if (lead.evolve) lines.lead = line;
+        for (int bar = 0; bar < BARS; ++bar) {
+            const int degree = lead.followChord ? degrees[static_cast<size_t>(bar / 2)] : 0;
+            const int* scale = scales[static_cast<size_t>(bar / 2)].data();
+            for (int step = 0; step < STEPS; ++step) {
+                if (!sounds(P_LEAD, bar, step)) continue;
+                const uint64_t t = s_.sixteenths + static_cast<uint64_t>(bar * STEPS + step);
+                const uint64_t phase = t % static_cast<uint64_t>(line.rate);
+                const size_t i = static_cast<size_t>(t / static_cast<uint64_t>(line.rate) % static_cast<uint64_t>(line.length));
+                if (phase != 0) {
+                    if (lead.gate && phase == static_cast<uint64_t>(lead.gate)) off(u, T_LEAD, bar, step, I_LEAD);
+                    continue;
+                }
+                if (line.step[i] < 0 || (sec.leadThin && step % 4 != 0)) {
+                    off(u, T_LEAD, bar, step, I_LEAD);
+                    continue;
+                }
+                const int note = in_octave(u.key, lead.low) + scale_semi(scale, degree + line.step[i]);
+                put(u, T_LEAD, bar, step, playable(note), I_LEAD, line.accent[i] ? sec.leadVol : sec.leadVol * 3 / 4);
+                if (lead.delay) fx(u, T_LEAD, bar, step, 0, FXN_DELAY, lead.delay);
+                leadPlayed = true;
+            }
+        }
+    }
+    for (int bar = 0; bar < BARS && !lead.loop; ++bar) {
         const int degree = degrees[static_cast<size_t>(bar / 2)];
         const int* scale = scales[static_cast<size_t>(bar / 2)].data();
         for (int step = 0; step < STEPS; ++step) {

@@ -224,8 +224,9 @@ bool part_key(PartDef& p, const std::string& k, const std::vector<std::string>& 
         return true;
     }
     if (k == "style") {
-        if (v != "walk" && v != "arp") return false;
+        if (v != "walk" && v != "arp" && v != "loop") return false;
         p.arp = v == "arp";
+        p.loop = v == "loop";
         return true;
     }
     if (k == "strong") return number(v, 10, 1, 100, p.strong);
