@@ -217,7 +217,7 @@ kick alone, a measurement below 30 Hz is 20 dB or more under the total.
 | Setting | Value | Source |
 |---|---|---|
 | reverb input low cut | 200 Hz | J; S [s094] gives 100–220 Hz on the returns |
-| reverb input high cut | 6 kHz | S [s094] |
+| reverb input high cut | 6 kHz | J; S [s094] gives 10, 5 and 3 kHz by depth, 6.6 kHz on the reverb bus |
 | delay input low and high cut | 200 Hz, 4 kHz | S [s093] |
 | reverb pre-delay | 25 ms (now about 19 ms) | S [s094], S [s126] |
 
@@ -247,7 +247,7 @@ tracks. The generator has 2 effect slots and no volume effect now. Files: `src/g
 | Setting | Value | Source |
 |---|---|---|
 | depth, normal | about 3 dB | S [s102] |
-| depth, pumping styles (shingo, tdj) | 6 dB or more | J; S [s043], S [s080] |
+| depth, pumping styles (shingo, tdj) | 6 dB or more | J (depth); S [s043], S [s080] (sidechain, no depth given) |
 
 **Check:** for the pad alone, the first 16th of a beat is 3 dB or more under the third.
 
@@ -261,9 +261,9 @@ above -1 dBFS (S [s135]). The engine limiter has no fixed ceiling, so the peak c
 
 ## 12. Kick in key (code)
 
-**File:** `src/gen/composer.cpp` (`KICK_NOTE`). Choose the kick note from the key, inside 40–65 Hz.
-S [s105], S [s114]. **Check:** the strongest peak of the kick alone is within 50 cents of the key
-root or fifth.
+**File:** `src/gen/composer.cpp` (`KICK_NOTE`). Choose the kick note from the key
+(S [s105], S [s114]), inside 40–65 Hz (J). **Check:** the strongest peak of the kick
+alone is within 50 cents of the key root or fifth.
 
 ## 13. Chord on the virtual-analog synths (engine)
 
@@ -317,7 +317,6 @@ Limits of the method:
 [s084]: https://www.soundonsound.com/techniques/5-biggest-mixing-mistakes-and-how-avoid-them
 [s093]: https://www.soundonsound.com/techniques/creating-sense-depth-your-mix
 [s094]: https://www.soundonsound.com/techniques/how-create-depth-field-your-mixes
-[s096]: https://www.soundonsound.com/techniques/using-reverb-delay
 [s097]: https://www.musicradar.com/tutorials/music-production-tutorials/the-lower-the-instrument-in-pitch-the-closer-to-the-centre-of-the-stereo-image-it-should-be-placed-how-to-pan-like-a-pro-and-spread-your-mix-across-the-stereo-image
 [s102]: https://www.soundonsound.com/techniques/mix-tips-kick-bass
 [s104]: https://www.musicradar.com/how-to/how-to-program-drums-and-bass-to-work-well-together

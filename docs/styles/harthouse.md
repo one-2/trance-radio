@@ -13,12 +13,12 @@ Harthouse drum or mix settings.
 | Harthouse released the harder music of the Eye Q family. | S [s003] |
 | Acts: Hardfloor, Cybordelics, Der Dritte Raum, Resistance D (Maik Maurice, Pascal F.E.O.S.). | S [s016] |
 | Oliver Lieb (Spicelab): long instrumental tracks; an album in nine days; liked the Roland Juno-106 and Pearl Syncussion. | S [s020] |
-| Roman Flügel: favourite gear Roland MKS-80, Korg MS-20, Ensoniq ASR-10. This page does not name Harthouse. | S [s024] |
-| Flügel: set the low end first, separate kick and bass, use gentle EQ, reuse the delay and reverb chain. | S [s026] |
+| Roman Flügel: favourite gear Roland MKS-80 and Korg MS-20. The Ensoniq ASR-10 was the studio centre for about 15 years; it is no longer in use. This page does not name Harthouse. | S [s024] |
+| Flügel: give attention to the low end, separate kick and bass, use gentle EQ, reuse the delay and reverb chain. | S [s026] |
 
 | Reference record | Note | Label |
 |---|---|---|
-| Hardfloor, "Acperience" (1992) | economical, exact TB-303 use | S [s016], S [s028], S [s042] |
+| Hardfloor, "Acperience" (1992) | concise TB-303 use; explores the range of the 303 | S [s016] (concise), S [s042] (range); S [s028] names it as an acid example |
 | Cygnus X, "Superstring" | early trance | S [s042] |
 
 ## 2. Sound design

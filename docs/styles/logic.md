@@ -18,15 +18,15 @@ describe the company and its chart acts. Treat the sound design below as my desi
 
 `docs/PROFILES.md` gives 1989 as the founding year. [s040] does not agree.
 
-Records from the same scene, not shown to be Logic releases:
+Records from the same scene. The pages connect only Snap! with Logic:
 
 | Record | Note | Label |
 |---|---|---|
 | Snap!, "The Power", "Rhythm Is a Dancer" | the label's chart act; pop dance | S [s031], S [s040] |
-| Jam & Spoon, "Stella" (1992) | pads and vocals; Oberheim Xpander resonance sound | S [s042], S [s035] |
+| Jam & Spoon, "Stella" (1992) | released on R&S; pads and vocals; Oberheim Xpander resonance sound | S [s042], S [s035] |
 
 Jam El Mar used a TR-909, an Oberheim Xpander, a Roland JD-800 and a Roland System 700 kick
-(S [s035]; also S [s034]). These pages do not connect this gear with Logic.
+(S [s035]; S [s034] names only the Xpander). These pages do not connect this gear with Logic.
 
 ## 2. Sound design
 
@@ -52,7 +52,7 @@ An envelope on the modulator changes the tone over time (S [s118]).
 |---|---|---|
 | Tempo | 124–132 BPM | J; no source for Logic |
 | Form | intro, drop, breakdown, build, drop | J |
-| Variation | change the drum pattern and add one layer every 8 bars | S [s127], S [s129] (general) |
+| Variation | change one element every 4 or 8 bars, in 16-bar blocks; include the drum pattern | S [s127], S [s129] (general); J (drum pattern) |
 | Harmony | minor or dorian, seventh chords | J |
 
 ## 4. Mix

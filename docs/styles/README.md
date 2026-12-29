@@ -34,12 +34,13 @@ one-note pad and a bass that is mostly sub.
 | Pages listed | 137 |
 | Pages downloaded and read | 105 |
 | Pages not available | 32: 20 robots rules, 5 HTTP errors, 4 too little text, 3 skipped |
+| Citation check | 226 of 227 S claims, against the page texts: [CITATION-CHECK.md](CITATION-CHECK.md) |
 | Books | none opened |
 | Listening | none |
 
 Downloaded pages with no usable content: an index of blog titles ([s044]), two navigation-only
-pages ([s070], [s071]), a withdrawn paper ([s092], not used), and index or summary pages
-([s116], [s122], [s123], [s124], [s133]).
+pages ([s070], [s071]), a withdrawn paper ([s092], not used), a notice that the page is no longer
+available ([s124]), and index or summary pages ([s116], [s122], [s123], [s133]).
 
 ## What is thin or missing
 

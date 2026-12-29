@@ -12,10 +12,10 @@ settings, no tempo and no mix detail. Most of the sound design below is my judge
 | Sven Väth, Matthias Hoffmann and Heinz Roth founded Eye Q in Frankfurt. | S [s003]; S [s041] gives the year 1991 |
 | Main producers: Ralf Hildenbeutel, Matthias Hoffmann, Stevie B-Zet. | S [s003] |
 | Sub-labels: Harthouse (harder) and Recycle or Die (ambient). | S [s003] |
-| The label ran from 1991 to 1996 or 1997. | S [s003], S [s004], S [s040] |
+| The label ran from 1991 to 1997. It moved to Berlin in 1997 and closed soon after the move. | S [s040]; S [s004] (closure) |
 | Hildenbeutel has a classical piano background. Influences: synth pop, 1980s rock, Kraftwerk, Jarre, Ultravox. | S [s003] |
-| Studio days followed club weekends. The aim was an emotional mix of beats and pads with classical influence. | S [s003] |
-| Arrangements are not the A/B song form. They are nearer to classical form. | S [s004] |
+| Studio days followed club weekends. The sound mixed beats and pads with classical influence and had an emotional effect. | S [s003] |
+| Hildenbeutel on 1990s electronic music in general: not the A/B song form, nearer to classical form. | S [s004] |
 | Sessions sometimes used flute and violin players, and samples. Earth Nation used guitar. | S [s003] |
 | Väth says the early kick had to be quite loud in reduced arrangements. | S [s014] |
 
@@ -49,9 +49,10 @@ Pad and string craft from general sources:
 
 | Rule | Label |
 |---|---|
-| Two saws, one with slight pitch movement, give a PWM-like string. A chorus is essential for string machines. | S [s119] |
+| Two saws, one with slight pitch movement, give a PWM-like string. Most string machines relied on a built-in chorus. Good ensemble sounds are possible without it. | S [s119] |
 | Saw and pulse fill the space. Sine and triangle give warmth. | S [s121] |
-| A convincing acoustic piano or strings need samples. | S [s120] |
+| A convincing acoustic piano needs samples. | S [s120] |
+| Synthesis can give convincing strings. | S [s119] |
 
 FM pad that I tested (**M**, chord tones present):
 
@@ -76,8 +77,8 @@ more top end. Nobody has listened to it.
 | Item | Guide | Label |
 |---|---|---|
 | Form | intro, build, drop, breakdown, build, drop | J (present form) |
-| Character | long development, classical more than verse and chorus | S [s004] |
-| Unit length | 16-bar blocks, one change each 8 bars | S [s127], S [s129] (general) |
+| Character | long development; classical more than verse and chorus | J (long); S [s004] (form, 1990s electronic music in general) |
+| Unit length | 16-bar blocks, one change each 4 or 8 bars | S [s127], S [s129] (general) |
 | Breakdown | pad and melody, no kick; quieter than the drop | S [s127], S [s132] |
 | Harmony | minor modes with a melody line | J |
 | Tempo | 130–136 BPM | J; no source |

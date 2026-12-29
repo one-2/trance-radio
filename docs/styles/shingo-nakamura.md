@@ -16,8 +16,8 @@ is the main instrument, and the generator has no piano sample.
 
 | Reference record | Note | Label |
 |---|---|---|
-| "Glow" (album; first Monstercat Silk release, 2021) | more percussion, an analog synth for warmth | S [s046], S [s051] |
-| Glow review | piano melodies, long strings, plucks, deep bass, calm; a 2.5 minute atmospheric intro | S [s048] |
+| "Glow" (single, February 2021; album, June 2021) | the single is the first Monstercat Silk release; the album uses an analog synth for warmth; the single "Phenomena" has more percussion | S [s046], S [s051] |
+| Glow review | fewer piano melodies than before, long strings, plucks, deep bass, calm; the opening track "Commence" is a 2.5 minute atmospheric piece | S [s048] |
 | "Underneath" | production walk-through | S [s043] |
 | "Focus" | started at 123 BPM, ended at 118 BPM | S [s049] |
 
@@ -25,12 +25,12 @@ is the main instrument, and the generator has no piano sample.
 
 | Tool or method | Label |
 |---|---|
-| A warm, weak-attack piano is the main instrument. | S [s045] |
+| "Falling Off": a warm, weak-attack piano is the main instrument. | S [s045] |
 | NEXUS for pads, bass and piano. | S [s043] |
 | Sidechain volume shaping on pads, bass and the percussion loop. | S [s043] |
 | Low-pass automation and sidechain on pads for a trance-like air. The pad highs are usually cut. | S [s043] |
 | Filters on most sounds. Automated filter, delay and reverb. | S [s043] |
-| A light, "airy" reverb with low cut on vocals and arpeggios. | S [s043] |
+| A clear, rich reverb with low cut on vocals and arpeggios. | S [s043] |
 | The same reverb on melodies, pads, claps and hats. A ducked delay. | S [s045] |
 | Many EQs. Master EQ, compressor and limiter. OTT on almost all sounds, sometimes on the master. | S [s045] |
 | Work order: melody and chords first, then pads, drums, bass. | S [s045], S [s047] |
@@ -39,10 +39,10 @@ is the main instrument, and the generator has no piano sample.
 | Part | Engine choice | Guide | Basis |
 |---|---|---|---|
 | Lead (piano role) | FM | soft attack, long decay; harder notes brighter | S [s120]; J |
-| Pad | FM with chord | warm, highs cut, gated to the offbeat | S [s043]; R, M |
+| Pad | FM with chord | warm, highs cut, gated to the offbeat | S [s043] (highs cut, sidechain); J (warm, offbeat gate); R, M |
 | Bass | MONO | deep but audible; `SUB = 00`, `CUTOFF = 48` | M; J |
 | Pluck | POLY | short, delayed, behind | J |
-| Drums | MACRO | gentle, soft clap, soft hats | S [s048]; J |
+| Drums | MACRO | gentle, soft clap, soft hats | J |
 
 **S [s120]:** subtractive or FM synthesis does not give a convincing acoustic piano. FM gives an
 electric piano. **J:** call the lead an electric piano, or load a piano sample or SoundFont (engine
@@ -52,11 +52,11 @@ supports them; the radio loads none).
 
 | Item | Guide | Label |
 |---|---|---|
-| Tempo | 121–124 BPM | S [s047], S [s052] |
-| Intro | atmospheric, long | S [s048] |
+| Tempo | 121–124 BPM | J; S [s047] sets near 120–124; S [s052] 10 tracks, 118–128, median 123 |
+| Intro | atmospheric, long | J |
 | Form | intro, build, drop, breakdown, build, drop | J |
 | Harmony | minor mostly, major sometimes; sevenths | S [s052]; J |
-| Change | small details and fills each 8 bars | S [s043] |
+| Change | small details and changing fills; each 8 bars | S [s043]; J (8 bars) |
 
 ## 4. Mix
 

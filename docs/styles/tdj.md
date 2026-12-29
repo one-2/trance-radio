@@ -3,18 +3,19 @@
 Common rules: [mix-and-space.md](mix-and-space.md). Labels: [README.md](README.md).
 
 **Summary. No page gives TDJ's own synth settings, tempo, keys or mix.** The sound design below
-uses general trance sources and my judgement. TDJ's vocals and guitar are central. The generator
-has neither.
+uses general trance sources and my judgement. The pages describe altered voices and guitar
+(S [s076], S [s077]). **J:** they are central. The generator has neither.
 
 ## 1. Context and reference records
 
 | Fact | Label |
 |---|---|
 | TDJ is Geneviève Ryan-Martel, from Montreal. | S [s073], S [s074] |
-| The project started in 2020. | S [s074] |
-| She loves the plucks of classic trance, for example Tiësto's "Adagio for Strings". | S [s072] |
+| The project started in 2020. | S [s074]; S [s076] says 2019 |
+| She loves the plucks of classic trance. Tiësto's "Adagio for Strings" started her interest in trance and Eurodance. | S [s072] |
 | Mood: melancholic and nostalgic, but uplifting. | S [s072], S [s076] |
-| Influences: trance, Eurodance, PC Music, trip hop, big room, emo, country, gabber, techno, hardcore. | S [s074], S [s075] |
+| Influence: PC Music. Styles on the album: trip hop, country, emo, big room, gabber. | S [s074] |
+| Genres on the compilation "SPF INFINI: GENESIS": trance, techno, hardcore, emo. | S [s075] |
 | Altered voices and high synth sounds. Interludes and guitar. | S [s076], S [s077] |
 
 | Reference record | Note | Label |
@@ -34,12 +35,12 @@ Two further pages (SOCAN) had no article text.
 | Lead pluck | — | dotted 1/8 delay with stereo spread, hall reverb near 20 %, sidechain from the kick | S [s080] |
 | Supersaw | — | 7 saws on a JP-8000; raise detune; 1 to 11 voices | S [s079] |
 | Pad | FM with chord, or POLY | gated; fast attack for a gated pad | M, J |
-| Bass | MONO | rolling 16ths between kicks; a low layer and a mid layer high-passed near 150 Hz | S [s106] |
+| Bass | MONO | rolling, 16ths between kicks; a low layer and a mid layer high-passed near 150 Hz | S [s106]; J (16ths between kicks) |
 | Kick | MACRO | high in the mix, hard, overdrive, shorter decay | S [s129] |
 | Stab | HOOVER | a colour, not a main part | J |
 
-The sources disagree on pads: [s129] wants detuned saws with a big reverb. [s121] avoids detune for
-an unobtrusive pad. **J:** detune the lead, not the pad.
+The classic trance synth sound is detuned saws with a big reverb (S [s129]). An unobtrusive pad has
+no detune (S [s121]). **J:** detune the lead, not the pad.
 
 **R.** The engine has one voice for each synth note. A true supersaw needs unison. The POLY synth
 with PWM, sub and chorus is the present stand-in.
@@ -51,8 +52,8 @@ with PWM, sub and chorus is the present stand-in.
 | Tempo | 138–145 BPM | J; no TDJ source |
 | Form | intro, drop, breakdown, build, drop | J |
 | Harmony | major and minor, four chords | J |
-| Breakdown | needed; piano or lead states the melody | S [s129] |
-| Build | snare roll from quarters to 16ths, riser over 8 bars, filter opens | S [s115], S [s128], S [s130] |
+| Breakdown | needed; strings, effects, perhaps a vocal; piano or lead states the melody | S [s129]; J (melody) |
+| Build | snare roll from 8ths to 16ths to 32nds, riser over 8 bars, filter opens; or constant 16ths for 8 bars with rising velocity | S [s128]; S [s115] (constant 16ths) |
 | Before the drop | a short gap | S [s127], S [s130] |
 
 ## 4. Mix

@@ -17,7 +17,7 @@ They give few mix numbers.
 | Schulze's first sequencer had 3 × 8 steps (1974). | S [s060] |
 | Schulze: improvise for hours, then edit to a piece of about 20 minutes. Long pieces evolve from drones. | S [s059], S [s058] |
 | Schulze: one sequencer drives short sequencers to change harmony. | S [s059] |
-| Schulze brings the bass drum in last, builds slowly, wants the bass felt, plays in stereo, at moderate level. | S [s059] |
+| Schulze sometimes brings the bass drum in last. He builds slowly, wants the bass felt, plays in stereo, at moderate level. | S [s059] |
 | Schulze: record a groove, add a floating Moog sequence and string washes, then remove parts. | S [s057] |
 | Göttsching recorded "E2-E4" in one take: one hour, two chords, no edits, no EQ. | S [s066], S [s068] |
 | Göttsching used a tape delay of about 370 ms and played in time with it. | S [s068] |
@@ -33,12 +33,12 @@ They give few mix numbers.
 
 | Part | Engine choice | Guide | Label |
 |---|---|---|---|
-| Main sequence | MONO | saw and pulse into a 24 dB low-pass; envelope short decay, no sustain | S [s069] |
+| Main sequence | MONO | saw and pulse into a low-pass; envelope decay 50 in the example, no sustain; 24 dB slope, short decay | S [s069]; J (slope, short) |
 | Main sequence | — | synced delay with high mix and feedback | S [s069] |
 | Main sequence | — | turn filter and envelope while it plays | S [s069], S [s055] |
 | Second sequence | MONO | other length, other speed | S [s067] |
 | Sequencer | — | 3 rows × 16 steps; rows can differ in length and speed; forward, back, pendulum, random; live transposition | S [s067] |
-| Strings | POLY or FM pad | detune and delay to thicken | S [s059], S [s119] |
+| Strings | POLY or FM pad | detune with delay, or detune with chorus, to thicken | S [s059] (delay), S [s119] (chorus) |
 | Solo | MONO with portamento | Minimoog role; oscillators can sit in fifths | S [s059] |
 | Drone | POLY | low, long attack and release | J |
 
@@ -47,14 +47,14 @@ They give few mix numbers.
 | Item | Guide | Label |
 |---|---|---|
 | Drums | none in this profile. Schulze sometimes adds bass drum last. | S [s059] |
-| Harmony | one key for long periods; a change is an event | S [s054] |
-| Form | slow build, long middle, slow close; no drop | S [s058], S [s059] |
+| Harmony | one key for long periods, few changes; a change is an event | S [s054]; J (event) |
+| Form | slow build; long middle, slow close, no drop | S [s058], S [s059] (slow build from drones); J (rest) |
 | Method | add layers, then remove layers | S [s057] |
 | Tempo | 96–116 BPM | J; no source gives a range |
 
 ## 4. Mix
 
-The sequence is the main voice (**J**, from [s055], [s059]).
+The sequence is the main voice (**J**).
 
 | Order | Part | Target |
 |---|---|---|

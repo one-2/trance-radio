@@ -36,7 +36,7 @@ Decide the order of importance first. Mix to that order.
 | Start with kick and bass at an equal contribution. | S [s084] |
 | Current practice usually keeps a pad far in the background, only just audible. | S [s121] |
 | Separation starts in the arrangement: register, transposition, fewer notes, envelopes. | S [s082] |
-| Use fewer, larger sounds. | S [s134] |
+| Use fewer parts. Do not make every sound big: a big track needs contrast. | S [s134] |
 | Fix the arrangement and the sound choice before the processing. | S [s135] |
 
 Targets that a program can check (**J**, anchored on the sources above):
@@ -61,9 +61,9 @@ Give each low-frequency range to one part.
 | 40–60 Hz | kick (or a sub bass, never both) | cut | S [s084] says kick only below 50 Hz |
 | 60–100 Hz | bass | cut | S [s084] |
 | above 100 Hz | snare body, then the musical parts | — | S [s084] |
-| 200–500 Hz | the crowded range: keep few parts here | dip backing parts | S [s083], S [s126] |
-| 2–5 kHz | lead presence | dip the pad 4–6 dB at 3–4 kHz | S [s121] |
-| above 8 kHz | hats, air | low-pass what does not need it | S [s083] |
+| 200–500 Hz | the crowded range: keep few parts here | dip backing parts | J (range); S [s126] warns of too much low midrange; S [s083] gives a clash at 500 Hz as an example |
+| 2–5 kHz | lead presence | dip the pad 4–6 dB at 3–4 kHz | J (owner); S [s121] (pad dip) |
+| above 8 kHz | hats, air | low-pass what does not need it | J (8 kHz, owner); S [s083] (low-pass) |
 
 The sources disagree on the kick:
 
@@ -111,7 +111,9 @@ The sources disagree on the kick:
 | S [s102] | about 3 dB sounds natural; more sounds like pumping |
 | S [s089] | French house pumping: threshold near -25 dB, ratio 16:1 or more; not every part is ducked |
 | S [s101] | duck the reverb return from the dry part |
-| S [s103] | gate the bass from the kick |
+
+One related method is not ducking. A gate on the bass opens when the kick plays. It tightens the two
+parts and works only when they play together (S [s103]). **J:** do not use it with an offbeat bass.
 
 **R.** The engine has no sidechain. The generator gates the pad with a pattern. CHANGES item 12 adds
 a real sidechain.
@@ -152,8 +154,8 @@ A distant part is quieter, duller and wetter.
 |---|---|
 | Distant: less level, less top, less low end below 150–200 Hz. | S [s093] |
 | A low-pass filter pushes a part back. | S [s082], S [s096] |
-| Further: more reverb, shorter pre-delay, longer tail. | S [s082] |
-| Lead: pre-delay 50–100 ms keeps it in front. | S [s095]; S [s093] says 90–110 ms; S [s126] says 50 ms |
+| Further: more reverb, shorter pre-delay, more tail against the early reflections. | S [s082]; S [s094] disagrees: longer pre-delay for further layers |
+| Lead vocal: pre-delay 50–100 ms keeps it in front. | S [s095]; S [s093] says 90–110 ms; S [s126] says 50 ms; J for a synth lead |
 | All reverbs: 10 ms pre-delay or more. | S [s126] |
 | Three depths from one reverb: near 0 ms and 10 kHz high cut; middle 25 ms and 5 kHz; far 50 ms and 3 kHz. | S [s094] |
 | Return low cut 100–220 Hz, higher for further layers. | S [s094] |
@@ -177,12 +179,14 @@ Depth plan (**J**):
 | Delay return: cut above 4 kHz and below 200 Hz. | S [s093] |
 | Time the tail so it ends before the next snare. | S [s096] |
 | Use delay with less density than reverb. | S [s083] |
-| Use few sends: one reverb and one tempo delay. | S [s085] |
-| Big pad reverbs are usual in trance. | S [s134], S [s129] |
+| Use few sends. One dance remix used one reverb and one tempo delay. | J (rule); S [s085] (example) |
+| Big reverbs on pads and vocals are usual in trance. | S [s134] |
+| The classic trance synth sound is detuned saws with a very large reverb. | S [s129] |
 
-The sources disagree on the amount of reverb. [s134] and [s129] want large trance reverbs.
-[s121] says a warm pad needs none. [s084] says mix reverbs are often too bright. **J:** keep the
-large size in breakdowns. Cut the lows and highs of the return. Lower the send in drops.
+The sources disagree on the amount of reverb. Two pages want large trance
+reverbs (S [s134], S [s129]). One page says a warm pad needs none (S [s121]). Student mixes often
+have reverbs that are too bright (S [s084]). **J:** keep the large size in breakdowns. Cut the lows
+and highs of the return. Lower the send in drops.
 
 **R. Important engine behaviour.** The sends are taken before the instrument volume. If you lower
 `volume` only, the reverb stays as loud as before. Change `volume`, `reverb`, `delay` and `chorus`
@@ -206,7 +210,7 @@ Target (**J**): drop +3 dB or less, breakdown +6 dB or less.
 | Rule | Label |
 |---|---|
 | Channel level near -18 dBFS. Master peaks below -3 dBFS in the loudest part. | S [s084] |
-| Single tracks peak at -12 to -18 dBFS. | S [s087] |
+| The sound with the highest peaks reaches -12 to -18 dBFS. Set the others relative to it. | S [s087] |
 | Do not compress or limit the master while you mix. | S [s084] |
 | Loudest section: -10 LUFS short-term or less. Streaming uses -14 LUFS integrated. | S [s136], S [s137] |
 | Mastering limiter: 3–6 dB of reduction. | S [s134] |
@@ -223,7 +227,7 @@ Target (**J**): drop +3 dB or less, breakdown +6 dB or less.
 | Change something every 4 or 8 bars. Use 16-bar blocks. | S [s127], S [s129] |
 | Make the breakdown a few dB quieter. Remove kick, bass and hats. | S [s127] |
 | Breakdowns remove layers and get quieter. Effects concentrate there. | S [s132] |
-| A build raises energy, stops for one beat to one bar, then drops. | S [s130] |
+| A build raises energy, stops for one beat to one bar, then drops. | J |
 
 ## 9. Not checked
 
@@ -258,7 +262,6 @@ Target (**J**): drop +3 dB or less, breakdown +6 dB or less.
 [s126]: https://www.soundonsound.com/techniques/mix-rescue-strong-arrangements
 [s127]: https://www.musicradar.com/tuition/tech/creating-a-club-track-10-mix-and-arrangement-tips-175793
 [s129]: https://www.musicradar.com/tuition/tech/26-trance-tips-34006
-[s130]: https://mtosmt.org/issues/mto.21.27.2/mto.21.27.2.smith.pdf
 [s132]: https://www.cambridge.org/core/product/A0748DBC5425594BE0F95D9AE0676DDC/core-reader
 [s134]: https://www.soundonsound.com/techniques/increasing-loudness-dance-music-production
 [s135]: https://www.soundonsound.com/techniques/crafting-loud-mixes-sound-great
