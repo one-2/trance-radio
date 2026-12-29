@@ -4,7 +4,8 @@
 
 | Part | Files | Job |
 |---|---|---|
-| Composer | `src/gen/` | seed and settings in, 8-bar units out; integer arithmetic; no engine |
+| Profiles | `profiles/`, `src/gen/profile.*` | a style as data; the build puts the text into the program |
+| Composer | `src/gen/` | seed, profile and settings in, 8-bar units out; integer arithmetic; no engine |
 | Core | `src/core/` | writes units into a tracker song, runs the sequencer and engine, takes commands |
 | Player | `src/player/` | PCM on stdout, control socket, statistics |
 | Web | `src/web/`, `web/` | the core as WebAssembly in a Web Worker |
@@ -31,22 +32,23 @@ The song format has 256 phrases and 256 chains. The player uses 128 phrases and 
 - When row A starts to play, the composer rewrites row B in place.
 - The sequencer reads at most 250 ms ahead, so it does not read a row during the rewrite.
 
+Instruments: 3 banks of 10. A change of profile loads the next bank. The sounding notes keep theirs.
+
 Bounded state: 2 units, 32 units of history for `save_bars`, 8 queued sections, 2048 unit hashes,
 64 lead motifs. Frame counters are 64-bit. The player calls `playheads()` on every control step;
 that call also prunes the sequencer's position log.
 
 ## Form
 
-intro (2 units) → build (1) → drop (2-4) → breakdown (2) → build (1) → drop (2-4) → next cycle.
-One unit is 8 bars. A cycle gets a new key, mode, chord progression, bass pattern, acid line, lead
-motif and timbre. The key always moves (by 3, 5, 7 or 10 semitones). The tempo starts at 134-140 BPM
-and moves by at most 2 BPM per cycle, inside 132-142. `set bpm` allows 130-145.
+The profile gives the form, the section lengths, the tempo range and the harmony (`docs/PROFILES.md`).
+One unit is 8 bars. A cycle gets a new key, mode, chord progression, patterns, sequence lines, lead
+motif and timbre. A change of profile starts a new cycle.
 
 ## No repeat: what is true and what tests it
 
 | Guarantee | Mechanism | Test (`tests/test_composer.cpp`) |
 |---|---|---|
-| No generated unit has the same notes and hits as any of the 2047 before it (≥ 7.5 h at 145 BPM). A transposed copy counts as the same | a hash of each unit, pitches relative to the key; on a match the unit is drawn again | 2 seeds × 24 h of units, compared as text, independent of the hash |
+| No generated unit has the same notes and hits as any of the 2047 before it (≥ 7.5 h at 145 BPM), across profile switches too. A transposed copy counts as the same | a hash of each unit, pitches relative to the key; on a match the unit is drawn again | the default: 2 seeds × 24 h of units; each profile: 3000 units. Compared as text, independent of the hash |
 | Each cycle's lead motif differs in ≥ 6 of 32 steps from the 64 before it | redraw | same run |
 
 Limits of the claim:
@@ -65,9 +67,10 @@ not bit-equal between runs: the engine seeds some modulation from the clock.
 
 ## Original material
 
-The composer draws chords, bass, acid and lead from random walks over scales. It contains no melody
+The composer draws chords, sequences and leads at random inside the profile's limits. Rhythm
+patterns and chord progressions in the profiles are common building blocks, written for this project. It contains no melody
 from any song. A chance likeness to an existing tune is possible and is not checked. Instrument
-settings are set in `src/core/radio.cpp`.
+settings are in the profiles.
 
 ## Audio code rule
 
@@ -78,9 +81,12 @@ copies samples that the worker made.
 
 ## What CI measures
 
-2 hours of audio in one process: faster than real time, memory growth after minute 10 ≤ 8 MB, RMS
+Per profile: a 150 s sample, and 20 minutes of audio with the checks below (memory and allocations
+after minute 5, RMS > 0.01). A switch through all profiles with no half second under -60 dBFS.
+
+The default: 2 hours of audio in one process: faster than real time, memory growth after minute 10 ≤ 8 MB, RMS
 > 0.02, no silence over 3 s, clipped samples < 0.1 %, no NaN, no invalid cell. Then MCP commands
 against a running player, a load and play of the saved `.ptp`, and the web page in headless Chromium.
 
-Not measured: runs of days or weeks, sound quality, CPU load on a small computer, browsers other than
+Not measured: runs of days or weeks, sound quality, likeness to a profile's reference, CPU load on a small computer, browsers other than
 Chromium, the web page over long times.

@@ -1,0 +1,232 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = berlin-school
+title = Berlin school: long changing sequences over drones, no drums
+bpm = 96 116
+bpm_set = 80 130
+bpm_drift = 3
+modes = minor:50 dorian:30 phrygian:20
+key_moves = 5 7
+form = intro build drop breakdown drop
+fill = seq
+chords = 0 0 0 0
+chords = 0 0 3 0
+chords = 0 0 6 6
+chords = 0 5 0 6
+
+[section intro]
+units = 2 3
+play = pad bass lead@1 seq@last
+lpf = 10 30
+pad_vol = 60
+lead_vol = 40
+reverb_wet = A0
+delay_wet = 70
+
+[section build]
+units = 3 5
+play = pad bass seq seq2@2
+lpf = 20 A0
+pad_vol = 50
+reverb_wet = 80
+delay_wet = 78
+
+[section drop]
+units = 6 10
+play = pad bass seq seq2 lead@2
+lpf = 80 E0
+pad_vol = 48
+lead_vol = 58
+reverb_wet = 78
+delay_wet = 80
+
+[section breakdown]
+units = 3 4
+play = pad bass lead seq
+lpf = C0 18
+pad_vol = 68
+lead_vol = 60
+reverb_wet = B0
+delay_wet = 90
+
+[part bass]
+pattern = x...............
+low = 33
+vol = 38
+
+[part seq]
+low = 45
+vol = 40
+degrees = 0 0 7 4 2 0 9 6
+density = 88
+accent = 18
+mutate = 1
+rates = 1 2
+lengths = 8 13 16
+evolve = on
+gate = 1
+
+[part seq2]
+low = 33
+vol = 48
+degrees = 0 0 0 4 7 3
+density = 75
+accent = 15
+mutate = 1
+rates = 2
+lengths = 8 12 7
+evolve = on
+
+[part pad]
+low = 52
+kind = sus2
+follow = key
+
+[part lead]
+low = 60
+delay = 80
+strong = 45
+weak = 12
+grid = 4
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 128
+color = 48
+hold = 16
+decay = 36
+volume = 60
+reverb = 40
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 128
+color = 128
+hold = 4
+decay = 24
+volume = 30
+reverb = 80
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 150
+color = 150
+hold = 0
+decay = 16
+volume = 20
+reverb = 40
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 150
+color = 150
+hold = 4
+decay = 30
+volume = 20
+reverb = 40
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 60
+decay = 160
+volume = 20
+reverb = C0
+
+[inst bass]
+type = POLY
+volume = 50
+reverb = 60
+SWITCH = 10
+SUB = 80
+CUTOFF = 38
+ATK = 50
+SUS = FF
+REL = 60
+
+[inst seq]
+type = MONO
+volume = 78
+delay = 70
+reverb = 38
+OSC = C0
+CUTOFF = 58
+RESO = 68
+ENV = 58
+DECAY = 38
+SUSTN = 00
+RELSE = 28
+
+[inst pad]
+type = POLY
+volume = 58
+reverb = A0
+chorus = A0
+SWITCH = 10
+NOISE = 10
+CUTOFF = 78
+RESO = 18
+ENV = 80
+KYBD = C0
+ATK = 78
+SUS = FF
+REL = 68
+RATE = 40
+DELAY = 40
+LFODCO = 20
+
+[inst lead]
+type = MONO
+volume = 58
+delay = 80
+reverb = 70
+OSC = 0F
+PW = 28
+CUTOFF = 60
+RESO = 40
+ENV = 30
+ATTACK = 30
+DECAY = 80
+SUSTN = C0
+RELSE = 60
+PORTA = 30
+
+[inst stab]
+type = MONO
+volume = 6C
+delay = 40
+reverb = 30
+OSC = F0
+SUB = 60
+CUTOFF = 40
+RESO = 50
+ENV = 48
+DECAY = 48
+SUSTN = 10
+
+[vary]
+seq.CUTOFF = 48 78
+seq.RESO = 48 90
+stab.CUTOFF = 30 58
+pad.CUTOFF = 60 98
+
+[effects]
+reverb_algo = 1
+reverb_size = C0
+reverb_decay = B0 D0
+reverb_damp = 50
+delay_time = 10
+delay_feedback = 70 98
+delay_tone = 80
+delay_pong = on
+delay_reverb = 60
+chorus_mode = 2
+chorus_wet = 80

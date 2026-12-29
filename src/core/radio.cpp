@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "radio.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -33,11 +34,11 @@ int fx_code(int f) {
     }
 }
 
-PhraseStep to_step(const Cell& c) {
+PhraseStep to_step(const Cell& c, int bank) {
     PhraseStep s;
     if (c.note == NOTE_OFF) s.note = songcore::Note::OFF();
     else if (c.note >= 0) s.note = songcore::note_from_midi(c.note);
-    s.instrument = c.inst;
+    s.instrument = bank * INSTRUMENTS + c.inst;
     s.volume = c.vol;
     for (int i = 0; i < 2; ++i) {
         s.fx[static_cast<size_t>(i)].type = fx_code(c.fx[i]);
@@ -46,33 +47,106 @@ PhraseStep to_step(const Cell& c) {
     return s;
 }
 
-void set_va(Instrument& ins, const char* param, int value) {
+int va_param(const synth::va::Engine& engine, const std::string& name) {
+    for (int i = 0; i < engine.paramCount; ++i)
+        if (name == engine.params[i].name) return i;
+    return -1;
+}
+
+void set_va(Instrument& ins, const std::string& param, int value) {
     const int e = songcore::va_engine_index(ins.instrumentType);
     if (e < 0) return;
     const synth::va::Engine& engine = synth::va::engine(e);
-    for (int i = 0; i < engine.paramCount; ++i)
-        if (std::strcmp(engine.params[i].name, param) == 0) songcore::va_set(ins, engine, i, value);
+    const int i = va_param(engine, param);
+    if (i >= 0) songcore::va_set(ins, engine, i, value);
 }
 
-void drum(Instrument& ins, const char* model, int timbre, int color, int hold, int decay, int volume) {
-    ins.instrumentType = InstrumentType::MACRO;
-    songcore::macro_model_from_name(model, ins.macroModel);
-    ins.macroTimbre = timbre;
-    ins.macroColor = color;
-    ins.volume = volume;
-    songcore::ModSlot& m = ins.modSlots[0];
-    m.type = songcore::ModType::AHD;
-    m.dest = songcore::ModDest::VOLUME;
-    m.hold = hold;
-    m.decay = decay;
-    m.curve = 2;
+InstrumentType instrument_type(int synthType) {
+    switch (synthType) {
+        case S_ACID: return InstrumentType::ACID;
+        case S_MONO: return InstrumentType::MONO;
+        case S_POLY: return InstrumentType::POLY;
+        case S_HOOVER: return InstrumentType::HOOVER;
+        case S_MACRO: return InstrumentType::MACRO;
+        default: return InstrumentType::FM;
+    }
+}
+
+void set_fm_op(songcore::FmOperator& op, const FmOp& d) {
+    op.out = static_cast<uint8_t>(songcore::fm_dx7_out(d.level));
+    op.freq = static_cast<int32_t>(std::lround(std::log2(d.ratio100 / 100.0) * (1 << 24)));
+    for (int i = 0; i < 4; ++i) {
+        op.rate[i] = static_cast<uint8_t>(d.rate[static_cast<size_t>(i)]);
+        op.level[i] = static_cast<uint8_t>(d.env[static_cast<size_t>(i)]);
+    }
+}
+
+Instrument make_instrument(int id, const InstDef& d) {
+    Instrument ins(id);
+    ins.instrumentType = instrument_type(d.type);
+    ins.volume = d.volume;
+    ins.pan = d.pan;
+    ins.reverbSend = d.reverb;
+    ins.delaySend = d.delay;
+    ins.fxSends[0] = d.chorus;   // the first optional bus holds the chorus
+    if (d.type == S_MACRO) {
+        songcore::macro_model_from_name(d.model, ins.macroModel);
+        ins.macroTimbre = d.timbre;
+        ins.macroColor = d.color;
+        songcore::ModSlot& m = ins.modSlots[0];
+        m.type = songcore::ModType::AHD;
+        m.dest = songcore::ModDest::VOLUME;
+        m.hold = d.hold;
+        m.decay = d.decay;
+        m.curve = 2;
+    } else if (d.type == S_FM) {
+        // Two operators: the modulator, then the carrier, which the core runs last.
+        ins.fm.mode = "2OP";
+        ins.fm.patch = songcore::fm_init_patch(2);
+        ins.fm.patch.feedback = static_cast<uint8_t>(d.feedback);
+        set_fm_op(ins.fm.patch.op[songcore::FM_OPS - 2], d.mod);
+        set_fm_op(ins.fm.patch.op[songcore::FM_OPS - 1], d.car);
+    }
+    for (const auto& [name, value] : d.params) set_va(ins, name, value);
+    return ins;
 }
 
 }  // namespace
 
-Radio::Radio(uint64_t seed, std::string saveDir)
+bool check_profiles(std::string& error) {
+    for (const Profile& p : profiles()) {
+        const auto bad = [&](int inst, const std::string& why) {
+            error = p.name + ": inst " + inst_name(inst) + ": " + why;
+            return false;
+        };
+        for (int i = 0; i < INSTRUMENTS; ++i) {
+            const InstDef& d = p.inst[static_cast<size_t>(i)];
+            int model = 0;
+            if (d.type == S_MACRO && !songcore::macro_model_from_name(d.model, model)) return bad(i, "no MACRO model " + d.model);
+            const int e = songcore::va_engine_index(instrument_type(d.type));
+            for (const auto& [name, value] : d.params) {
+                if (e < 0) return bad(i, "this type has no parameter " + name);
+                const synth::va::Engine& engine = synth::va::engine(e);
+                const int at = va_param(engine, name);
+                if (at < 0) return bad(i, "no parameter " + name);
+                if (!synth::va::takes(static_cast<uint8_t>(value), engine.params[at].top)) return bad(i, "bad value for " + name);
+            }
+        }
+        for (const VaryDef& v : p.vary) {
+            const int e = songcore::va_engine_index(instrument_type(p.inst[static_cast<size_t>(v.inst)].type));
+            const int at = e < 0 ? -1 : va_param(synth::va::engine(e), v.param);
+            if (at < 0) return bad(v.inst, "cannot vary " + v.param);
+            // Every value between the limits must be one the parameter takes.
+            const int top = synth::va::engine(e).params[at].top;
+            if ((top & 15) != 15 || v.hi > top) return bad(v.inst, "cannot vary " + v.param + " over this range");
+        }
+    }
+    return true;
+}
+
+Radio::Radio(uint64_t seed, std::string saveDir, int profile)
     : engine_(std::make_unique<AudioEngine>()),
-      composer_(seed),
+      composer_(seed, profile),
       saveDir_(std::move(saveDir)),
       queue_(std::make_unique<std::array<AgentSection, QUEUE_DEPTH>>()),
       history_(std::make_unique<std::array<Unit, SAVE_UNITS>>()) {
@@ -80,6 +154,7 @@ Radio::Radio(uint64_t seed, std::string saveDir)
     slots_[0] = std::make_unique<Unit>();
     slots_[1] = std::make_unique<Unit>();
     snapshot_ = std::make_unique<Composer>(composer_);
+    controls_.profile = profile;
     setup_project();
     compose_into(0);
     enter_slot(0);
@@ -94,59 +169,9 @@ void Radio::setup_project() {
     p.name = "TRANCE RADIO";
     p.tempo = 138;
     p.masterVolume = 0xC0;
-    p.reverb.algo = 2;
     p.delay.sync = true;
-    p.delay.time = 10;
-    p.delay.reverbSend = 0x20;
-
-    auto& in = p.instruments;
-    for (int i = 0; i < INSTRUMENTS; ++i) in[static_cast<size_t>(i)].id = i;
-    drum(in[I_KICK], "KICK", 128, 80, 24, 40, 0xE0);
-    drum(in[I_CLAP], "SNAR", 128, 160, 8, 34, 0x88);
-    in[I_CLAP].reverbSend = 0x40;
-    drum(in[I_HAT], "CYMB", 192, 192, 0, 24, 0x58);
-    drum(in[I_OPENHAT], "CYMB", 192, 192, 8, 52, 0x50);
-    drum(in[I_RISER], "NOIS", 128, 128, 16, 60, 0x50);
-    in[I_RISER].reverbSend = 0x60;
-
-    in[I_BASS].instrumentType = InstrumentType::MONO;
-    set_va(in[I_BASS], "CUTOFF", 68);
-    set_va(in[I_BASS], "RESO", 56);
-    set_va(in[I_BASS], "ENV", 88);
-    set_va(in[I_BASS], "DECAY", 72);
-    in[I_BASS].volume = 0xA0;
-
-    in[I_ACID].instrumentType = InstrumentType::ACID;
-    in[I_ACID].volume = 0x90;
-    in[I_ACID].delaySend = 0x40;
-    in[I_ACID].reverbSend = 0x18;
-
-    in[I_PAD].instrumentType = InstrumentType::POLY;
-    set_va(in[I_PAD], "SWITCH", 0x14);
-    set_va(in[I_PAD], "PWM", 160);
-    set_va(in[I_PAD], "SUB", 64);
-    set_va(in[I_PAD], "CUTOFF", 136);
-    set_va(in[I_PAD], "ENV", 152);
-    set_va(in[I_PAD], "ATK", 72);
-    set_va(in[I_PAD], "SUS", 208);
-    set_va(in[I_PAD], "REL", 44);
-    in[I_PAD].volume = 0x60;
-    in[I_PAD].reverbSend = 0x60;
-
-    in[I_LEAD].instrumentType = InstrumentType::POLY;
-    set_va(in[I_LEAD], "SWITCH", 0x12);
-    set_va(in[I_LEAD], "CUTOFF", 0x90);
-    set_va(in[I_LEAD], "RESO", 0x40);
-    set_va(in[I_LEAD], "ENV", 0xB0);
-    set_va(in[I_LEAD], "DEC", 0x34);
-    set_va(in[I_LEAD], "SUS", 0x40);
-    set_va(in[I_LEAD], "REL", 0x24);
-    in[I_LEAD].volume = 0x70;
-    in[I_LEAD].delaySend = 0x50;
-
-    in[I_STAB].instrumentType = InstrumentType::HOOVER;
-    in[I_STAB].volume = 0x60;
-    in[I_STAB].delaySend = 0x40;
+    // The first optional bus: a chorus. Each profile sets its level and mode, each instrument its send.
+    p.fxSlots[songcore::BUS_EXTRA_FIRST].type = songcore::BUS_CHORUS;
 
     for (int t = 0; t < TRACKS; ++t) {
         for (int slot = 0; slot < 2; ++slot) {
@@ -163,16 +188,28 @@ void Radio::setup_project() {
 
 void Radio::write_slot(int slot, const Unit& u) {
     Project& p = host_->edit_project();
+    const int bank = slotBank_[slot];
     for (int t = 0; t < TRACKS; ++t)
         for (int bar = 0; bar < BARS; ++bar) {
             songcore::Phrase& phrase = p.phrases[static_cast<size_t>(slot * SLOT_PHRASES + t * BARS + bar)];
             for (int s = 0; s < STEPS; ++s) {
                 const Cell& c = u.cells[t][bar][s];
                 if (c.note < NOTE_OFF || c.inst >= INSTRUMENTS || c.vol > 0x7F) ++invalidCells_;
-                phrase.steps[static_cast<size_t>(s)] = to_step(c);
+                phrase.steps[static_cast<size_t>(s)] = to_step(c, bank);
             }
         }
     if (u.bpm < MIN_BPM || u.bpm > MAX_BPM) ++invalidCells_;
+}
+
+void Radio::load_bank(int bank, int profile) {
+    const Profile& def = profiles()[static_cast<size_t>(profile)];
+    Project& p = host_->edit_project();
+    for (int i = 0; i < INSTRUMENTS; ++i) {
+        const int id = bank * INSTRUMENTS + i;
+        p.instruments[static_cast<size_t>(id)] = make_instrument(id, def.inst[static_cast<size_t>(i)]);
+        host_->push_instrument(id, false);
+    }
+    bankProfile_[bank] = profile;
 }
 
 void Radio::compose_into(int slot) {
@@ -222,6 +259,11 @@ void Radio::compose_into(int slot) {
     } else {
         composer_.compose(u, controls_);
     }
+    // The bank that plays serves the same profile; another profile goes into the next one.
+    int bank = slotBank_[current_];
+    if (bankProfile_[bank] >= 0 && bankProfile_[bank] != u.profile) bank = (bank + 1) % BANKS;
+    if (bankProfile_[bank] != u.profile) load_bank(bank, u.profile);
+    slotBank_[slot] = bank;
     write_slot(slot, u);
 }
 
@@ -241,23 +283,33 @@ bool Radio::recompose_next() {
 }
 
 void Radio::apply_patch(const Unit& u) {
+    const Profile& def = profiles()[static_cast<size_t>(u.profile)];
+    const EffectsDef& fx = def.fx;
     Project& p = host_->edit_project();
     p.tempo = u.bpm;
     engine_->setTempo(u.bpm);
     p.delayWet = u.patch.delayWet;
+    p.delay.time = fx.delayTime;
     p.delay.feedback = u.patch.delayFeedback;
+    p.delay.tone = fx.delayTone;
+    p.delay.pong = fx.delayPong;
+    p.delay.reverbSend = fx.delayReverb;
     p.reverbWet = u.patch.reverbWet;
+    p.reverb.algo = fx.reverbAlgo;
+    p.reverb.size = fx.reverbSize;
     p.reverb.decay = u.patch.reverbDecay;
+    p.reverb.damp = fx.reverbDamp;
+    songcore::BusSlot& chorus = p.fxSlots[songcore::BUS_EXTRA_FIRST];
+    chorus.wet = fx.chorusWet;
+    chorus.fx[0] = fx.chorusMode;
     host_->push_globals();
-    Instrument& acid = p.instruments[I_ACID];
-    set_va(acid, "CUTOFF", u.patch.acidCutoff);
-    set_va(acid, "RESO", u.patch.acidReso);
-    set_va(acid, "ENVMOD", u.patch.acidEnv);
-    set_va(acid, "DECAY", u.patch.acidDecay);
-    set_va(acid, "DIST", u.patch.acidDist);
-    host_->push_instrument(I_ACID, false);
-    set_va(p.instruments[I_LEAD], "CUTOFF", u.patch.leadCutoff);
-    host_->push_instrument(I_LEAD, false);
+    // The slot that now plays says which bank holds its instruments.
+    const int bank = slotBank_[current_];
+    for (size_t i = 0; i < def.vary.size(); ++i) {
+        const int id = bank * INSTRUMENTS + def.vary[i].inst;
+        set_va(p.instruments[static_cast<size_t>(id)], def.vary[i].param, u.patch.vary[i]);
+        host_->push_instrument(id, false);
+    }
 }
 
 void Radio::enter_slot(int slot) {
@@ -266,6 +318,7 @@ void Radio::enter_slot(int slot) {
     const Unit& u = *slots_[slot];
     apply_patch(u);
     (*history_)[static_cast<size_t>(unitsStarted_ % SAVE_UNITS)] = u;
+    historyBank_[static_cast<size_t>(unitsStarted_ % SAVE_UNITS)] = static_cast<uint8_t>(slotBank_[slot]);
     ++unitsStarted_;
     if (skipApplied_) skipRequested_ = false;
     compose_into(1 - slot);
@@ -298,6 +351,12 @@ bool Radio::save(int bars, const std::string& name, int& savedBars, std::string&
     const uint64_t have = unitsStarted_ < SAVE_UNITS ? unitsStarted_ : SAVE_UNITS;
     int units = (bars + BARS - 1) / BARS;
     if (static_cast<uint64_t>(units) > have) units = static_cast<int>(have);
+    // One file has one set of instruments: only the newest units that share a bank and a profile.
+    const auto at = [&](int back) { return static_cast<size_t>((unitsStarted_ - 1 - static_cast<uint64_t>(back)) % SAVE_UNITS); };
+    const int bank = historyBank_[at(0)];
+    int same = 1;
+    while (same < units && historyBank_[at(same)] == bank && (*history_)[at(same)].profile == (*history_)[at(0)].profile) ++same;
+    units = same < units ? same : units;
 
     // Equal bars share a phrase. Fewer units when the 256 phrases do not hold them.
     for (; units > 0; --units) {
@@ -322,7 +381,7 @@ bool Radio::save(int bars, const std::string& name, int& savedBars, std::string&
                     if (id == seen.size()) {
                         if (id >= songcore::POOL_PHRASES) { full = true; break; }
                         seen.push_back(key);
-                        for (int s = 0; s < STEPS; ++s) p.phrases[id].steps[static_cast<size_t>(s)] = to_step(u.cells[t][bar][s]);
+                        for (int s = 0; s < STEPS; ++s) p.phrases[id].steps[static_cast<size_t>(s)] = to_step(u.cells[t][bar][s], bank);
                     }
                     if (chainRow == songcore::CHAIN_ROWS) {
                         p.tracks[static_cast<size_t>(t)].chainRefs.push_back(chains++);

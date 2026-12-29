@@ -9,6 +9,24 @@ let head = 0, filled = 0, pending = 0;
 window.radioPeak = 0;
 window.radioError = null;
 
+// The worker loads at once, so that the list of profiles is there before Start.
+const worker = new Worker('worker.js');
+const fail = (what) => { window.radioError = what; $('status').textContent = `Error: ${what}`; };
+worker.onerror = (e) => fail(e.message);
+let onAudio = () => {};
+worker.onmessage = ({ data }) => {
+  if (data.type === 'error') return fail(data.message);
+  if (data.type !== 'profiles') return onAudio(data);
+  const list = $('profile');
+  data.names.forEach((name, i) => list.add(new Option(name, i)));
+  const asked = data.names.indexOf(new URLSearchParams(location.search).get('profile'));
+  list.value = Math.max(asked, 0);
+  list.disabled = false;
+};
+$('profile').onchange = () => {
+  if ($('start').disabled) worker.postMessage({ type: 'profile', profile: Number($('profile').value) });
+};
+
 $('start').onclick = () => {
   $('start').disabled = true;
   const asked = Number(new URLSearchParams(location.search).get('seed'));
@@ -17,19 +35,16 @@ $('start').onclick = () => {
   $('status').textContent = 'Loading…';
 
   const context = new AudioContext({ sampleRate: 48000 });
-  const worker = new Worker('worker.js');
-  const fail = (what) => { window.radioError = what; $('status').textContent = `Error: ${what}`; };
-  worker.onerror = (e) => fail(e.message);
   const ask = () => {
     while (filled + pending < AHEAD) { pending++; worker.postMessage({ type: 'render' }); }
   };
-  worker.onmessage = ({ data }) => {
-    if (data.type === 'error') return fail(data.message);
+  onAudio = (data) => {
     if (data.type === 'ready') return ask();
     pending--;
     ring[(head + filled) % AHEAD].set(data.audio);
     filled++;
     const s = data.state;
+    $('playing').textContent = s.profile;
     $('section').textContent = `${s.section} ${s.unit_in_section}/${s.section_units}, bar ${s.bar}/8`;
     $('bpm').textContent = s.bpm;
     $('key').textContent = s.key;
@@ -54,5 +69,6 @@ $('start').onclick = () => {
   window.radioNode = node;             // keeps it from being collected
   window.radioContext = context;
   context.resume();
-  worker.postMessage({ type: 'start', seed });
+  // An empty list (not loaded yet) means the default.
+  worker.postMessage({ type: 'start', seed, profile: Number($('profile').value) || 0 });
 };

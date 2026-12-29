@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Generator tests: determinism, ranges, no repeat within a stated horizon, form, controls.
+// Generator tests: determinism, ranges, no repeat within a stated horizon, form, controls, and the
+// same per profile; that the profiles differ; that switching between them works.
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -33,7 +35,7 @@ static std::string content(const Unit& u) {
             for (int st = 0; st < STEPS; ++st) {
                 const Cell& c = u.cells[t][b][st];
                 int n = c.note;
-                if (n >= 0 && t >= T_BASS && t <= T_LEAD) n = n - u.key + 128;
+                if (n >= 0 && t >= T_BASS && c.inst != I_RISER) n = n - u.key + 128;
                 s += std::to_string(n) + "." + std::to_string(c.inst) + " ";
             }
     return s;
@@ -76,7 +78,7 @@ static void long_run(uint64_t seed) {
         // The motifs this unit is composed from: compose() may begin the next cycle before it returns.
         const Motifs used = comp.state().motifs;
         comp.compose(*u, k);
-        CHECK(u->bpm >= MIN_BPM && u->bpm <= MAX_BPM, "bpm in 130-145");
+        CHECK(u->bpm >= 132 && u->bpm <= 142, "the default's tempo stays in 132-142");
         CHECK(u->key >= 0 && u->key < 12 && u->mode >= 0 && u->mode < MODES, "key");
         CHECK(u->section >= 0 && u->section < SECTIONS, "section");
         for (int t = 0; t < TRACKS; ++t)
@@ -180,7 +182,201 @@ static void controls() {
     CHECK(u->section == BREAKDOWN && s.state().planPos == planPos, "an inserted unit keeps the place");
 }
 
+// ── profiles ──
+
+static void reader() {
+    const auto& all = profiles();
+    CHECK(all.size() == 7, "seven profiles");
+    CHECK(!all.empty() && all[0].name == "radio", "the first profile is the default");
+    for (size_t i = 0; i < all.size(); ++i) CHECK(find_profile(all[i].name) == static_cast<int>(i), "names are unique");
+    CHECK(find_profile("nothing") == -1, "an unknown name");
+    Profile p;
+    std::string error;
+    const char* bad[] = {"", "name = x\n", "nonsense\n", "[inst tuba]\n", "[part kick]\npattern = x...\n",
+                         "bpm = 140 130\n", "modes = funk:10\n", "[section drop]\nplay = kick@soon\n",
+                         "[vary]\nseq = 10 20\n", "chords = 0 1 2\n", "[inst bass]\nvolume = 100\n"};
+    for (const char* text : bad) CHECK(!parse_profile(text, p, error) && !error.empty(), "a wrong file is refused");
+}
+
+static void per_profile(int profile) {
+    const Profile& def = profiles()[static_cast<size_t>(profile)];
+    Composer a(42, profile), b(42, profile), other(43, profile);
+    auto u = std::make_unique<Unit>(), v = std::make_unique<Unit>(), w = std::make_unique<Unit>();
+    Controls k;
+    bool kickAnywhere = false;
+    for (int sec : def.form) kickAnywhere = kickAnywhere || def.sections[static_cast<size_t>(sec)].play[P_KICK].on;
+
+    std::vector<std::string> window(UNIT_HISTORY);
+    std::map<std::string, int> live;
+    int differ = 0, step = 0, inSection = 0, units = 1, sequencePairs = 0, sequenceChanged = 0;
+    std::string lastSequence;
+    constexpr int N = 3000;   // more than the horizon
+    for (int i = 0; i < N; ++i) {
+        a.compose(*u, k);
+        b.compose(*v, k);
+        other.compose(*w, k);
+        CHECK(same(*u, *v), "same seed, same units");
+        differ += !same(*u, *w);
+        CHECK(u->profile == profile, "the unit says its profile");
+        CHECK(u->bpm >= def.bpmLo && u->bpm <= def.bpmHi, "tempo in the stated range");
+        CHECK(def.modeWeight[static_cast<size_t>(u->mode)] > 0, "a mode the profile names");
+
+        // The form: the profile's sections in its order, each as long as it states.
+        if (u->unitInSection == 0) {
+            CHECK(i == 0 || inSection == units, "the last section was complete");
+            CHECK(u->formStep == (i == 0 ? 0 : (step + 1) % static_cast<int>(def.form.size())), "sections in order");
+            step = u->formStep;
+            units = u->sectionUnits;
+            inSection = 0;
+        }
+        CHECK(u->unitInSection == inSection && u->formStep == step, "units of a section in order");
+        ++inSection;
+        CHECK(u->section == def.form[static_cast<size_t>(u->formStep)], "the section of the form");
+        const SectionDef& sec = def.sections[static_cast<size_t>(u->section)];
+        CHECK(u->sectionUnits >= sec.unitsLo && u->sectionUnits <= sec.unitsHi, "section length in the stated range");
+
+        int kicks = 0;
+        for (int t = 0; t < TRACKS; ++t)
+            for (int bar = 0; bar < BARS; ++bar)
+                for (int s = 0; s < STEPS; ++s) {
+                    const Cell& c = u->cells[t][bar][s];
+                    CHECK(c.note >= NOTE_OFF && c.inst < INSTRUMENTS && c.vol >= 1 && c.vol <= 0x7F, "cell range");
+                    CHECK(c.fx[0] <= FXN_DELAY && c.fx[1] <= FXN_DELAY, "fx");
+                    if (c.note >= 0 && t >= T_BASS && c.inst != I_RISER) CHECK(c.note >= 24 && c.note <= 96, "pitch range");
+                    if (t == T_KICK) kicks += c.note >= 0;
+                }
+        if (!sec.play[P_KICK].on) CHECK(kicks == 0, "no kick where the profile has none");
+        if (!kickAnywhere) CHECK(kicks == 0, "a profile without drums");
+
+        const std::string text = content(*u);
+        CHECK(live[text] == 0, "no repeated unit within the horizon");
+        std::string& slot = window[static_cast<size_t>(i % UNIT_HISTORY)];
+        if (!slot.empty() && --live[slot] == 0) live.erase(slot);
+        slot = text;
+        ++live[text];
+
+        std::string sequence;
+        for (int bar = 0; bar < BARS; ++bar)
+            for (int s = 0; s < STEPS; ++s) sequence += std::to_string(u->cells[T_ACID][bar][s].note) + " ";
+        if (u->unitInSection > 0 && sec.play[P_SEQ].on) {
+            ++sequencePairs;
+            sequenceChanged += sequence != lastSequence;
+        }
+        lastSequence = sequence;
+    }
+    CHECK(differ > N - 10, "another seed, other units");
+    CHECK(a.state().repeatFallbacks == 0, "no fallback repeat");
+    // Long evolving sequences: inside a section, one unit's sequence is rarely the last one's.
+    if (def.parts[P_SEQ].evolve) CHECK(sequenceChanged * 10 >= sequencePairs * 9, "the sequence keeps changing");
+    std::printf("%-16s %d units, sequence changed in %d of %d\n", def.name.c_str(), N, sequenceChanged, sequencePairs);
+}
+
+// Numbers measured on the generated units, one set per profile.
+struct Feature {
+    const char* what;
+    double step;   // two profiles differ in this feature when their values are this far apart
+};
+static const Feature FEATURES[] = {
+    {"bpm", 3},          {"kick/bar", 1},     {"clap/bar", 1},      {"hats/bar", 1},    {"bass/bar", 1},
+    {"seq/bar", 1},      {"pad/bar", 1},      {"lead/bar", 1},      {"fx/bar", 0.5},    {"no-kick share", 0.2},
+    {"chord roots", 0.6}, {"phrygian share", 0.2}, {"major share", 0.2}, {"harmonic share", 0.2},
+    {"seventh+colour share", 0.4}, {"lead pitch", 4}, {"seq pitch", 4}};
+constexpr int NFEATURES = sizeof FEATURES / sizeof FEATURES[0];
+
+static std::vector<double> measure(int profile) {
+    std::vector<double> f(NFEATURES, 0);
+    double leadSum = 0, seqSum = 0;
+    long leadN = 0, seqN = 0, n = 0;
+    auto u = std::make_unique<Unit>();
+    Controls k;
+    for (uint64_t seed = 1; seed <= 8; ++seed) {
+        Composer c(seed, profile);
+        for (int i = 0; i < 200; ++i, ++n) {
+            c.compose(*u, k);
+            f[0] += u->bpm;
+            int kicks = 0;
+            for (int t = 0; t < TRACKS; ++t)
+                for (int bar = 0; bar < BARS; ++bar)
+                    for (int s = 0; s < STEPS; ++s) {
+                        const int note = u->cells[t][bar][s].note;
+                        if (note < 0) continue;
+                        f[static_cast<size_t>(1 + t)] += 1.0 / BARS;
+                        kicks += t == T_KICK;
+                        if (t == T_LEAD) { leadSum += note; ++leadN; }
+                        if (t == T_ACID) { seqSum += note; ++seqN; }
+                    }
+            f[9] += kicks == 0;
+            f[10] += static_cast<double>(std::set<int>(u->chordRoot, u->chordRoot + 4).size());
+            f[11] += u->mode == PHRYGIAN;
+            f[12] += u->mode == MAJOR;
+            f[13] += u->mode == HARMONIC_MINOR;
+            f[14] += u->chordType[0] > 1;
+        }
+    }
+    for (int i = 0; i < 15; ++i) f[static_cast<size_t>(i)] /= static_cast<double>(n);
+    f[15] = leadN ? leadSum / static_cast<double>(leadN) : 0;
+    f[16] = seqN ? seqSum / static_cast<double>(seqN) : 0;
+    return f;
+}
+
+static void profiles_differ() {
+    const int n = static_cast<int>(profiles().size());
+    std::vector<std::vector<double>> m;
+    for (int p = 0; p < n; ++p) m.push_back(measure(p));
+    for (int i = 0; i < NFEATURES; ++i) {
+        std::printf("%-22s", FEATURES[i].what);
+        for (int p = 0; p < n; ++p) std::printf(" %8.2f", m[static_cast<size_t>(p)][static_cast<size_t>(i)]);
+        std::printf("\n");
+    }
+    for (int a = 0; a < n; ++a)
+        for (int b = a + 1; b < n; ++b) {
+            int apart = 0;
+            for (int i = 0; i < NFEATURES; ++i)
+                apart += std::fabs(m[static_cast<size_t>(a)][static_cast<size_t>(i)] - m[static_cast<size_t>(b)][static_cast<size_t>(i)]) >=
+                         FEATURES[i].step;
+            std::printf("%s / %s: %d features apart\n", profiles()[static_cast<size_t>(a)].name.c_str(),
+                        profiles()[static_cast<size_t>(b)].name.c_str(), apart);
+            CHECK(apart >= 3, "two profiles differ in at least 3 measured features");
+        }
+}
+
+static void switching() {
+    const int n = static_cast<int>(profiles().size());
+    Composer a(7), b(7);
+    auto u = std::make_unique<Unit>(), v = std::make_unique<Unit>();
+    Controls k;
+    std::set<std::string> seen;
+    for (int i = 0; i < 300; ++i) {
+        const int before = a.state().profile;
+        // Every third unit another profile, each one in turn.
+        if (i % 3 == 0) k.profile = (i / 3) % n;
+        Composer snapshot = a;
+        a.compose(*u, k);
+        b.compose(*v, k);
+        CHECK(same(*u, *v), "switching is deterministic");
+        snapshot.compose(*v, k);
+        CHECK(same(*u, *v), "a snapshot replays a switch");
+        const Profile& def = profiles()[static_cast<size_t>(u->profile)];
+        CHECK(k.profile < 0 || u->profile == k.profile, "the new profile plays at once");
+        CHECK(u->bpm >= def.bpmLo && u->bpm <= def.bpmHi, "its tempo");
+        if (u->profile != before) {
+            CHECK(u->formStep == 0 && u->unitInSection == 0, "a switch starts the new form");
+            bool sound = false;
+            for (int t = 0; t < TRACKS; ++t) {
+                CHECK(u->cells[t][0][0].note != NOTE_EMPTY, "every track has a note or an off at the switch");
+                for (int s = 0; s < 4; ++s) sound = sound || u->cells[t][0][s].note >= 0;
+            }
+            CHECK(sound, "a note in the first beat: no gap");
+        }
+        CHECK(seen.insert(content(*u)).second, "no repeated unit across switches");
+    }
+}
+
 int main() {
+    reader();
+    for (int p = 0; p < static_cast<int>(profiles().size()); ++p) per_profile(p);
+    profiles_differ();
+    switching();
     determinism();
     long_run(1);
     long_run(0xDEADBEEF);

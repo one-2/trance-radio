@@ -13,6 +13,14 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target trance-radio -j
 ```
 
+## Profiles
+
+A profile selects the whole style: `radio` (default), `eye-q`, `harthouse`, `logic`,
+`shingo-nakamura`, `berlin-school`, `tdj`. Each is a text file in `profiles/`. See `docs/PROFILES.md`.
+
+**The radio has no connection with any artist or record label named in a profile.** A name says which
+style the profile refers to. All notes are generated. No melody, riff, sample or song is copied.
+
 ## Listen
 
 The player writes 48000 Hz stereo signed 16-bit PCM to stdout. The pipe sets the speed.
@@ -25,7 +33,8 @@ Or with FFmpeg: `./build/trance-radio | ffplay -nodisp -f s16le -ar 48000 -ch_la
 
 | Option | Effect |
 |---|---|
-| `--seed N` | the same seed and commands give the same notes (default 1) |
+| `--profile NAME` | the style (default `radio`); `trance-radio profiles` lists them |
+| `--seed N` | the same seed, profile and commands give the same notes (default 1) |
 | `--seconds S` | stop after S seconds (default: never) |
 | `--realtime` | pace by the clock, for an output that does not block |
 | `--socket PATH` | control socket (default `$XDG_RUNTIME_DIR/trance-radio.sock`, else `/tmp/trance-radio-UID.sock`) |
@@ -51,27 +60,31 @@ Add `"--socket", "PATH"` to `args` if the player uses `--socket`.
 
 | Tool | Effect |
 |---|---|
-| `get_state` | section, bar, BPM, key, chords, settings, queue |
-| `set` | `bpm` (130-145 or `auto`), `key` (`A`, `F# phrygian`, `auto`), `energy`, `density` (0-100) |
+| `get_state` | profile, section, bar, BPM, key, chords, settings, queue |
+| `get_profiles` | the profiles with their tempo ranges, and the one that plays |
+| `set_profile` | change the style from the next 8-bar unit, without a gap |
+| `set` | `bpm` (inside the profile's `bpm_set`, or `auto`), `key` (`A`, `F# phrygian`, `auto`), `energy`, `density` (0-100) |
 | `skip_section` | end the current section after the current 8-bar unit |
 | `queue_section` | play a section the agent wrote; a wrong one is refused with the reason |
 | `clear_queue` | drop queued sections |
 | `save_bars` | save the last N bars (whole 8-bar units, up to 256) as a `.ptp` |
 
-A change is heard at the next 8-bar unit (13-15 s at most). In the last bar of a unit it is heard one unit later.
+A change is heard at the next 8-bar unit (8 bars take 13-24 s, by tempo). In the last bar of a unit it is heard one unit later.
 
-A saved `.ptp` has one tempo and one set of instrument settings: those of the newest unit.
+A saved `.ptp` has one tempo and one set of instrument settings: those of the newest unit. It holds
+only the newest units of one profile.
 
 ## Web page
 
-One Start button. It shows section, BPM, key and seed. `?seed=N` picks the seed. Static files only.
+A profile list and one Start button. It shows profile, section, BPM, key and seed. `?seed=N` picks
+the seed and `?profile=NAME` the style. Static files only.
 CI builds it and uploads it as the artifact `web`. To serve it:
 
 ```sh
 python3 -m http.server -d path/to/web 8000
 ```
 
-The page has no steering controls.
+The list changes the profile while it plays. The page has no other controls.
 
 ## Licence
 

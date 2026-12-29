@@ -1,0 +1,222 @@
+# Profiles
+
+A profile selects a whole style: tempo, harmony, form, patterns, instruments and send effects.
+Each profile is one text file in `profiles/`. The build puts the files into the program.
+
+**The radio has no connection with any artist or label named here.** A name says which style the
+profile refers to. No melody, riff, sample or song is copied. The notes come from the generator.
+
+## Use
+
+| Where | How |
+|---|---|
+| Player | `trance-radio --profile harthouse`. `trance-radio profiles` lists the names |
+| Web page | the Profile list, or `?profile=harthouse` |
+| MCP | `get_profiles`, `set_profile` |
+
+A switch starts at the next 8-bar unit. It starts the new profile's form from its first section.
+The old notes end with their old instruments. The reverb, delay and chorus settings change at once.
+
+| Name | BPM (automatic) | In one line |
+|---|---|---|
+| `radio` (default) | 132-142 | the style before profiles |
+| `eye-q` | 130-136 | melodic, layered, harmonic minor, long breakdowns, arpeggios |
+| `harthouse` | 138-144 | two acid lines, one chord, phrygian, long drops, no lead melody |
+| `logic` | 124-132 | broken kick patterns, FM stabs, seventh chords, vowel lead, dorian |
+| `shingo-nakamura` | 121-124 | FM piano, soft pumping pad, gentle drums, major and minor |
+| `berlin-school` | 96-116 | no drums, evolving sequences of 7 to 16 steps over a drone |
+| `tdj` | 138-145 | major and minor, rolling bass, gated wide pad, fast arpeggio, vowel chops |
+
+## What the sources are worth
+
+I did not open any page. Page fetches were not permitted or not possible. **Every statement marked
+"source" below comes from a search-result summary.** I did not check it against the page. Several
+sources are wikis, user databases and marketing text. No source gave a measured tempo, key or section
+length for any of the three labels, or for TDJ. All patterns and patches are my judgement. Nobody has
+compared the output with records by ear.
+
+## radio
+
+The style before this change, now written as data: intro, build, drop, breakdown, build, drop;
+132-142 BPM; minor keys; 909-style drums, SH-101-style bass, 303-style line, pad, lead, hoover stab.
+The same seed does not give the same notes as the version before profiles.
+
+## The three Frankfurt labels
+
+| | `eye-q` | `harthouse` | `logic` |
+|---|---|---|---|
+| BPM | 130-136 | 138-144 | 124-132 |
+| Harmony | harmonic minor, chord changes, add9 | phrygian, one chord | dorian, sevenths |
+| Kick | soft, four on the floor | hard, four on the floor | three patterns, two of them broken |
+| Main voice | arpeggio (FM bell) | two acid lines | stabs and a vowel lead |
+| Breakdown | 24-32 bars | 8-16 bars | 8-16 bars, drums go on lightly |
+
+From sources: Eye Q took a softer approach than Harthouse, which was harder and more minimal.
+My judgement: nearly all of the numbers in this table, and most of what sets `logic` apart.
+
+### eye-q
+
+| Statement | Basis |
+|---|---|
+| Trance label in the Frankfurt area (Offenbach), from about 1990-1992; stopped in 1997. Harthouse was its sublabel | source |
+| Softer approach than Harthouse; melodic, layered, hypnotic, with classical ambitions | source |
+| Producers included Ralf Hildenbeutel, Stevie B-Zet, A.C. Boutsen, Oliver Lieb | source (not used in the data) |
+| Tempo, harmonic minor, add9 pads with chorus, long breakdowns, arpeggios, hall reverb, ping-pong delay | judgement |
+
+Sources (search summaries):
+- "Eye Q (record label)", <https://en.wikipedia.org/wiki/Eye_Q_(record_label)>
+- "German techno", <https://en.wikipedia.org/wiki/German_techno>
+- "Progressive House and the Birth of Trance", <https://gear-book.app/guides/progressive-house-and-the-birth-of-trance>
+
+### harthouse
+
+| Statement | Basis |
+|---|---|
+| Sublabel of Eye Q from 1992, with a harder, more minimal sound | source |
+| Hardfloor's "Acperience" was an early success: TB-303 lines, 909 drums, a slow build, a snare roll | source |
+| Acid trance typically runs at 135-145 BPM (a genre figure, not a label figure) | source |
+| Phrygian, one chord, two acid lines, no lead, drops of 32-48 bars, distorted drums, small dry room | judgement |
+
+Sources (search summaries):
+- "History of Harthouse", <https://ucm.one/en/music-labels/harthouse/history-of-harthouse>
+- "Hardfloor", <https://en.wikipedia.org/wiki/Hardfloor>
+- "TB Resuscitation", <https://rateyourmusic.com/release/album/hardfloor/tb-resuscitation/>
+- "Acid Trance: history, key tracks and production guide", <https://sonaa.ca/en/styles/trance/acid-trance/>
+
+### logic
+
+The sources for this label's sound are thin. They say who ran it and what its compilations held.
+They do not describe a label sound.
+
+| Statement | Basis |
+|---|---|
+| Founded in 1989 in the Frankfurt area by Michael Münzing and Luca Anzilotti | source (one) |
+| DJ Hell was A&R manager from 1992 and compiled "Logic Trance" | source |
+| The "Logic Trance" compilations are tagged trance, ambient, hard trance, progressive, house, breakbeat | source (user database) |
+| Jam & Spoon released on Logic | source |
+| Therefore: a crossover style with broken kicks, house-like stabs, an ambient intro, a lower tempo | judgement |
+
+Sources (search summaries):
+- "Label Logic", <https://www.roughtrade.com/de-de/label/label-logic>
+- "DJ Hell", <https://en.wikipedia.org/wiki/DJ_Hell>
+- "Jam & Spoon", <https://en.wikipedia.org/wiki/Jam_%26_Spoon>
+- "Logic Trance", <https://www.discogs.com/release/934600-Various-Logic-Trance>
+- "Logic Trance 2", <https://www.discogs.com/release/214694-Various-Logic-Trance-2>
+
+## shingo-nakamura
+
+| Statement | Basis |
+|---|---|
+| Progressive house that joins deep, lyrical sounds with classical piano | source |
+| One track ("Feeling", with Warung) is 122 BPM, G minor | source |
+| A third-party profile gives 122-128 BPM, median 123, mostly minor, for 7 tracks | source (small sample) |
+| Pads and bass are ducked by a side-chain; lush pads over sub bass in breaks | source |
+| Chord progressions, FM piano, drum patterns, the pumping pad gate (the engine has no side-chain), section lengths | judgement |
+
+Sources (search summaries):
+- "Shingo Nakamura", <https://www.beatport.com/artist/shingo-nakamura/85591>
+- "Feeling", <https://www.beatport.com/track/feeling/21063153>
+- "Shingo Nakamura", <https://www.mixgraph.io/artists/shingo-nakamura>
+- "How it was made: Underneath", <https://magneticmag.com/2024/05/how-it-was-made-shingo-nakamura-underneath/>
+- "Shingo Nakamura interview", <https://edmidentity.com/2021/04/01/shingo-nakamura-interview-monstercat-silk/>
+
+## berlin-school
+
+| Statement | Basis |
+|---|---|
+| Repeating sequences, floating chords or drones, solos on top, long forms | source |
+| Sequences change through length, skipped steps, gates and key, not only through the filter | source (forum) |
+| Several sequences of different lengths that drift against each other (for example 8, 13, 29) | source (forum) |
+| A sequence can move over a fixed pad; one may start without drums | source |
+| A delay that doubles the rate of the sequence | source (tutorial) |
+| Little clear rhythm in much of Schulze's work | source |
+| 96-116 BPM, no drums at all, section lengths, the patches, a POLY pad in place of a Mellotron | judgement |
+
+Sources (search summaries):
+- "Berlin School" (glossary), <https://learningmodular.com/glossary/berlin-school/>
+- "Berlin School: When Sequencers Learned to Dream", <https://0zkmusic.com/articles/berlin-electronic-school/>
+- "For the love of God please explain Berlin School sequencing", <https://www.modwiggler.com/forum/viewtopic.php?t=144723>
+- "Multiple arps (e.g. berlin school)", <https://gearspace.com/board/electronic-music-instruments-and-electronic-music-production/958996-multiple-arps-e-g-berlin-school.html>
+- "MIDIbox SEQ V4, tutorial 4: Berlin School", <https://www.ucapps.de/midibox_seq_manual_tut4.html>
+
+## tdj
+
+| Statement | Basis |
+|---|---|
+| Geneviève Ryan-Martel, Montreal; releases as TDJ from 2020 | source |
+| Trance with Eurodance influence; described by the artist as euphoric and uplifting | source |
+| Named influences include early Tiësto, Push and ATB | source |
+| The debut album is described as having slower tempos | source |
+| 138-145 BPM, major and minor, the patterns, gated wide pad, vowel chops, hoover stab, short sections | judgement |
+
+No source gave a tempo. The tempo range may be higher than the newest records.
+
+Sources (search summaries):
+- "TDJ: Geneviève Ryan-Martel, Re-invented", <https://www.socanmagazine.ca/features/tdj-genevieve-ryan-martel-re-invented/>
+- "TDJ, la productrice et DJ montréalaise qui remet la trance et l'eurodance à la mode", <https://numero.com/culture/musique/tdj-la-productrice-et-dj-montrealaise-qui-remet-la-trance-et-leurodance-a-la-mode/>
+- "TDJ announces debut album", <https://djmag.com/news/tdj-announces-debut-album-shares-where-my-angel-listen>
+- "In conversation with TDJ", <https://www.numeronetherlands.com/in-conversation-with/in-conversation-with-tdj>
+
+## The file format
+
+`key = value` lines in blocks. `#` starts a comment. A wrong key or value stops the build's tests
+with the line number. **Levels, sends, filter values and engine parameters are hex (00-FF).**
+Counts, percent, BPM and MIDI notes are decimal.
+
+Top, before the first block:
+
+| Key | Meaning |
+|---|---|
+| `name`, `title` | the name for `--profile`; one line of text |
+| `bpm = lo hi` | the range of the automatic tempo |
+| `bpm_set = lo hi` | the range a `set bpm` command allows |
+| `bpm_drift` | largest tempo change from one cycle to the next |
+| `modes = minor:60 major:40` | weights of `minor`, `harmonic-minor`, `phrygian`, `dorian`, `major` |
+| `key_moves` | semitones a new cycle may move the key |
+| `chords = 0 5 2 6` | four scale degrees, one per 2 bars; several lines = alternatives. Or `chords = walk 5 3 6 2 4` |
+| `form` | the sections of one cycle: `intro`, `build`, `drop`, `breakdown` |
+| `fill = seq` | fills are sequence notes. Else drums and noise. In a unit with a snare roll, the drum fill is in bar 4 |
+
+`[section NAME]`:
+
+| Key | Meaning |
+|---|---|
+| `units = lo hi` | length in units of 8 bars |
+| `play` | parts: `kick clap hats bass seq pad lead stab seq2`. `@N` from unit N, `@last` last unit only, `@half` from bar 5 of the first unit, `@cut` silent at the end, `@eN` only when energy is N or more |
+| `lpf = from to` | sequence low-pass from the first to the last bar of the section |
+| `roll`, `riser`, `crash`, `open_hats`, `lead_thin`, `pad_hold` | `on` or `off` |
+| `pad_vol`, `lead_vol`, `reverb_wet`, `delay_wet` | levels |
+
+`[part NAME]`:
+
+| Key | Parts | Meaning |
+|---|---|---|
+| `pattern` | kick, clap, hats, bass, pad, stab | 16 characters, one per 16th: `.` nothing, `x` hit, `X` accent, `o` soft hit (hats: open; bass: octave up), `5` fifth, `b` seventh, `-` off. Several lines = alternatives, one per cycle |
+| `low`, `vol`, `delay` | pitched parts | lowest MIDI note, level, delay send |
+| `jump` | bass | percent of beats whose last 16th jumps an octave |
+| `ghost` | hats | percent of free steps with a quiet hit at energy 100 |
+| `lengths`, `rates` | seq, seq2 | choices of length in steps and of 16ths per step |
+| `degrees`, `density`, `accent`, `mutate`, `gate` | seq, seq2 | note choices, percent of notes, percent of accents, notes changed per unit, note length in 16ths |
+| `evolve = on` | seq, seq2 | changes stay and add up until the next cycle |
+| `follow = key` | seq, seq2, pad | stay on the key (a drone), not on the chord |
+| `style = walk` or `arp` | lead | random melody, or a chord arpeggio with `shape` |
+| `strong`, `weak`, `grid` | lead | percent of notes on beats and between them; 16ths between notes |
+| `every`, `chord` | stab | every Nth bar; play the chord |
+| `kind` | pad | `triad`, `seventh`, `add9`, `sus2` |
+
+`[inst NAME]` for all of `kick clap hat openhat bass seq pad lead riser stab`: `type` (`ACID`,
+`MONO`, `POLY`, `HOOVER`, `MACRO`, `FM`), `volume`, `reverb`, `delay`, `chorus`, `pan`. `MACRO` takes
+`model`, `timbre`, `color`, `hold`, `decay`. `FM` has two operators: `mod_` and `car_` with `ratio`
+(hundredths), `level` (0-99), `rate` and `env` (four values, 0-99), and `feedback`. The others take
+the engine's parameter names, for example `CUTOFF`. The engine's sampler is not used: the radio has
+no samples.
+
+`[vary]`: `seq.CUTOFF = 38 70` picks a new value in that range for each cycle (8 entries at most).
+
+`[effects]`: `reverb_algo` (0 default, 1 hall, 2 room, 3 plate, 4 foil), `reverb_size`,
+`reverb_decay = lo hi`, `reverb_damp`, `delay_time` (note value: 3 = 1/8, 10 = dotted 1/8),
+`delay_feedback = lo hi`, `delay_tone`, `delay_pong`, `delay_reverb`, `chorus_mode` (0-2),
+`chorus_wet`.
+
+To add a profile: add the file, add its name to `PROFILES` in `CMakeLists.txt` and to the matrix in
+`.github/workflows/ci.yml`, and change the count of 7 in the tests.
