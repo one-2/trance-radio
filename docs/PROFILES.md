@@ -175,7 +175,7 @@ Top, before the first block:
 | `key_moves` | semitones a new cycle may move the key |
 | `chords = 0 5 2 6` | four scale degrees, one per 2 bars; several lines = alternatives. Or `chords = walk 5 3 6 2 4` |
 | `form` | the sections of one cycle: `intro`, `build`, `drop`, `breakdown` |
-| `fill = seq` | fills are sequence notes. Else drums and noise |
+| `fill = seq` | fills are sequence notes. Else drums and noise. In a unit with a snare roll, the drum fill is in bar 4 |
 
 `[section NAME]`:
 

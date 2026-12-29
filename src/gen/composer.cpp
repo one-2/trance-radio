@@ -437,8 +437,18 @@ void Composer::vary(Unit& u, Rng& rng) const {
         }
         return;
     }
+    // A snare roll covers the last bar, so a fill there changes no note. Bar 4 has only the quarters of
+    // the roll: the fill takes its free steps.
+    const bool rolled = p.sections[static_cast<size_t>(u.section)].roll && u.unitInSection + 1 == u.sectionUnits;
+    if (rolled) {
+        static constexpr int FREE[6] = {9, 10, 11, 13, 14, 15};
+        for (int i = 0; i < hits; ++i) {
+            const int step = FREE[rng.range(6)];
+            put(u, T_CLAP, BARS / 2 - 1, step, CLAP_NOTE, I_CLAP, rng.between(0x18, 0x30));
+        }
+    }
     const bool noise = u.section == BREAKDOWN;
-    for (int i = 0; i < hits; ++i) {
+    for (int i = 0; i < hits && !rolled; ++i) {
         const int step = rng.between(8, 15);
         if (noise) put(u, T_FX, BARS - 1, step, NOISE_NOTE, I_RISER, rng.between(0x18, 0x40));
         else put(u, T_CLAP, BARS - 1, step, CLAP_NOTE, I_CLAP, rng.between(0x18, 0x48));
