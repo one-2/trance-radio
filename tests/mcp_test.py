@@ -30,22 +30,22 @@ def rpc(method, params=None):
     return reply
 
 
-def tool(name, **args):
-    result = rpc("tools/call", {"name": name, "arguments": args})["result"]
+def tool(tool_name, **args):
+    result = rpc("tools/call", {"name": tool_name, "arguments": args})["result"]
     body = json.loads(result["content"][0]["text"])
     assert result["isError"] == (not body["ok"]), result
     return body
 
 
-def ok(name, **args):
-    body = tool(name, **args)
-    assert body["ok"], (name, args, body)
+def ok(tool_name, **args):
+    body = tool(tool_name, **args)
+    assert body["ok"], (tool_name, args, body)
     return body
 
 
-def refused(name, **args):
-    body = tool(name, **args)
-    assert not body["ok"] and body["error"], (name, args, body)
+def refused(tool_name, **args):
+    body = tool(tool_name, **args)
+    assert not body["ok"] and body["error"], (tool_name, args, body)
     return body["error"]
 
 
