@@ -1,0 +1,86 @@
+# Design
+
+## Parts
+
+| Part | Files | Job |
+|---|---|---|
+| Composer | `src/gen/` | seed and settings in, 8-bar units out; integer arithmetic; no engine |
+| Core | `src/core/` | writes units into a tracker song, runs the sequencer and engine, takes commands |
+| Player | `src/player/` | PCM on stdout, control socket, statistics |
+| Web | `src/web/`, `web/` | the core as WebAssembly in a Web Worker |
+| MCP | `mcp/trance_mcp.py` | stdio JSON-RPC to the player's socket |
+
+## Choices
+
+| Choice | Reason |
+|---|---|
+| Use the tracker's sequencer and `.ptp` model, not direct engine calls | saved bars are exactly what TranceTracker plays |
+| Pinned checkout (`engine.pin`), not a submodule | no engine source in this repo; one line changes the version |
+| One thread: control work between audio blocks | a render faster than real time cannot overrun the sequencer's 250 ms look-ahead |
+| Unix socket | local only; file mode 0600; no network port |
+| The player validates commands, not the MCP server | the socket is the trust boundary |
+| `ScriptProcessor` in the page, not `AudioWorklet` | works over plain HTTP; one path to test |
+| No trance samples | every sound is synthesised; nothing to license |
+
+## Endless play inside fixed limits
+
+The song format has 256 phrases and 256 chains. The player uses 128 phrases and 16 chains.
+
+- The song has two rows. Each row is 8 bars on 8 tracks.
+- The sequencer loops the two rows.
+- When row A starts to play, the composer rewrites row B in place.
+- The sequencer reads at most 250 ms ahead, so it does not read a row during the rewrite.
+
+Bounded state: 2 units, 32 units of history for `save_bars`, 8 queued sections, 2048 unit hashes,
+64 lead motifs. Frame counters are 64-bit. The player calls `playheads()` on every control step;
+that call also prunes the sequencer's position log.
+
+## Form
+
+intro (2 units) → build (1) → drop (2-4) → breakdown (2) → build (1) → drop (2-4) → next cycle.
+One unit is 8 bars. A cycle gets a new key, mode, chord progression, bass pattern, acid line, lead
+motif and timbre. The key always moves (by 3, 5, 7 or 10 semitones). The tempo starts at 134-140 BPM
+and moves by at most 2 BPM per cycle, inside 132-142. `set bpm` allows 130-145.
+
+## No repeat: what is true and what tests it
+
+| Guarantee | Mechanism | Test (`tests/test_composer.cpp`) |
+|---|---|---|
+| No generated unit has the same notes and hits as any of the 2047 before it (≥ 7.5 h at 145 BPM). A transposed copy counts as the same | a hash of each unit, pitches relative to the key; on a match the unit is drawn again | 2 seeds × 24 h of units, compared as text, independent of the hash |
+| Each cycle's lead motif differs in ≥ 6 of 32 steps from the 64 before it | redraw | same run |
+
+Limits of the claim:
+
+- It is about note data. Two units that differ by a few ghost hits or acid notes count as different.
+  Whether a listener hears a repeat is a judgement. No test measures it.
+- Loops inside a unit (kick, bass, a 16-step acid line) repeat by design. That is the style.
+- Sections an agent writes repeat as asked.
+- Redraw stops after 64 tries (or 32 for the motif) and accepts. `repeat_fallbacks` counts unit cases;
+  the tests require 0.
+
+## Determinism
+
+The same seed and the same commands at the same units give the same note data. The audio samples are
+not bit-equal between runs: the engine seeds some modulation from the clock.
+
+## Original material
+
+The composer draws chords, bass, acid and lead from random walks over scales. It contains no melody
+from any song. A chance likeness to an existing tune is possible and is not checked. Instrument
+settings are set in `src/core/radio.cpp`.
+
+## Audio code rule
+
+The player counts `operator new` and `delete` inside `processLiveBlock`. CI requires no new ones
+after the first 10 minutes. Not counted: direct `malloc` calls in C code. The engine takes mutexes to
+drain its queues; with one thread they are never contended. In the browser, the audio callback only
+copies samples that the worker made.
+
+## What CI measures
+
+2 hours of audio in one process: faster than real time, memory growth after minute 10 ≤ 8 MB, RMS
+> 0.02, no silence over 3 s, clipped samples < 0.1 %, no NaN, no invalid cell. Then MCP commands
+against a running player, a load and play of the saved `.ptp`, and the web page in headless Chromium.
+
+Not measured: runs of days or weeks, sound quality, CPU load on a small computer, browsers other than
+Chromium, the web page over long times.

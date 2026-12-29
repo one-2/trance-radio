@@ -1,0 +1,7 @@
+/build*/
+/engine/
+/site/
+/out/
+__pycache__/
+*.wav
+.claude/

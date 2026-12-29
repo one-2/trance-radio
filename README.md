@@ -1,5 +1,80 @@
 # trance-radio
 
-Endless generated trance. The engine is [TranceTracker](https://github.com/one-2/TranceTracker).
+Endless generated trance, played by the [TranceTracker](https://github.com/one-2/TranceTracker) engine.
+The generator is code, not a language model. It uses no tokens while it runs.
 
-License: GPL-3.0-or-later.
+## Build
+
+Linux, CMake 3.22 or later, a C++17 compiler.
+
+```sh
+sh tools/fetch-engine.sh        # engine/ at the commit in engine.pin
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target trance-radio -j
+```
+
+## Listen
+
+The player writes 48000 Hz stereo signed 16-bit PCM to stdout. The pipe sets the speed.
+
+```sh
+./build/trance-radio --seed 1 | aplay -f S16_LE -r 48000 -c 2
+```
+
+Or with FFmpeg: `./build/trance-radio | ffplay -nodisp -f s16le -ar 48000 -ch_layout stereo -i -`
+
+| Option | Effect |
+|---|---|
+| `--seed N` | the same seed and commands give the same notes (default 1) |
+| `--seconds S` | stop after S seconds (default: never) |
+| `--realtime` | pace by the clock, for an output that does not block |
+| `--socket PATH` | control socket (default `$XDG_RUNTIME_DIR/trance-radio.sock`, else `/tmp/trance-radio-UID.sock`) |
+| `--no-socket` | no control |
+| `--save-dir DIR` | where saved `.ptp` files go (default `.`) |
+| `--stats FILE` | one JSON line per minute of audio |
+
+## Steer it with an agent (MCP)
+
+Start the player, then add the server to the MCP client:
+
+```sh
+claude mcp add trance-radio -- python3 /path/to/trance-radio/mcp/trance_mcp.py
+```
+
+Or in a client configuration file:
+
+```json
+{"mcpServers": {"trance-radio": {"command": "python3", "args": ["/path/to/trance-radio/mcp/trance_mcp.py"]}}}
+```
+
+Add `"--socket", "PATH"` to `args` if the player uses `--socket`.
+
+| Tool | Effect |
+|---|---|
+| `get_state` | section, bar, BPM, key, chords, settings, queue |
+| `set` | `bpm` (130-145 or `auto`), `key` (`A`, `F# phrygian`, `auto`), `energy`, `density` (0-100) |
+| `skip_section` | end the current section after the current 8-bar unit |
+| `queue_section` | play a section the agent wrote; a wrong one is refused with the reason |
+| `clear_queue` | drop queued sections |
+| `save_bars` | save the last N bars (whole 8-bar units, up to 256) as a `.ptp` |
+
+A change is heard at the next 8-bar unit (13-15 s at most). In the last bar of a unit it is heard one unit later.
+
+A saved `.ptp` has one tempo and one set of instrument settings: those of the newest unit.
+
+## Web page
+
+One Start button. It shows section, BPM, key and seed. `?seed=N` picks the seed. Static files only.
+CI builds it and uploads it as the artifact `web`. To serve it:
+
+```sh
+python3 -m http.server -d path/to/web 8000
+```
+
+The page has no steering controls.
+
+## Licence
+
+GPL-3.0-or-later. The engine's SH-101 part is **AGPL-3.0**. See `NOTICE.md`.
+
+Design and limits: `docs/DESIGN.md`.

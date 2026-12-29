@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Loads the built page in headless Chromium over the DevTools protocol, presses Start and listens.
+// No packages: Node 22, python3 for the server, the runner's browser.
+//   CHROMIUM_BIN=... node web/smoke.mjs <site dir> <screenshot file>
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const [site, shot] = process.argv.slice(2).map((p) => resolve(p));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const children = [
+  spawn('python3', ['-I', '-m', 'http.server', '8000', '--bind', '127.0.0.1', '--directory', site], { stdio: 'ignore' }),
+  spawn(process.env.CHROMIUM_BIN || 'chromium', [
+    '--headless=new', '--no-sandbox', '--remote-debugging-port=9222', '--no-first-run',
+    `--user-data-dir=${mkdtempSync(join(tmpdir(), 'radio-chrome-'))}`, 'about:blank',
+  ], { stdio: 'inherit' }),
+];
+
+const errors = [];
+const pending = new Map();
+let ws, nextId = 1;
+function send(method, params = {}) {
+  const id = nextId++;
+  ws.send(JSON.stringify({ id, method, params }));
+  return new Promise((res, rej) => {
+    const timer = setTimeout(() => rej(new Error(`${method}: no answer in 30 s`)), 30000);
+    pending.set(id, { res, rej, timer });
+  });
+}
+async function evaluate(expression) {
+  const r = await send('Runtime.evaluate', { expression, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(`evaluate ${expression}: ${r.exceptionDetails.text}`);
+  return r.result.value;
+}
+async function until(what, expression, ms = 60000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const failed = await evaluate('window.radioError || null').catch(() => null);
+    if (failed || errors.length) throw new Error(`page error while waiting for ${what}: ${failed || errors[0]}`);
+    if (await evaluate(expression).catch(() => false)) return console.log(`ok: ${what}`);
+    await sleep(250);
+  }
+  throw new Error(`timed out: ${what}`);
+}
+
+try {
+  let target;
+  for (let n = 0; n < 100 && !target; n++) {
+    await sleep(200);
+    try {
+      target = (await (await fetch('http://127.0.0.1:9222/json/list')).json()).find((t) => t.type === 'page');
+    } catch { /* not listening yet */ }
+  }
+  if (!target) throw new Error('Chromium did not start');
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id) {
+      const p = pending.get(msg.id);
+      if (!p) return;
+      pending.delete(msg.id);
+      clearTimeout(p.timer);
+      if (msg.error) p.rej(new Error(msg.error.message));
+      else p.res(msg.result);
+    } else if (msg.method === 'Runtime.exceptionThrown') {
+      errors.push(msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text);
+    }
+  };
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the page', `!!document.getElementById('start')`);
+  const at = await evaluate(`(() => { const r = document.getElementById('start').getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...at });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...at });
+  await until('the audio context to run', `window.radioContext?.state === 'running'`);
+  await until('sound', `window.radioPeak > 0.01`);
+  await until('the state on the page', `document.getElementById('bpm').textContent >= 130 &&
+    document.getElementById('seed').textContent === '7' && document.getElementById('key').textContent !== '-' &&
+    document.getElementById('section').textContent.startsWith('intro')`);
+  await until('the second bar', `!document.getElementById('section').textContent.includes('bar 1/8')`, 20000);
+  writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+} catch (e) {
+  console.error(`FAIL: ${e.message}`);
+  for (const err of errors) console.error(`page error: ${err}`);
+  process.exitCode = 1;
+} finally {
+  ws?.close();
+  for (const c of children) c.kill();
+}
