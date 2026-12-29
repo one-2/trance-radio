@@ -20,9 +20,9 @@ The old notes end with their old instruments. The reverb, delay and chorus setti
 | Name | BPM (automatic) | In one line |
 |---|---|---|
 | `radio` (default) | 132-142 | the style before profiles |
-| `eye-q` | 130-136 | melodic, layered, harmonic minor, long breakdowns, arpeggios |
-| `harthouse` | 138-144 | two acid lines, one chord, phrygian, long drops, no lead melody |
-| `logic` | 124-132 | broken kick patterns, FM stabs, seventh chords, vowel lead, dorian |
+| `eye-q` | 130-136 | melodic, layered, minor with a major V, long breakdowns, arpeggios |
+| `harthouse` | 138-144 | two acid lines, dark minor progressions, long drops, no lead melody |
+| `logic` | 124-132 | broken kick patterns, FM stabs, minor with seventh chords, vowel lead |
 | `shingo-nakamura` | 121-124 | FM piano, soft pumping pad, gentle drums, major and minor |
 | `berlin-school` | 96-116 | no drums, evolving sequences of 7 to 16 steps over a drone |
 | `tdj` | 138-145 | major and minor, rolling bass, gated wide pad, fast arpeggio, vowel chops |
@@ -46,13 +46,36 @@ The same seed does not give the same notes as the version before profiles.
 | | `eye-q` | `harthouse` | `logic` |
 |---|---|---|---|
 | BPM | 130-136 | 138-144 | 124-132 |
-| Harmony | harmonic minor, chord changes, add9 | phrygian, one chord | dorian, sevenths |
+| Harmony | minor, add9; V and bII | minor, triads; bII | minor, sevenths; IV, V and bvii |
+| Breakdown key, semitones up | 3 or 5 | 1 or 6 | 10 or 5 |
 | Kick | soft, four on the floor | hard, four on the floor | three patterns, two of them broken |
 | Main voice | arpeggio (FM bell) | two acid lines | stabs and a vowel lead |
 | Breakdown | 24-32 bars | 8-16 bars | 8-16 bars, drums go on lightly |
 
 From sources: Eye Q took a softer approach than Harthouse, which was harder and more minimal.
 My judgement: nearly all of the numbers in this table, and most of what sets `logic` apart.
+
+### Harmony of the three
+
+All three are in natural minor. Each cycle picks one line of four chords, 2 bars per chord. The
+breakdown of each cycle moves to another key. The build after it is back in the cycle's key. A key
+that you set (`set key`) stays in the breakdown too.
+
+Chords in A minor. **Bold** chords have a note outside A minor.
+
+| Profile | Progressions | Breakdown |
+|---|---|---|
+| `eye-q` | i-VI-III-VII (Am F C G); i-VI-iv-**V** (Am F Dm **E**); i-iv-VI-**V** (Am Dm F **E**); i-VII-VI-**V** (Am G F **E**); i-III-iv-**V** (Am C Dm **E**); i-VI-**bII**-**V** (Am F **Bb E**) | C or D minor |
+| `harthouse` | i-VII-VI-VII (Am G F G); i-VII-VI-**V** (Am G F **E**); i-VI-VII-**V** (Am F G **E**); i-iv-**bII**-**V** (Am Dm **Bb E**); i-VI-**bII**-i (Am F **Bb** Am); i-**bII**-VII-i (Am **Bb** G Am) | A# or D# minor |
+| `logic` | i-VI-III-VII (Am F C G); i-VII-VI-VII (Am G F G); i-**IV**-VI-VII (Am **D** F G); i-VI-iv-**V** (Am F Dm **E**); i-III-**IV**-**V** (Am C **D E**); i-**bvii**-VI-**V** (Am **Gm** F **E**) | G or D minor |
+
+While a chord sounds, bass, pad, stab, lead and sequences use one scale: the key's minor scale with
+the chord's three notes written over it. Under E major the G is G# in every part. The tests check
+each note that starts against this rule. A passing note can be a semitone from a chord note (F over
+E major).
+
+These progressions are my judgement, made after the owner's listening note: more minor key, more
+movement outside the key, more standard progressions. No source gives chords for these labels.
 
 ### eye-q
 
@@ -61,7 +84,7 @@ My judgement: nearly all of the numbers in this table, and most of what sets `lo
 | Trance label in the Frankfurt area (Offenbach), from about 1990-1992; stopped in 1997. Harthouse was its sublabel | source |
 | Softer approach than Harthouse; melodic, layered, hypnotic, with classical ambitions | source |
 | Producers included Ralf Hildenbeutel, Stevie B-Zet, A.C. Boutsen, Oliver Lieb | source (not used in the data) |
-| Tempo, harmonic minor, add9 pads with chorus, long breakdowns, arpeggios, hall reverb, ping-pong delay | judgement |
+| Tempo, the progressions, add9 pads with chorus, long breakdowns, arpeggios, hall reverb, ping-pong delay | judgement |
 
 Sources (search summaries):
 - "Eye Q (record label)", <https://en.wikipedia.org/wiki/Eye_Q_(record_label)>
@@ -75,7 +98,7 @@ Sources (search summaries):
 | Sublabel of Eye Q from 1992, with a harder, more minimal sound | source |
 | Hardfloor's "Acperience" was an early success: TB-303 lines, 909 drums, a slow build, a snare roll | source |
 | Acid trance typically runs at 135-145 BPM (a genre figure, not a label figure) | source |
-| Phrygian, one chord, two acid lines, no lead, drops of 32-48 bars, distorted drums, small dry room | judgement |
+| The progressions, two acid lines, no lead, drops of 32-48 bars, distorted drums, small dry room | judgement |
 
 Sources (search summaries):
 - "History of Harthouse", <https://ucm.one/en/music-labels/harthouse/history-of-harthouse>
@@ -173,7 +196,8 @@ Top, before the first block:
 | `bpm_drift` | largest tempo change from one cycle to the next |
 | `modes = minor:60 major:40` | weights of `minor`, `harmonic-minor`, `phrygian`, `dorian`, `major` |
 | `key_moves` | semitones a new cycle may move the key |
-| `chords = 0 5 2 6` | four scale degrees, one per 2 bars; several lines = alternatives. Or `chords = walk 5 3 6 2 4` |
+| `chords = 0 5 2 6` | four scale degrees (0 = the tonic), one per 2 bars; several lines = alternatives. Or `chords = walk 5 3 6 2 4` |
+| `harmony = chord` | every pitched part uses the current chord's scale. Allows `4M` (major), `6m` (minor) and `b1M` (root a semitone down). Needs lines of chords, not a walk. Default `key` |
 | `form` | the sections of one cycle: `intro`, `build`, `drop`, `breakdown` |
 | `fill = seq` | fills are sequence notes. Else drums and noise. In a unit with a snare roll, the drum fill is in bar 4 |
 
@@ -184,6 +208,7 @@ Top, before the first block:
 | `units = lo hi` | length in units of 8 bars |
 | `play` | parts: `kick clap hats bass seq pad lead stab seq2`. `@N` from unit N, `@last` last unit only, `@half` from bar 5 of the first unit, `@cut` silent at the end, `@eN` only when energy is N or more |
 | `lpf = from to` | sequence low-pass from the first to the last bar of the section |
+| `key_shift = 3 5` | semitones above the cycle's key, for this section only. One value per cycle. Not used when a key is set |
 | `roll`, `riser`, `crash`, `open_hats`, `lead_thin`, `pad_hold` | `on` or `off` |
 | `pad_vol`, `lead_vol`, `reverb_wet`, `delay_wet` | levels |
 

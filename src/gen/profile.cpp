@@ -80,6 +80,20 @@ bool play_rule(const std::string& word, SectionDef& sec) {
     return true;
 }
 
+// "5", "4M" (major), "6m" (minor), "b1M" (the root a semitone down).
+bool chord_token(std::string s, int& out) {
+    const bool flat = !s.empty() && s[0] == 'b';
+    if (flat) s.erase(0, 1);
+    int quality = Q_SCALE, degree = 0;
+    if (!s.empty() && (s.back() == 'M' || s.back() == 'm')) {
+        quality = s.back() == 'M' ? Q_MAJOR : Q_MINOR;
+        s.pop_back();
+    }
+    if (!number(s, 10, 0, 6, degree) || (flat && quality == Q_SCALE)) return false;
+    out = chord_code(degree, quality, flat);
+    return true;
+}
+
 bool top_key(Profile& p, const std::string& k, const std::vector<std::string>& w) {
     std::vector<int> n;
     if (k == "name") {
@@ -113,8 +127,16 @@ bool top_key(Profile& p, const std::string& k, const std::vector<std::string>& w
     if (k == "chords") {
         if (!w.empty() && w[0] == "walk")
             return numbers({w.begin() + 1, w.end()}, 10, 0, 6, p.walk) && p.walk.size() >= 3;
-        if (!numbers(w, 10, 0, 6, n) || n.size() != 4) return false;
-        p.progressions.push_back({n[0], n[1], n[2], n[3]});
+        std::array<int, 4> prog{};
+        if (w.size() != 4) return false;
+        for (size_t i = 0; i < 4; ++i)
+            if (!chord_token(w[i], prog[i])) return false;
+        p.progressions.push_back(prog);
+        return true;
+    }
+    if (k == "harmony") {
+        if (w.size() != 1 || (w[0] != "key" && w[0] != "chord")) return false;
+        p.chordHarmony = w[0] == "chord";
         return true;
     }
     if (k == "form") {
@@ -153,6 +175,7 @@ bool section_key(SectionDef& s, const std::string& k, const std::vector<std::str
         s.lpfTo = n[1];
         return true;
     }
+    if (k == "key_shift") return numbers(w, 10, 0, 11, s.keyShift);
     if (w.size() != 1) return false;
     if (k == "roll") return flag(w[0], s.roll);
     if (k == "riser") return flag(w[0], s.riser);
@@ -293,6 +316,10 @@ std::string complete(const Profile& p) {
     for (int w : p.modeWeight) weight += w;
     if (!weight) return "no modes";
     if (p.walk.empty() == p.progressions.empty()) return "chords: give a walk, or one or more lines of 4 degrees";
+    for (const auto& prog : p.progressions)
+        for (int code : prog)
+            if (!p.chordHarmony && code != chord_degree(code)) return "a chord with M, m or b needs harmony = chord";
+    if (p.chordHarmony && p.progressions.empty()) return "harmony = chord needs lines of 4 chords";
     if (p.form.empty()) return "no form";
     if (p.bpmSetLo > p.bpmLo || p.bpmSetHi < p.bpmHi) return "bpm_set must hold bpm";
     for (int s : p.form) {

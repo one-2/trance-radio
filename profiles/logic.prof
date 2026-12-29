@@ -7,13 +7,16 @@ title = Early 1990s Frankfurt, trance to house and breakbeat (after the Logic la
 bpm = 124 132
 bpm_set = 120 138
 bpm_drift = 2
-modes = dorian:55 minor:45
+modes = minor:100
 key_moves = 5 7 2 10
 form = intro drop breakdown build drop
-chords = 0 0 3 3
-chords = 0 6 3 4
-chords = 0 3 0 4
-chords = 0 2 3 4
+harmony = chord
+chords = 0 5 2 6
+chords = 0 6 5 6
+chords = 0 3M 5 6
+chords = 0 5 3 4M
+chords = 0 2 3M 4M
+chords = 0 6m 5 4M
 
 [section intro]
 units = 1 2
@@ -40,6 +43,7 @@ reverb_wet = 58
 
 [section breakdown]
 units = 1 2
+key_shift = 10 5
 play = pad lead hats seq
 crash = on
 pad_hold = on

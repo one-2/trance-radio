@@ -7,11 +7,16 @@ title = Early 1990s Frankfurt, hard minimal acid (after the Harthouse label)
 bpm = 138 144
 bpm_set = 135 150
 bpm_drift = 2
-modes = phrygian:65 minor:35
+modes = minor:100
 key_moves = 7 1 5
 form = intro build drop breakdown build drop
-chords = 0 0 0 0
-chords = 0 0 0 1
+harmony = chord
+chords = 0 6 5 6
+chords = 0 6 5 4M
+chords = 0 5 6 4M
+chords = 0 3 b1M 4M
+chords = 0 5 b1M 0
+chords = 0 b1M 6 0
 
 [section intro]
 units = 2 3
@@ -37,6 +42,7 @@ delay_wet = 50
 
 [section breakdown]
 units = 1 2
+key_shift = 1 6
 play = seq seq2@last pad
 lpf = 20 80
 crash = on
@@ -69,7 +75,7 @@ vol = 68
 low = 36
 vol = 44
 delay = 60
-degrees = 0 0 0 0 7 1 3 0
+degrees = 0 0 0 0 7 2 4 0
 density = 80
 accent = 35
 mutate = 1
@@ -79,7 +85,7 @@ evolve = on
 [part seq2]
 low = 48
 vol = 30
-degrees = 0 0 7 8 1 5
+degrees = 0 0 7 9 2 4
 density = 45
 accent = 30
 mutate = 1
@@ -88,8 +94,7 @@ evolve = on
 
 [part pad]
 low = 48
-kind = sus2
-follow = key
+kind = triad
 
 [inst kick]
 type = MACRO
