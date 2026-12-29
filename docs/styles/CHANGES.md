@@ -201,7 +201,7 @@ The `radio` profile is not in this work. It has the same `POLY` pad.
 
 | Part | EQ | Source |
 |---|---|---|
-| pad | low cut 250 Hz; bell -5 dB at 3.5 kHz | S [s121] |
+| pad | low cut 300 Hz; bell -5 dB at 3.5 kHz | S [s121] (300 Hz, 5 dB), J (3.5 kHz) |
 | lead, sequence, stab | low cut 150 Hz | J; S [s135] gives 60–80 Hz as the minimum |
 | clap, hats, riser | low cut 200 Hz (hats 2 kHz) | S [s112], J |
 | bass | low cut 35 Hz | S [s102] |
@@ -216,7 +216,7 @@ kick alone, a measurement below 30 Hz is 20 dB or more under the total.
 
 | Setting | Value | Source |
 |---|---|---|
-| reverb input low cut | 200 Hz | S [s096], S [s094] |
+| reverb input low cut | 200 Hz | J; S [s094] gives 100–220 Hz on the returns |
 | reverb input high cut | 6 kHz | S [s094] |
 | delay input low and high cut | 200 Hz, 4 kHz | S [s093] |
 | reverb pre-delay | 25 ms (now about 19 ms) | S [s094], S [s126] |
@@ -287,6 +287,11 @@ repository; `engine.pin` must change.
 | Swing 55–60 % for logic (S [s113]) | composer | no |
 | Stereo-linked limiter | engine limiter | yes |
 | Piano or vocal samples for shingo and tdj | `radio.cpp`, sample files with a licence | no |
+
+## Base of these results
+
+The measurements use `main`, with the `MONO` engine before Mz101 and without the Frankfurt harmony
+changes. Measure the bass values again on the Mz101 engine before you use them.
 
 ## Method of the measurements
 
