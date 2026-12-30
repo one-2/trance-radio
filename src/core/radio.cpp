@@ -23,6 +23,23 @@ namespace {
 constexpr int SLOT_PHRASES = TRACKS * BARS;   // 64 per song row, 128 in all
 constexpr int SLOT_CHAINS  = TRACKS;
 
+// EQ presets: one per instrument (its number), and one each for what enters the reverb and the delay.
+constexpr int EQ_REVERB = 120, EQ_DELAY = 121;
+constexpr int EQ_FLAT_Q = 0x80, EQ_NO_GAIN = 120;   // cuts: Q 0.7; a bell: Q 1; 120 = 0 dB
+static_assert(BANKS * INSTRUMENTS <= EQ_REVERB, "an EQ preset per instrument");
+
+int eq_freq(int hz) { return static_cast<int>(std::lround(255.0 * std::log(hz / 20.0) / std::log(1000.0))); }
+
+// Low cut, bell, high cut into preset `slot`. -1 when all three are off, which bypasses the EQ.
+int set_eq(Project& p, int slot, int lowCut, int bellHz, int bellDb, int highCut) {
+    std::vector<songcore::EqBand>& bands = p.eqPresets[static_cast<size_t>(slot)].bands;
+    bands.assign(3, songcore::EqBand{});
+    if (lowCut) bands[0] = {EQ_LOW_CUT, eq_freq(lowCut), EQ_NO_GAIN, EQ_FLAT_Q};
+    if (bellHz) bands[1] = {EQ_BELL, eq_freq(bellHz), EQ_NO_GAIN + 10 * bellDb, EQ_FLAT_Q};
+    if (highCut) bands[2] = {EQ_HIGH_CUT, eq_freq(highCut), EQ_NO_GAIN, EQ_FLAT_Q};
+    return lowCut || bellHz || highCut ? slot : -1;
+}
+
 int fx_code(int f) {
     switch (f) {
         case FXN_CHORD: return songcore::FX_CHD;
@@ -68,6 +85,7 @@ InstrumentType instrument_type(int synthType) {
         case S_POLY: return InstrumentType::POLY;
         case S_HOOVER: return InstrumentType::HOOVER;
         case S_MACRO: return InstrumentType::MACRO;
+        case S_SAMPLE: return InstrumentType::SAMPLER;
         default: return InstrumentType::FM;
     }
 }
@@ -79,6 +97,27 @@ void set_fm_op(songcore::FmOperator& op, const FmOp& d) {
         op.rate[i] = static_cast<uint8_t>(d.rate[static_cast<size_t>(i)]);
         op.level[i] = static_cast<uint8_t>(d.env[static_cast<size_t>(i)]);
     }
+}
+
+// The note the composer writes for a drum or noise instrument.
+int hit_note(int inst) {
+    switch (inst) {
+        case I_KICK: return KICK_NOTE;
+        case I_CLAP: return CLAP_NOTE;
+        case I_HAT:
+        case I_OPENHAT: return HAT_NOTE;
+        default: return NOISE_NOTE;
+    }
+}
+
+// The volume envelope of a drum: attack none, then hold and decay.
+void set_envelope(Instrument& ins, const InstDef& d) {
+    songcore::ModSlot& m = ins.modSlots[0];
+    m.type = songcore::ModType::AHD;
+    m.dest = songcore::ModDest::VOLUME;
+    m.hold = d.hold;
+    m.decay = d.decay;
+    m.curve = 2;
 }
 
 Instrument make_instrument(int id, const InstDef& d) {
@@ -93,12 +132,10 @@ Instrument make_instrument(int id, const InstDef& d) {
         songcore::macro_model_from_name(d.model, ins.macroModel);
         ins.macroTimbre = d.timbre;
         ins.macroColor = d.color;
-        songcore::ModSlot& m = ins.modSlots[0];
-        m.type = songcore::ModType::AHD;
-        m.dest = songcore::ModDest::VOLUME;
-        m.hold = d.hold;
-        m.decay = d.decay;
-        m.curve = 2;
+        set_envelope(ins, d);
+    } else if (d.type == S_SAMPLE) {
+        ins.root = songcore::note_from_midi(hit_note(id % INSTRUMENTS) - d.tune);
+        if (d.envelope) set_envelope(ins, d);
     } else if (d.type == S_FM) {
         // Two operators: the modulator, then the carrier, which the core runs last.
         ins.fm.mode = "2OP";
@@ -123,6 +160,7 @@ bool check_profiles(std::string& error) {
             const InstDef& d = p.inst[static_cast<size_t>(i)];
             int model = 0;
             if (d.type == S_MACRO && !songcore::macro_model_from_name(d.model, model)) return bad(i, "no MACRO model " + d.model);
+            if (d.type == S_SAMPLE && !has_sample(d.sample)) return bad(i, "no sample " + d.sample);
             const int e = songcore::va_engine_index(instrument_type(d.type));
             for (const auto& [name, value] : d.params) {
                 if (e < 0) return bad(i, "this type has no parameter " + name);
@@ -206,10 +244,27 @@ void Radio::load_bank(int bank, int profile) {
     Project& p = host_->edit_project();
     for (int i = 0; i < INSTRUMENTS; ++i) {
         const int id = bank * INSTRUMENTS + i;
-        p.instruments[static_cast<size_t>(id)] = make_instrument(id, def.inst[static_cast<size_t>(i)]);
+        const InstDef& d = def.inst[static_cast<size_t>(i)];
+        p.instruments[static_cast<size_t>(id)] = make_instrument(id, d);
+        if (d.type == S_SAMPLE) load_sample(id, d.sample);
+        p.instruments[static_cast<size_t>(id)].eqSlot = set_eq(p, id, d.lowCut, d.bellHz, d.bellDb, d.highCut);
         host_->push_instrument(id, false);
     }
+    host_->push_globals();   // the EQ bands, before the first note
     bankProfile_[bank] = profile;
+}
+
+// The path kept in the song is the factory sound's, relative: a saved .ptp finds it in TranceTracker.
+void Radio::load_sample(int id, const std::string& name) {
+    std::string error;
+    const std::string relative = "Samples/Factory/" + name;
+    const std::string& folder = sample_folder(error);
+    if (!error.empty() || !host_->load_sample(id, folder + "/" + relative)) {
+        std::fprintf(stderr, "cannot load the sample %s: %s\n", name.c_str(), error.c_str());
+        ++invalidCells_;
+        return;
+    }
+    host_->edit_project().instruments[static_cast<size_t>(id)].sampleFilePath = relative;
 }
 
 void Radio::compose_into(int slot) {
@@ -244,8 +299,10 @@ void Radio::compose_into(int slot) {
                 pad.note = static_cast<int8_t>(52 + (a.chordRoot[i] + 8) % 12);
                 pad.inst = I_PAD;
                 pad.vol = 0x58;
-                pad.fx[0] = FXN_CHORD;
-                pad.val[0] = static_cast<uint8_t>(a.chordType[i] * 16);
+                if (profiles()[static_cast<size_t>(u.profile)].parts[P_PAD].chord) {
+                    pad.fx[0] = FXN_CHORD;
+                    pad.val[0] = static_cast<uint8_t>(a.chordType[i] * 16);
+                }
             }
         }
         for (int t = 0; t < TRACKS; ++t)
@@ -299,6 +356,10 @@ void Radio::apply_patch(const Unit& u) {
     p.reverb.size = fx.reverbSize;
     p.reverb.decay = u.patch.reverbDecay;
     p.reverb.damp = fx.reverbDamp;
+    p.reverb.pre = (fx.reverbPre * 255 + 75) / 150;
+    p.reverbInputEq = set_eq(p, EQ_REVERB, fx.reverbLowCut, 0, 0, fx.reverbHighCut);
+    p.delayInputEq = set_eq(p, EQ_DELAY, fx.delayLowCut, 0, 0, fx.delayHighCut);
+    p.limiterPreGain = def.limiter;
     songcore::BusSlot& chorus = p.fxSlots[songcore::BUS_EXTRA_FIRST];
     chorus.wet = fx.chorusWet;
     chorus.fx[0] = fx.chorusMode;

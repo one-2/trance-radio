@@ -16,7 +16,7 @@ const char* part_name(int p) {
 }
 const char* inst_name(int i) {
     static const char* const N[INSTRUMENTS] = {"kick", "clap", "hat", "openhat", "bass",
-                                               "seq",  "pad",  "lead", "riser",  "stab"};
+                                               "seq",  "pad",  "lead", "riser",  "stab", "crash"};
     return (i >= 0 && i < INSTRUMENTS) ? N[i] : "?";
 }
 
@@ -148,6 +148,12 @@ bool top_key(Profile& p, const std::string& k, const std::vector<std::string>& w
         }
         return !p.form.empty() && p.form.size() <= 16;
     }
+    if (k == "limiter") return w.size() == 1 && number(w[0], 16, 0, 255, p.limiter);
+    if (k == "break_fill") {
+        if (w.size() != 1 || (w[0] != "noise" && w[0] != "hats")) return false;
+        p.breakFillHats = w[0] == "hats";
+        return true;
+    }
     if (k == "fill") {
         if (w.size() != 1 || (w[0] != "drums" && w[0] != "seq")) return false;
         p.fillSeq = w[0] == "seq";
@@ -218,8 +224,9 @@ bool part_key(PartDef& p, const std::string& k, const std::vector<std::string>& 
         return true;
     }
     if (k == "style") {
-        if (v != "walk" && v != "arp") return false;
+        if (v != "walk" && v != "arp" && v != "loop") return false;
         p.arp = v == "arp";
+        p.loop = v == "loop";
         return true;
     }
     if (k == "strong") return number(v, 10, 1, 100, p.strong);
@@ -247,10 +254,12 @@ bool fm_op(FmOp& op, const std::string& k, const std::vector<std::string>& w) {
 bool inst_key(InstDef& d, const std::string& k, const std::vector<std::string>& w) {
     if (k.compare(0, 4, "mod_") == 0) return fm_op(d.mod, k.substr(4), w);
     if (k.compare(0, 4, "car_") == 0) return fm_op(d.car, k.substr(4), w);
+    if (k == "bell")
+        return w.size() == 2 && number(w[0], 10, 20, 20000, d.bellHz) && number(w[1], 10, -12, 12, d.bellDb);
     if (w.size() != 1) return false;
     const std::string& v = w[0];
     if (k == "type") {
-        static const char* const T[SYNTH_TYPES] = {"ACID", "MONO", "POLY", "HOOVER", "MACRO", "FM"};
+        static const char* const T[SYNTH_TYPES] = {"ACID", "MONO", "POLY", "HOOVER", "MACRO", "FM", "SAMPLE"};
         d.type = index_of(v, SYNTH_TYPES, [](int i) { return T[i]; });
         return d.type >= 0;
     }
@@ -260,10 +269,14 @@ bool inst_key(InstDef& d, const std::string& k, const std::vector<std::string>& 
     if (k == "chorus") return number(v, 16, 0, 255, d.chorus);
     if (k == "pan") return number(v, 16, 0, 255, d.pan);
     if (k == "model") { d.model = v; return true; }
+    if (k == "sample") { d.sample = v; return true; }
+    if (k == "tune") return number(v, 10, -24, 24, d.tune);
+    if (k == "low_cut") return number(v, 10, 20, 20000, d.lowCut);
+    if (k == "high_cut") return number(v, 10, 20, 20000, d.highCut);
     if (k == "timbre") return number(v, 10, 0, 255, d.timbre);
     if (k == "color") return number(v, 10, 0, 255, d.color);
-    if (k == "hold") return number(v, 10, 0, 255, d.hold);
-    if (k == "decay") return number(v, 10, 0, 255, d.decay);
+    if (k == "hold") return (d.envelope = number(v, 10, 0, 255, d.hold));
+    if (k == "decay") return (d.envelope = number(v, 10, 0, 255, d.decay));
     if (k == "feedback") return number(v, 10, 0, 7, d.feedback);
     // An engine parameter, in capitals. The player checks the name against the engine.
     if (k.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ.0123456789") != std::string::npos) return false;
@@ -292,6 +305,11 @@ bool effects_key(EffectsDef& f, const std::string& k, const std::vector<std::str
     if (k == "delay_pong") return flag(v, f.delayPong);
     if (k == "chorus_mode") return number(v, 10, 0, 2, f.chorusMode);
     if (k == "chorus_wet") return number(v, 16, 0, 255, f.chorusWet);
+    if (k == "reverb_low_cut") return number(v, 10, 20, 20000, f.reverbLowCut);
+    if (k == "reverb_high_cut") return number(v, 10, 20, 20000, f.reverbHighCut);
+    if (k == "delay_low_cut") return number(v, 10, 20, 20000, f.delayLowCut);
+    if (k == "delay_high_cut") return number(v, 10, 20, 20000, f.delayHighCut);
+    if (k == "reverb_pre") return number(v, 10, 0, 150, f.reverbPre);   // ms
     return false;
 }
 
@@ -337,6 +355,9 @@ std::string complete(const Profile& p) {
         const InstDef& d = p.inst[static_cast<size_t>(i)];
         if (!d.defined) return std::string("no [inst ") + inst_name(i) + "]";
         if (d.type == S_MACRO && d.model.empty()) return std::string("no model for ") + inst_name(i);
+        if (d.type == S_SAMPLE && d.sample.empty()) return std::string("no sample for ") + inst_name(i);
+        const bool hit = i == I_KICK || i == I_CLAP || i == I_HAT || i == I_OPENHAT || i == I_RISER || i == I_CRASH;
+        if (d.type == S_SAMPLE && !hit) return std::string("a sample plays drums only, not ") + inst_name(i);
     }
     return {};
 }
@@ -345,6 +366,7 @@ std::string complete(const Profile& p) {
 
 bool parse_profile(const std::string& text, Profile& out, std::string& error) {
     out = Profile{};
+    out.parts[P_PAD].chord = true;
     enum Where { TOP, SECTION, PART, INST, EFFECTS, VARY } where = TOP;
     int index = 0, line = 0;
     std::istringstream in(text);

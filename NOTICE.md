@@ -19,3 +19,6 @@ If you host the web page for other people, give them access to the source of thi
 engine. Both repositories are public.
 
 This is an engineering reading, not legal advice.
+
+**Drum samples.** The files in `sounds/` are CC0-1.0 (`sounds/LICENSE-CC0.txt`, origins in
+`sounds/SOURCES.tsv`). They are in the program and the `.wasm`.

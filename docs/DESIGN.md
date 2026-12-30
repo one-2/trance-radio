@@ -21,7 +21,8 @@
 | Unix socket | local only; file mode 0600; no network port |
 | The player validates commands, not the MCP server | the socket is the trust boundary |
 | `ScriptProcessor` in the page, not `AudioWorklet` | works over plain HTTP; one path to test |
-| No trance samples | every sound is synthesised; nothing to license |
+| Drum samples, CC0, embedded in the program | synthesised drums sound like chiptune (the owner's order); `sounds/` holds the files, their licence and their SHA-256 |
+| The samples are written to a temporary folder at start | the engine loads files; the folder is removed at exit (not after a kill) |
 
 ## Endless play inside fixed limits
 
@@ -32,7 +33,7 @@ The song format has 256 phrases and 256 chains. The player uses 128 phrases and 
 - When row A starts to play, the composer rewrites row B in place.
 - The sequencer reads at most 250 ms ahead, so it does not read a row during the rewrite.
 
-Instruments: 3 banks of 10. A change of profile loads the next bank. The sounding notes keep theirs.
+Instruments: 3 banks of 11. A change of profile loads the next bank. The sounding notes keep theirs.
 
 Bounded state: 2 units, 32 units of history for `save_bars`, 8 queued sections, 2048 unit hashes,
 64 lead motifs. Frame counters are 64-bit. The player calls `playheads()` on every control step;

@@ -9,17 +9,19 @@ bpm_set = 118 128
 bpm_drift = 1
 modes = minor:60 major:30 dorian:10
 key_moves = 7 5 3 9
+break_fill = hats
 form = intro build drop breakdown build drop
-chords = 0 5 2 6
-chords = 5 6 0 0
-chords = 0 3 5 4
-chords = 5 3 0 6
-chords = 0 6 5 3
+chords = 0 0 5 5
+chords = 5 5 0 0
+chords = 0 0 3 3
+chords = 0 0 6 6
+chords = 0 0 5 6
 
+limiter = FF
 [section intro]
 units = 2 3
 play = kick pad hats@1 bass@2 seq@1
-lpf = 30 68
+lpf = 50 80
 pad_vol = 48
 reverb_wet = 80
 
@@ -36,16 +38,17 @@ crash = on
 pad_vol = 4C
 lead_vol = 64
 reverb_wet = 68
+lpf = 48 C0
 
 [section breakdown]
 units = 2 3
 play = pad lead seq@1
 crash = on
 pad_hold = on
-pad_vol = 64
-lead_vol = 6C
-lpf = 30 70
-reverb_wet = A8
+pad_vol = 38
+lead_vol = 60
+lpf = 50 90
+reverb_wet = 80
 delay_wet = 78
 
 [part kick]
@@ -60,25 +63,26 @@ vol = 44
 pattern = ..x...x...x...x.
 pattern = ..o...o...o...o.
 vol = 40
-ghost = 45
+ghost = 12
 
 [part bass]
-pattern = -.x...x.-.x...x.
-pattern = -.xx..x.-.xx..x.
-pattern = x.....x...x.....
+pattern = -.x.-.x.-.x.-.x.
+pattern = -.xx-.x.-.xx-.x.
+pattern = -.x.-.x.-.x.-.xx
 low = 33
-vol = 64
+vol = 7F
 
 [part seq]
 low = 60
 vol = 28
 delay = 60
-degrees = 0 4 7 9 4 2
+degrees = 0 4 7 4
 density = 55
 accent = 10
 mutate = 1
-rates = 1 2
-lengths = 16 12
+rates = 2
+lengths = 16
+evolve = on
 
 [part pad]
 pattern = -.x.-.x.-.x.-.x.
@@ -88,49 +92,46 @@ kind = seventh
 [part lead]
 low = 60
 delay = 50
-strong = 72
-weak = 30
-grid = 2
+style = loop
+degrees = 0 2 4 7 4 2
+lengths = 16
+rates = 2
+density = 55
+accent = 20
+mutate = 1
+evolve = on
+gate = 0
+follow = key
 
 [inst kick]
-type = MACRO
-model = KICK
-timbre = 128
-color = 48
-hold = 20
-decay = 42
-volume = C8
+type = SAMPLE
+sample = Kicks/bd_fat.flac
+volume = E0
 reverb = 00
+low_cut = 30
 
 [inst clap]
-type = MACRO
-model = SNAR
-timbre = 90
-color = 180
-hold = 4
-decay = 30
+type = SAMPLE
+sample = Claps/clap_solo.wav
 volume = 58
 reverb = 60
+low_cut = 200
 
 [inst hat]
-type = MACRO
-model = CYMB
-timbre = 150
-color = 160
-hold = 0
-decay = 18
+type = SAMPLE
+sample = Hats/drum_cymbal_closed.flac
 volume = 38
 reverb = 18
+pan = A0
+low_cut = 2000
 
 [inst openhat]
-type = MACRO
-model = CYMB
-timbre = 150
-color = 160
-hold = 6
-decay = 36
+type = SAMPLE
+sample = Hats/drum_cymbal_pedal.flac
 volume = 34
 reverb = 18
+pan = A0
+low_cut = 2000
 
 [inst riser]
 type = MACRO
@@ -141,17 +142,26 @@ hold = 30
 decay = 110
 volume = 30
 reverb = 80
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 80
+low_cut = 200
 
 [inst bass]
 type = MONO
-volume = 98
+volume = FF
 OSC = 80
-SUB = 50
-CUTOFF = 30
+SUB = 00
+CUTOFF = 48
 RESO = 10
 ENV = 28
 DECAY = 80
 SUSTN = 90
+low_cut = 35
 
 [inst seq]
 type = POLY
@@ -165,12 +175,14 @@ ENV = B0
 DEC = 24
 SUS = 00
 REL = 28
+pan = 60
+low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 54
-reverb = 80
-chorus = 80
+volume = 28
+reverb = 3D
+chorus = 3D
 SWITCH = 14
 PWM = 60
 SUB = 30
@@ -180,23 +192,28 @@ ATK = 48
 DEC = 50
 SUS = E0
 REL = 50
+low_cut = 200
+bell = 3500 -5
 
 [inst lead]
 type = FM
-volume = 84
-delay = 38
-reverb = 68
+volume = 5D
+delay = 28
+reverb = 4A
 mod_ratio = 100
 mod_level = 68
 mod_rate = 99 50 30 60
 mod_env = 99 62 0 0
 car_rate = 99 30 20 50
 car_env = 99 82 0 0
+low_cut = 150
 
 [inst stab]
 type = POLY
 volume = 40
-SWITCH = 12
+SWITCH = 10
+pan = A0
+low_cut = 150
 
 [vary]
 seq.CUTOFF = 50 88
@@ -214,3 +231,8 @@ delay_pong = on
 delay_reverb = 40
 chorus_mode = 0
 chorus_wet = 80
+reverb_low_cut = 200
+reverb_high_cut = 6000
+delay_low_cut = 200
+delay_high_cut = 4000
+reverb_pre = 25

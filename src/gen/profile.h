@@ -58,17 +58,18 @@ struct PartDef {
     bool evolve = false;                 // changes stay and add up until the next cycle
     bool followChord = true;             // false: the sequence or pad stays on the key (a drone)
     // lead
+    bool loop = false;                   // a short figure that repeats, with the sequences' keys
     bool arp = false;
     std::vector<int> arpShape{0, 1, 2, 3};
     int strong = 70, weak = 32, grid = 1;
-    // stab
+    // stab, pad
     int every = 4;
-    bool chord = false;
+    bool chord = false;                  // play the chord (CHD), not one note; a pad does unless it says off
     // pad
     int chordKind = 0;                   // 0 triad, 1 seventh, 2 add9, 3 sus2
 };
 
-enum SynthType { S_ACID, S_MONO, S_POLY, S_HOOVER, S_MACRO, S_FM, SYNTH_TYPES };
+enum SynthType { S_ACID, S_MONO, S_POLY, S_HOOVER, S_MACRO, S_FM, S_SAMPLE, SYNTH_TYPES };
 
 struct FmOp {
     int ratio100 = 100;                  // frequency ratio × 100
@@ -81,6 +82,12 @@ struct InstDef {
     bool defined = false;
     int type = S_POLY;
     int volume = 0x80, reverb = 0, delay = 0, chorus = 0, pan = 0x80;
+    // EQ, in Hz and dB; 0 Hz = that band is off
+    int lowCut = 0, highCut = 0, bellHz = 0, bellDb = 0;
+    // SAMPLE: a file of sounds/Samples/Factory, and semitones up from its own pitch
+    std::string sample;
+    int tune = 0;
+    bool envelope = false;   // hold or decay given: a SAMPLE is cut short by them
     // MACRO
     std::string model;
     int timbre = 128, color = 128, hold = 0, decay = 40;
@@ -102,6 +109,8 @@ struct EffectsDef {
     int delayTime = 10, delayFeedbackLo = 0x50, delayFeedbackHi = 0x80, delayTone = 0xFF, delayReverb = 0x20;
     bool delayPong = false;
     int chorusMode = 0, chorusWet = 0x80;
+    // filters on what goes into the reverb and the delay, in Hz (0 = off), and the reverb's pre-delay
+    int reverbLowCut = 0, reverbHighCut = 0, delayLowCut = 0, delayHighCut = 0, reverbPre = 0;
 };
 
 struct Profile {
@@ -119,6 +128,8 @@ struct Profile {
     std::vector<VaryDef> vary;
     EffectsDef fx;
     bool fillSeq = false;                           // fills are sequence notes, not drums or noise
+    bool breakFillHats = false;                     // a breakdown's fill is hats, not noise
+    int limiter = 0;                                // the master limiter's input gain, 00 = x1, FF = x4
 };
 
 // Reads the text of one .prof file. False with the line and the reason in `error`.

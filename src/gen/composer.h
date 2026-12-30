@@ -60,6 +60,7 @@ struct Motifs {
 // What the sequences carry from one unit to the next.
 struct Lines {
     SeqLine seq[2];
+    SeqLine lead;   // only with `style = loop`
 };
 
 struct ComposerState {

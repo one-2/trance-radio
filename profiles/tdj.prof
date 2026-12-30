@@ -84,6 +84,7 @@ lengths = 16 8
 pattern = -.xx-.xx-.xx-.xx
 low = 55
 kind = add9
+chord = off          # one note: the sound that the owner approved. `on` plays the chord
 
 [part lead]
 low = 60
@@ -138,6 +139,17 @@ volume = 54
 reverb = 10
 
 [inst riser]
+type = MACRO
+model = NOIS
+timbre = 170
+color = 128
+hold = 20
+decay = 80
+volume = 50
+reverb = 70
+
+# the burst at a section start
+[inst crash]
 type = MACRO
 model = NOIS
 timbre = 170

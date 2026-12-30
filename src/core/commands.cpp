@@ -82,7 +82,7 @@ bool parse_token(const std::string& token, int t, Cell& c, std::string& error) {
     if (body == "-") { c.note = NOTE_OFF; return true; }
 
     if (t == T_KICK || t == T_CLAP || t == T_HATS) {
-        static constexpr int NOTE[3] = {36, 50, 72};
+        static constexpr int NOTE[3] = {KICK_NOTE, CLAP_NOTE, HAT_NOTE};
         if (body == "o" && t == T_HATS) c.inst = I_OPENHAT;
         else if (body != "x" && body != "X") { error = "drum steps are . - x X (hats also o), not '" + token + "'"; return false; }
         if (body == "X" && vol < 0) c.vol = 0x7F;
