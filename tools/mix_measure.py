@@ -190,7 +190,9 @@ def rng(values):
 
 def part_value(parts, inst, section, key, seed):
     p = parts.get(inst, {}).get(seed)
-    return None if p is None or section not in p["gain"] else p["gain"][section][key]
+    if p is None or section not in p["gain"] or p["gain"][section]["rms"] < -90:   # the part does not play there
+        return None
+    return p["gain"][section][key]
 
 
 def balance(station, r):
@@ -213,6 +215,9 @@ def balance(station, r):
                              part_value(parts, "bass", "drop", "sub", n) - part_value(parts, "bass", "drop", "punch", n)
                              for n in seeds]
     out["pad-kick"] = diff("pad", "kick", "rms")
+    out["clap-kick"] = diff("clap", "kick", "rms")
+    closed, opened = diff("hat", "kick", "rms"), diff("openhat", "kick", "rms")
+    out["hats-kick"] = [max((v for v in pair if v is not None), default=None) for pair in zip(closed, opened)]
     out["lead-pad"] = diff("lead", "pad", "rms")
     out["seq-pad"] = diff("seq", "pad", "rms")
     return out
@@ -277,10 +282,13 @@ def checks(station, r, loud):
     sec = {k: med([x["sections"].get(k) for x in v]) for k in ("drop", "breakdown")}
     if station not in NO_DRUMS and sec["breakdown"] is not None:
         d = sec["breakdown"] - sec["drop"]
-        yield d <= -2.0, "breakdown %+.1f LU against the drop (limit -2)" % d
+        yield -10.0 <= d <= -2.0, "breakdown %+.1f LU against the drop (-10 to -2)" % d
     b = {k: med(x) for k, x in balance(station, r).items()}
     if station not in NO_DRUMS and b.get("bass-kick 60-120") is not None:
         yield -9 <= b["bass-kick 60-120"] <= 3, "bass %+.1f dB against the kick at 60-120 Hz (-9 to +3)" % b["bass-kick 60-120"]
+    for key, low, high in (("clap-kick", -24, -8), ("hats-kick", -30, -14)):
+        if station not in NO_DRUMS and b.get(key) is not None:
+            yield low <= b[key] <= high, "%s %+.1f dB, RMS in the drop (%d to %d)" % (key, b[key], low, high)
     if b.get("bass sub-punch") is not None:
         yield b["bass sub-punch"] <= 0, "bass 20-60 Hz %+.1f dB against its 60-120 Hz (limit 0)" % b["bass sub-punch"]
     if b.get("pad-kick") is not None and station not in FEATURED_PAD:
