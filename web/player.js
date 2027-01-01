@@ -43,7 +43,7 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause }) {
   } catch { element = null; }
   const session = navigator.mediaSession;
   if (session) {
-    session.metadata = new MediaMetadata({ title: 'Trance Radio' });
+    session.metadata = new MediaMetadata({ title: 'Headgun' });
     session.setActionHandler('play', onPlay);
     session.setActionHandler('pause', onPause);
   }
