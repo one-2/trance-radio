@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Loads the built page in headless Chromium over the DevTools protocol, presses Play and listens.
 // No packages: Node 22, python3 for the server, the runner's browser.
-//   CHROMIUM_BIN=... node web/smoke.mjs <site dir> <screenshot file>
+// Then tracker.html: its screen moves, takes no input and plays.
+//   CHROMIUM_BIN=... node web/smoke.mjs <site dir> <screenshot file> [<tracker screenshot file>]
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const [site, shot] = process.argv.slice(2).map((p) => resolve(p));
+const [site, shot, trackerShot] = process.argv.slice(2).map((p) => resolve(p));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const children = [
   spawn('python3', ['-I', '-m', 'http.server', '8000', '--bind', '127.0.0.1', '--directory', site], { stdio: 'ignore' }),
@@ -95,6 +96,37 @@ try {
   await evaluate(`document.getElementById('start').click()`);
   await until('stop: arms open, audio suspended',
     `window.radioOpening === 1 && window.radioContext.state === 'suspended'`);
+
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/tracker.html?seed=7' });
+  await until('the tracker screen, before any input', `window.radioPictures > 5`);
+  const picture = `document.getElementById('screen').toDataURL()`;
+  await evaluate(`window.first = ${picture}`);
+  await until('the screen to move', `${picture} !== window.first`);
+  // A click and keys on the screen change nothing: no audio state, no error, and the screen goes on.
+  const before = await evaluate('window.radioContext.state');
+  const middle = await evaluate(`(() => { const r = document.getElementById('screen').getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...middle });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...middle });
+  for (const key of [' ', 'Enter', 'ArrowDown']) {
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key });
+  }
+  await sleep(500);
+  if (await evaluate('window.radioContext.state') !== before) throw new Error('input on the screen changed the audio');
+  await evaluate(`window.first = ${picture}`);
+  await until('the screen to go on after input', `${picture} !== window.first`);
+  if (before !== 'running') {
+    const button = await evaluate(`(() => { const r = document.getElementById('sound').getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...button });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...button });
+  }
+  await until('the tracker page to play, the button gone',
+    `window.radioContext.state === 'running' && window.radioPeak > 0.01 && document.getElementById('sound').hidden`);
+  if (trackerShot) {
+    writeFileSync(trackerShot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  }
 } catch (e) {
   console.error(`FAIL: ${e.message}`);
   for (const err of errors) console.error(`page error: ${err}`);

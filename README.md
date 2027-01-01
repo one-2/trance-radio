@@ -100,6 +100,20 @@ python3 -m http.server -d path/to/web 8000
 
 The list changes the station while it plays. The page has no other controls.
 
+### Tracker screen, for an iframe
+
+`tracker.html`, in the same folder, shows the TranceTracker PHRASE screen of the music that plays.
+The engine's own UI draws it. It is read-only: no click or key on the screen does anything. It follows
+one track and moves to the next track with notes every 2 bars. `?seed=N` and `?profile=NAME` work as on
+the first page. The screen is 4:3 and fills the frame, less a 32 px line below it.
+
+```html
+<iframe src="radio/tracker.html" allow="autoplay" width="640" height="512" title="Trance Radio tracker"></iframe>
+```
+
+Browsers hold sound until a click. Until then the screen moves without sound, and **Sound on** is shown
+under it.
+
 ## Licence
 
 GPL-3.0-or-later. The engine's SH-101 part is **AGPL-3.0**. See `NOTICE.md`.

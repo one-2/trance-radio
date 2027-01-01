@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 let ready = false, frames = 0;
+let pictures = 0;                      // where the tracker screen's two pictures are, if tracker.html asked
+const PICTURE = 640 * 480 * 4;
 var Module = {
   onRuntimeInitialized() {
     ready = true;
@@ -12,9 +14,10 @@ var Module = {
 let waiting = null;
 importScripts('trance.js');
 
-function start({ seed, profile }) {
+function start({ seed, profile, screen }) {
   frames = Module._radio_start(seed >>> 0, profile);
   if (!frames) return postMessage({ type: 'error', message: 'a built-in profile is wrong' });
+  if (screen) pictures = Module._radio_screen();
   postMessage({ type: 'ready' });
 }
 
@@ -33,5 +36,8 @@ onmessage = ({ data }) => {
   const b = Module._radio_beats() >> 2;
   const beats = Array.from(Module.HEAP32.subarray(b + 1, b + 1 + Module.HEAP32[b]));
   const state = JSON.parse(Module.UTF8ToString(Module._radio_state()));
-  postMessage({ type: 'audio', audio, beats, state }, [audio.buffer]);
+  const screens = pictures
+    ? [0, 1].map((i) => new Uint8ClampedArray(Module.HEAPF32.buffer, pictures + i * PICTURE, PICTURE).slice())
+    : [];
+  postMessage({ type: 'audio', audio, beats, state, screens }, [audio.buffer, ...screens.map((p) => p.buffer)]);
 };
