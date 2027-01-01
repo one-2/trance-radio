@@ -15,9 +15,13 @@ Web page and app: each station plays like a real one. At the load it is 10 to 70
 at a random point, and it plays on while another station is heard or the radio is stopped. A join starts on
 a 16th step without audio from before it, so the reverb, the delay and a held chord are missing at first.
 
+The web page plays through an `<audio>` element that MediaSource feeds, so the browser can go on when it is
+minimised. It keeps 30 s ahead while hidden. If the sound did not go on all the time, the line under the unit
+says what happened when you come back. `?route=live` is the former way (Web Audio), to compare on a device.
+
 If the sound clicks, look for a count: "Late buffers" under the web unit, "Audio underruns" at the bottom of
 the app. It shows only above 0. Without a count the click has another cause. On the web, `?route=direct`
-plays without the `<audio>` element, to compare on a device (background play may then differ).
+is the former way without the `<audio>` element.
 
 To install, add `https://github.com/one-2/trance-radio` to
 [Obtainium](https://github.com/ImranR98/Obtainium) and turn on "Include prereleases".

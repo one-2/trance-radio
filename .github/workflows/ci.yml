@@ -179,6 +179,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.16.0'
+      - name: Web player with a fake browser
+        run: node tests/web_player_test.js
       - name: Smoke test in headless Chromium
         timeout-minutes: 5
         run: |
