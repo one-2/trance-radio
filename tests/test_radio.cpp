@@ -103,13 +103,16 @@ size_t hits_match_cells(uint64_t seed, int station, const std::string& name) {
 }
 }  // namespace
 
-int main() {
+// Arguments "first step" test every step-th station, so that CI can run them in parallel.
+int main(int argc, char** argv) {
+    const int first = argc > 2 ? std::atoi(argv[1]) : 0;
+    const int step = argc > 2 ? std::atoi(argv[2]) : 1;
     const uint64_t seed = 1;
     const int stations = static_cast<int>(radio::profiles().size()) - 1;
     std::vector<double> joins;
     size_t allHits = 0;
 
-    for (int station = 1; station <= stations; ++station) {
+    for (int station = 1 + first; station <= stations; station += step) {
         const std::string name = radio::profiles()[static_cast<size_t>(station)].name;
         const int64_t start = radio::station_start(seed, station);
         check(start >= 600LL * radio::RATE && start <= 4200LL * radio::RATE,

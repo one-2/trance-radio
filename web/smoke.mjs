@@ -184,14 +184,14 @@ try {
   await until('BAND leaves the station', `document.getElementById('playing').textContent === 'Logic'`, 2000);
   await press('1');
   await until('key 1 of bank 2', `document.getElementById('playing').textContent === 'Kraftwerk'`, 5000);
-  await until('the link of the new station', `${original}.href.includes('kraftwerk') &&
-    ${original}.textContent.includes('not this station')`, 2000);
+  await until('the link of the new station', `${original}.href.startsWith('https://') &&
+    ${original}.textContent.includes('Kraftwerk') && ${original}.textContent.includes('not this station')`, 2000);
   await press('b');
   await until('b: bank 3, no sixth station', `${label('preset1')} === 'Station 13: Torsten Fenslau' &&
     document.getElementById('preset6').disabled`, 2000);
   await press('5');
-  await until('a station without a link', `document.getElementById('playing').textContent === 'Capricorn' &&
-    !${original}.hasAttribute('href')`, 5000);
+  await until('the last station and its link', `document.getElementById('playing').textContent === 'Capricorn' &&
+    ${original}.href.startsWith('https://') && ${original}.textContent.includes('Capricorn')`, 5000);
   await click('next');
   await until('next wraps to the first station, and its bank', `document.getElementById('playing').textContent === 'Eye Q' &&
     ${label('preset1')} === 'Station 1: Eye Q'`, 5000);
