@@ -34,11 +34,18 @@ async function evaluate(expression) {
   if (r.exceptionDetails) throw new Error(`evaluate ${expression}: ${r.exceptionDetails.text}`);
   return r.result.value;
 }
-// A real click: the browser counts it as the user's.
+// A real click: the browser counts it as the user's. The page lays itself out again after a size change, so the
+// click waits until the button stays where it is.
 async function click(id) {
-  const at = await evaluate(`(() => { const b = document.getElementById('${id}'); b.scrollIntoView({ block: 'nearest' });
+  const where = () => evaluate(`(() => { const b = document.getElementById('${id}'); b.scrollIntoView({ block: 'nearest' });
     const r = b.getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  let at, next = await where();
+  do {
+    at = next;
+    await sleep(250);
+    next = await where();
+  } while (next.x !== at.x || next.y !== at.y);
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...at });
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...at });
 }
