@@ -9,6 +9,7 @@
 | Core | `src/core/` | writes units into a tracker song, runs the sequencer and engine, takes commands |
 | Player | `src/player/` | PCM on stdout, control socket, statistics |
 | Web | `src/web/`, `web/` | the core as WebAssembly in a Web Worker |
+| Tracker page | `src/web/screen.*`, `web/tracker.*` | the engine's UI draws the song that plays; the worker sends 2 pictures a buffer |
 | MCP | `mcp/trance_mcp.py` | stdio JSON-RPC to the player's socket |
 
 ## Choices
