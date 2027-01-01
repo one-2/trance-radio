@@ -3,93 +3,90 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = torsten-fenslau
-title = Early Frankfurt club sound: house keys and a hook (after Torsten Fenslau)
-link = https://open.spotify.com/artist/3Wov9dnN4CWzxX5rloqQTb
-link_text = Originals by Torsten Fenslau (artist page, Spotify), not this station
-bpm = 124 128
+title = Dark house kit, a syncopated bass and a short stab hook (after Torsten Fenslau)
+link = https://www.discogs.com/release/49333-Torsten-Fenslau-The-Dream-Best-Of-Torsten-Fenslau
+link_text = The Dream: Best Of Torsten Fenslau (Discogs), not this station
+bpm = 121 126
 bpm_set = 115 135
 bpm_drift = 1
-modes = minor:55 major:45
+modes = minor:75 phrygian:25
 key_moves = 5 7 2
 form = intro drop breakdown build drop
-chords = 0 5 3 4
+chords = 0 0 0 0
 chords = 0 0 5 6
-chords = 0 3 0 4
-limiter = 70
+chords = 0 0 3 3
+limiter = 30
 
 [section intro]
 units = 1 2
-play = kick clap hats bass@1 stab@1
-crash = on
+play = kick clap hats bass@1
 
 [section build]
 units = 1 1
-play = kick@cut clap hats stab pad lead
+play = kick@cut clap hats bass stab
 roll = on
-riser = on
 
 [section drop]
-units = 3 4
-play = kick clap hats bass stab lead pad@1
-open_hats = on
+units = 4 5
+play = kick clap hats bass stab pad@2 lead@2
 crash = on
+open_hats = on
 pad_vol = 30
-lead_vol = 60
-reverb_wet = 50
+lead_vol = 44
+reverb_wet = 38
+delay_wet = 38
 
 [section breakdown]
 units = 1 2
-play = pad lead stab hats
-pad_hold = on
-pad_vol = 50
-lead_vol = 60
-reverb_wet = 70
+play = bass stab pad hats clap
+pad_vol = 4C
+reverb_wet = 58
 
 [part kick]
 pattern = x...x...x...x...
-vol = 78
+vol = 7C
 
 [part clap]
-pattern = ....X.......X...
+pattern = ....x.......x...
+pattern = ....x.......x..x
 vol = 74
 
 [part hats]
 pattern = ..o...o...o...o.
-pattern = x.o.x.o.x.o.x.oo
-vol = 60
-ghost = 10
+pattern = x.o.x.o.x.o.x.o.
+vol = 44
 
 [part bass]
-pattern = x.o.x.o.x.o.x.o.
-pattern = x..o..x.x..o..5.
+pattern = x..o..x.-.x..o..
+pattern = x.-o..x.x.-o..b.
+pattern = x..x..o.-.x..5o.
 low = 33
-vol = 68
+vol = 70
 
 [part pad]
 low = 55
 kind = seventh
 
 [part lead]
-low = 64
-delay = 40
+low = 60
+delay = 30
 style = loop
-degrees = 0 2 4 5 4 2
-lengths = 16 32
+degrees = 0 2 3 0
+lengths = 16
 rates = 2
-density = 50
-accent = 30
-mutate = 1
-evolve = on
+density = 35
+accent = 20
+mutate = 0
 gate = 2
 
 [part stab]
+pattern = x..x......x.....
+pattern = ...x..x.....x...
+pattern = x.....x..x......
 low = 55
-vol = 56
+vol = 58
 every = 1
 chord = on
-pattern = x..x..x...x.x...
-pattern = ..x..x..x..x..x.
-pattern = x.....x..x....x.
 
 [inst kick]
 type = SAMPLE
@@ -187,16 +184,17 @@ delay = 30
 
 [inst stab]
 type = FM
-volume = 68
-reverb = 40
+volume = 50
+reverb = 30
 delay = 18
-mod_ratio = 100
-mod_level = 70
+mod_ratio = 200
+mod_level = 58
 mod_rate = 99 60 40 70
-mod_env = 99 70 40 0
-car_rate = 99 45 25 70
-car_env = 99 75 0 0
-low_cut = 200
+mod_env = 99 50 20 0
+car_rate = 99 55 40 70
+car_env = 99 70 0 0
+low_cut = 250
+high_cut = 7000
 
 [vary]
 pad.CUTOFF = 68 98
