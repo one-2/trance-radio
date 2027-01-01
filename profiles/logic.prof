@@ -21,7 +21,7 @@ chords = 0 0 0 4M
 chords = 0 0 5 4M
 chords = 0 6m 0 4M
 
-limiter = 63
+limiter = 78
 [section intro]
 units = 1 2
 play = pad stab hats@1 lead@1 bass@1
@@ -137,7 +137,7 @@ low_cut = 200
 [inst hat]
 type = SAMPLE
 sample = Hats/hat_cab.flac
-volume = 50
+volume = 62
 reverb = 10
 pan = A0
 low_cut = 2000
@@ -145,7 +145,7 @@ low_cut = 2000
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_pedal.flac
-volume = 48
+volume = 60
 reverb = 10
 pan = A0
 low_cut = 2000

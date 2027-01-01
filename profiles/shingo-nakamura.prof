@@ -47,19 +47,19 @@ units = 2 3
 play = pad lead seq@1
 crash = on
 pad_hold = on
-pad_vol = 38
-lead_vol = 60
+pad_vol = 30
+lead_vol = 58
 lpf = 50 90
 reverb_wet = 80
 delay_wet = 78
 
 [part kick]
 pattern = x...x...x...x...
-vol = 68
+vol = 76
 
 [part clap]
 pattern = ....x.......x...
-vol = 44
+vol = 74
 
 [part hats]
 pattern = ..x...x...x...x.
@@ -108,21 +108,21 @@ follow = key
 [inst kick]
 type = SAMPLE
 sample = Kicks/bd_fat.flac
-volume = E0
+volume = FF
 reverb = 00
 low_cut = 30
 
 [inst clap]
 type = SAMPLE
 sample = Claps/clap_solo.wav
-volume = 58
+volume = FF
 reverb = 60
 low_cut = 200
 
 [inst hat]
 type = SAMPLE
 sample = Hats/drum_cymbal_closed.flac
-volume = 38
+volume = 88
 reverb = 18
 pan = A0
 low_cut = 2000
@@ -130,7 +130,7 @@ low_cut = 2000
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_pedal.flac
-volume = 34
+volume = 7C
 reverb = 18
 pan = A0
 low_cut = 2000
@@ -167,7 +167,7 @@ low_cut = 35
 
 [inst seq]
 type = POLY
-volume = 50
+volume = 5A
 delay = 60
 reverb = 50
 SWITCH = 10
@@ -182,9 +182,9 @@ low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 28
-reverb = 3D
-chorus = 3D
+volume = 2C
+reverb = 42
+chorus = 42
 SWITCH = 14
 PWM = 60
 SUB = 30
@@ -199,9 +199,9 @@ bell = 3500 -5
 
 [inst lead]
 type = FM
-volume = 5D
-delay = 28
-reverb = 4A
+volume = 6C
+delay = 2E
+reverb = 54
 mod_ratio = 100
 mod_level = 68
 mod_rate = 99 50 30 60

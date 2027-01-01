@@ -59,6 +59,7 @@ The owner's demo style: hypnotic, minimal, repetitive, but progressive. No chipt
 
 `tdj` keeps the sound that the owner approved: synthesised `MACRO` drums, arpeggio, one-note pad
 (`chord = off`; `on` plays the chord).
+The mix pass ([MIXING.md](MIXING.md)) changed its levels, the bass sub-oscillator and EQ, and added a limiter gain.
 
 ## What the sources are worth
 
@@ -197,6 +198,10 @@ Sources (search summaries):
 - "TDJ, la productrice et DJ montréalaise qui remet la trance et l'eurodance à la mode", <https://numero.com/culture/musique/tdj-la-productrice-et-dj-montrealaise-qui-remet-la-trance-et-leurodance-a-la-mode/>
 - "TDJ announces debut album", <https://djmag.com/news/tdj-announces-debut-album-shares-where-my-angel-listen>
 - "In conversation with TDJ", <https://www.numeronetherlands.com/in-conversation-with/in-conversation-with-tdj>
+
+## Levels
+
+[MIXING.md](MIXING.md) gives the targets and the method for the mix of a station.
 
 ## The file format
 

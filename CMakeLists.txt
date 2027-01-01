@@ -121,6 +121,12 @@ if(NOT EMSCRIPTEN)
     target_include_directories(test-radio PRIVATE src/core)
     target_compile_options(test-radio PRIVATE -Wall -Wextra -Werror)
 
+    # For tools/mix_measure.py (docs/MIXING.md).
+    add_executable(mix-render EXCLUDE_FROM_ALL tools/mix_render.cpp)
+    target_link_libraries(mix-render PRIVATE radiocore)
+    target_include_directories(mix-render PRIVATE src/core)
+    target_compile_options(mix-render PRIVATE -Wall -Wextra -Werror)
+
     add_executable(test-screen EXCLUDE_FROM_ALL tests/test_screen.cpp)
     target_link_libraries(test-screen PRIVATE radioscreen)
     target_compile_options(test-screen PRIVATE -Wall -Wextra -Werror)

@@ -44,6 +44,10 @@ bool check_profiles(std::string& error);
 // Set by the program that hosts the radio: true while the engine's audio code runs.
 extern void (*audio_section_hook)(bool inside);
 
+// For measurement (tools/mix_render.cpp): the instruments that sound, one bit per Inst. A note of another
+// one is a note-off, so it still ends the note before it. All bits set in every program but that one.
+extern uint32_t solo_mask;
+
 // Where a station is in its programme when the listener's program loads: 10 to 70 minutes in, in frames.
 // The apps add the time since the load, so each station plays on while another one is heard.
 int64_t station_start(uint64_t seed, int profile);
