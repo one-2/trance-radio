@@ -96,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [radio, eye-q, harthouse, logic, shingo-nakamura, berlin-school, tdj]
+        profile: [radio, eye-q, harthouse, logic, shingo-nakamura, tangerine-dream, tdj, kraftwerk, orbital, superstition, oliver-lieb, resistance-d, klaus-schulze, torsten-fenslau, jam-and-spoon, james-holden, john-tejada, capricorn]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

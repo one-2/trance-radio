@@ -37,7 +37,9 @@ cmake --build build --target trance-radio -j
 ## Profiles
 
 A profile selects the whole style: `radio` (default), `eye-q`, `harthouse`, `logic`,
-`shingo-nakamura`, `berlin-school`, `tdj`. Each is a text file in `profiles/`. See `docs/PROFILES.md`.
+`shingo-nakamura`, `tangerine-dream`, `tdj`, `kraftwerk`, `orbital`, `superstition`, `oliver-lieb`,
+`resistance-d`, `klaus-schulze`, `torsten-fenslau`, `jam-and-spoon`, `james-holden`, `john-tejada`,
+`capricorn`. Each is a text file in `profiles/`. See `docs/PROFILES.md`.
 
 **The radio has no connection with any artist or record label named in a profile.** A name says which
 style the profile refers to. All notes are generated. No melody, riff or song is copied. The drums
@@ -105,9 +107,13 @@ The keys and the knob on the faceplate are the only input:
 | Button | Key | Effect |
 |---|---|---|
 | PLAY / STOP | space | play or stop |
-| `<<`, `>>` | left, right arrow | previous, next station, at once |
-| 1 to 6 | 1 to 6 | choose a station, at once |
+| `<<`, `>>` | left, right arrow | previous, next station, at once; walks all 17 |
+| BAND | b | the next of three banks on the preset keys; the station goes on |
+| 1 to 6 | 1 to 6 | choose a station of the bank shown, at once |
 | DISP (the knob) | | spectrum, scope or tunnel |
+
+Under the unit is a link to the original recordings of the artist or label whose name the station has.
+It is not the station's music. Capricorn has no link.
 
 `?seed=N` picks the seed and `?profile=NAME` the station. Static files only. `src/face/` draws the unit,
 for this page (`face.wasm`) and for the Android app.

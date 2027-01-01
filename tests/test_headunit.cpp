@@ -140,7 +140,7 @@ int main(int argc, char** argv) {
     listen(20);
 
     face::State s;
-    s.station = "Shingo Nakamura";   // the longest title
+    s.station = "Superstition Records";   // the longest title
     s.key = "F# harmonic-minor";   // the longest key
     s.section = "breakdown";
     s.preset = 3;
@@ -208,6 +208,27 @@ int main(int argc, char** argv) {
         face::HeadUnit c;
         const auto idle = picture(c, stopped, nullptr, 2.0, wide);
         if (argc > 1) write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-stopped.png", idle, wide);
+    }
+    // Banks: the keys and the display show the bank; a key without a station looks different.
+    for (const bool wide : {false, true}) {
+        const face::Layout& l = face::layout(wide);
+        face::State b;
+        b.station = "Jam & Spoon";
+        b.stations = 17;
+        b.preset = 13;
+        std::vector<std::vector<uint8_t>> banks;
+        for (int bank = 0; bank < 3; ++bank) {
+            face::HeadUnit d;
+            b.bank = bank;
+            banks.push_back(picture(d, b, nullptr, 0.0, wide));
+            if (argc > 1)
+                write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-bank" + std::to_string(bank + 1) + ".png",
+                          banks.back(), wide);
+        }
+        const std::string at = wide ? "wide" : "tall";
+        check(!same_inside(banks[0], banks[1], l.width, l.display, false), at + ": the display shows the bank");
+        check(!same_inside(banks[0], banks[2], l.width, l.buttons[face::PRESET1 + 1], false), at + ": the bank's key is lit");
+        check(!same_inside(banks[0], banks[2], l.width, l.buttons[face::PRESET1 + 5], false), at + ": a key without a station is dim");
     }
     check(radio.invalid_cells() == 0, "no invalid cell");
     return failed ? 1 : 0;

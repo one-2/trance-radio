@@ -1,0 +1,235 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/resistance-d.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = resistance-d
+title = Fast Frankfurt acid trance with wide minor chords (after Resistance D)
+link = https://resistanced.bandcamp.com/
+link_text = Originals by Resistance D (their Bandcamp), not this station
+bpm = 144 148
+bpm_set = 138 154
+bpm_drift = 2
+modes = minor:70 harmonic-minor:30
+key_moves = 7 2 5
+form = intro drop breakdown build drop
+chords = 0 0 5 6
+chords = 0 0 6 5
+chords = 0 0 3 4
+limiter = 38
+
+[section intro]
+units = 2 2
+play = kick hats seq@1
+lpf = 30 60
+crash = on
+
+[section build]
+units = 2 2
+play = kick@cut clap hats seq bass@cut
+roll = on
+riser = on
+lpf = 40 FF
+delay_wet = 60
+
+[section drop]
+units = 4 5
+play = kick clap hats bass seq pad stab@1
+lpf = 70 FF
+open_hats = on
+crash = on
+pad_vol = 38
+reverb_wet = 48
+
+[section breakdown]
+units = 1 2
+play = pad seq lead
+pad_hold = on
+pad_vol = 60
+lead_vol = 54
+lpf = A0 38
+crash = on
+reverb_wet = 90
+delay_wet = 80
+
+[part kick]
+pattern = x...x...x...x...
+vol = 7F
+
+[part clap]
+pattern = ....x.......x...
+pattern = ....x.......x.x.
+vol = 70
+
+[part hats]
+pattern = ..o...o...o...o.
+pattern = xxo.xxo.xxo.xxo.
+vol = 60
+ghost = 20
+
+[part bass]
+pattern = -.xx-.xx-.xx-.xx
+pattern = -xxx-xxx-xxx-xxx
+low = 33
+vol = 68
+
+[part seq]
+low = 48
+vol = 46
+delay = 50
+degrees = 0 0 7 0 3 7 5
+density = 86
+accent = 40
+mutate = 2
+rates = 1
+lengths = 16
+evolve = on
+gate = 1
+
+[part pad]
+low = 55
+kind = triad
+
+[part lead]
+low = 60
+delay = 70
+style = walk
+strong = 60
+weak = 5
+grid = 4
+
+[part stab]
+low = 45
+vol = 50
+every = 4
+
+[inst kick]
+type = SAMPLE
+sample = Kicks/bd_tek.flac
+volume = E8
+reverb = 00
+low_cut = 30
+
+[inst clap]
+type = SAMPLE
+sample = Claps/clap_group.wav
+volume = 80
+reverb = 20
+low_cut = 200
+
+[inst hat]
+type = SAMPLE
+sample = Hats/drum_cymbal_closed.flac
+volume = 54
+reverb = 00
+low_cut = 2500
+pan = A0
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_open.flac
+volume = 50
+reverb = 00
+low_cut = 2000
+hold = 10
+decay = 48
+pan = A0
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = MONO
+volume = E8
+CUTOFF = 48
+RESO = 20
+ENV = 30
+DECAY = 30
+SUB = 00
+SUSTN = 80
+low_cut = 40
+
+[inst seq]
+type = ACID
+volume = 88
+delay = 30
+reverb = 20
+RESO = E8
+ENVMOD = C8
+ACCENT = E0
+DIST = 80
+low_cut = 120
+
+[inst pad]
+type = POLY
+volume = 38
+reverb = 60
+chorus = 60
+SWITCH = 12
+SUB = 20
+CUTOFF = 78
+ATK = 40
+SUS = D0
+REL = 40
+low_cut = 250
+
+[inst lead]
+type = MONO
+volume = 50
+delay = 60
+reverb = 50
+OSC = F0
+CUTOFF = 70
+RESO = 30
+ENV = 30
+ATTACK = 18
+DECAY = 70
+SUSTN = B0
+RELSE = 40
+PORTA = 18
+low_cut = 200
+
+[inst stab]
+type = HOOVER
+volume = 48
+delay = 40
+reverb = 30
+chorus = 60
+
+[vary]
+seq.CUTOFF = 38 70
+seq.RESO = D0 F8
+seq.ENVMOD = A0 E0
+seq.DIST = 60 B0
+
+[effects]
+reverb_algo = 2
+reverb_size = 48
+reverb_decay = 58 78
+reverb_damp = 60
+delay_time = 10
+delay_feedback = 60 80
+delay_tone = 90
+delay_reverb = 18
+delay_pong = on
+chorus_mode = 0
+chorus_wet = 60
+reverb_low_cut = 400
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 15

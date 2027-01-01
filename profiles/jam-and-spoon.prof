@@ -1,0 +1,227 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/jam-and-spoon.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = jam-and-spoon
+title = Warm melodic trance: vowel figure and long breakdowns (after Jam & Spoon)
+link = https://open.spotify.com/artist/2MIKLLJyOv1o5u49KRbfH7
+link_text = Originals by Jam & Spoon (artist page, Spotify), not this station
+bpm = 128 132
+bpm_set = 120 138
+bpm_drift = 1
+modes = minor:75 major:25
+key_moves = 5 7 3
+break_fill = hats
+form = intro build drop breakdown drop
+chords = 0 0 5 6
+chords = 0 5 6 0
+chords = 0 3 5 4
+limiter = 90
+
+[section intro]
+units = 2 2
+play = pad hats kick@1 bass@1
+pad_vol = 48
+reverb_wet = 80
+
+[section build]
+units = 2 3
+play = kick hats bass pad seq lead@1
+lpf = 30 90
+riser = on
+
+[section drop]
+units = 3 5
+play = kick clap hats bass pad seq lead
+lpf = 60 B0
+crash = on
+open_hats = on
+pad_vol = 50
+lead_vol = 60
+
+[section breakdown]
+units = 3 4
+play = pad lead seq@1
+pad_hold = on
+crash = on
+pad_vol = 68
+lead_vol = 64
+reverb_wet = A0
+delay_wet = 80
+lpf = 30 70
+
+[part kick]
+pattern = x...x...x...x...
+vol = 70
+
+[part clap]
+pattern = ....x.......x...
+vol = 54
+
+[part hats]
+pattern = ..x...x...x...x.
+pattern = x.o.x.o.x.o.x.o.
+vol = 44
+ghost = 18
+
+[part bass]
+pattern = -.x.-.x.-.x.-.5.
+pattern = -.x.-.xx-.x.-.o.
+low = 33
+vol = 70
+
+[part seq]
+low = 52
+vol = 30
+delay = 60
+degrees = 0 2 4 7
+density = 55
+accent = 20
+mutate = 3
+rates = 2
+lengths = 16
+evolve = on
+gate = 1
+
+[part pad]
+low = 52
+kind = add9
+
+[part lead]
+low = 60
+delay = 70
+style = loop
+degrees = 4 6 7 4 2
+lengths = 32
+rates = 2
+density = 35
+accent = 15
+mutate = 1
+evolve = on
+gate = 0
+
+[inst kick]
+type = SAMPLE
+sample = Kicks/bd_haus.flac
+volume = D0
+reverb = 00
+low_cut = 30
+
+[inst clap]
+type = SAMPLE
+sample = Claps/clap_solo.wav
+volume = 60
+reverb = 60
+low_cut = 200
+
+[inst hat]
+type = SAMPLE
+sample = Hats/drum_cymbal_closed.flac
+volume = 3C
+reverb = 20
+low_cut = 2000
+pan = A0
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_pedal.flac
+volume = 38
+reverb = 20
+low_cut = 2000
+pan = A0
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = MONO
+volume = F0
+OSC = B0
+SUB = 00
+CUTOFF = 48
+RESO = 18
+ENV = 30
+DECAY = 60
+SUSTN = 80
+low_cut = 35
+
+[inst seq]
+type = MACRO
+model = PLUK
+timbre = 110
+color = 100
+hold = 20
+decay = 60
+volume = 54
+reverb = 50
+low_cut = 200
+delay = 50
+pan = 58
+
+[inst pad]
+type = POLY
+volume = 40
+reverb = 70
+chorus = A0
+SWITCH = 14
+PWM = 70
+SUB = 20
+CUTOFF = 88
+ATK = 60
+SUS = E0
+REL = 68
+low_cut = 200
+
+[inst lead]
+type = MACRO
+model = VFOF
+timbre = 128
+color = 90
+hold = 60
+decay = 100
+volume = 58
+reverb = 70
+low_cut = 250
+delay = 50
+
+[inst stab]
+type = POLY
+volume = 40
+SWITCH = 10
+low_cut = 150
+
+[vary]
+pad.CUTOFF = 70 A8
+
+[effects]
+reverb_algo = 1
+reverb_size = A8
+reverb_decay = 98 B8
+reverb_damp = 60
+delay_time = 10
+delay_feedback = 50 70
+delay_tone = A0
+delay_reverb = 48
+delay_pong = on
+chorus_mode = 1
+chorus_wet = 80
+reverb_low_cut = 250
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 35

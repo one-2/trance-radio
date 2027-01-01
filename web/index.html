@@ -23,6 +23,10 @@
   button { border-radius: 16%; }
   #start, #disp { border-radius: 50%; }
   button:focus-visible { outline: 2px solid #ff0; outline-offset: -2px; }
+  /* Two lines at 320 wide, and one height for every station, so that the unit does not move. */
+  #original { margin: 0; height: 44px; max-width: 100%; display: flex; align-items: center; justify-content: center;
+              overflow: hidden; }
+  #original a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; }
   footer { padding: 2px 4px; }
   footer p { margin: 0; }
   a { color: #9cf; }
@@ -36,6 +40,7 @@
     <button id="start" aria-label="Play"></button>
     <button id="next" aria-label="Next station" disabled></button>
     <button id="disp" aria-label="Display mode"></button>
+    <button id="band" aria-label="Next bank of stations" disabled></button>
     <button id="preset1" class="preset" aria-label="Station 1" disabled></button>
     <button id="preset2" class="preset" aria-label="Station 2" disabled></button>
     <button id="preset3" class="preset" aria-label="Station 3" disabled></button>
@@ -44,6 +49,8 @@
     <button id="preset6" class="preset" aria-label="Station 6" disabled></button>
   </div>
 </div>
+<!-- The originals of the station tuned: real recordings, which the station is not. -->
+<p id="original"><a id="originals" target="_blank" rel="noopener noreferrer"></a></p>
 <!-- What the display shows, as text. -->
 <dl>
   <dt>Playing</dt><dd id="playing">-</dd>
@@ -53,7 +60,7 @@
   <dt>Seed</dt><dd id="seed">-</dd>
 </dl>
 <footer>
-  <p id="status" role="status">Keys: 1-6 station, space play/stop, arrows previous/next.</p>
+  <p id="status" role="status">Keys: 1-6 station, b bank, space play/stop, arrows previous/next.</p>
   <p>GPL-3.0-or-later; contains AGPL-3.0 parts.
     <a href="NOTICE.md">Notices</a>, <a href="LICENSE">GPL</a>, <a href="LICENSE-AGPL-3.0.txt">AGPL</a>.
     Source: <a href="https://github.com/one-2/trance-radio">trance-radio</a>,

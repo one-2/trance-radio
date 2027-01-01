@@ -8,7 +8,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # The profiles' text goes into the program. The order is the order of the lists; the first is the default.
-set(PROFILES radio eye-q harthouse logic shingo-nakamura berlin-school tdj)
+set(PROFILES radio eye-q harthouse logic shingo-nakamura tangerine-dream tdj
+        kraftwerk orbital superstition oliver-lieb resistance-d klaus-schulze
+        torsten-fenslau jam-and-spoon james-holden john-tejada capricorn)
 set(PROFILE_DATA "// Generated from profiles/*.prof. Do not edit.\nstatic const char* const PROFILE_TEXTS[] = {\n")
 foreach(profile IN LISTS PROFILES)
     set(file "${CMAKE_CURRENT_SOURCE_DIR}/profiles/${profile}.prof")
@@ -136,12 +138,12 @@ if(EMSCRIPTEN)
             -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPF32,HEAP32
             -sASSERTIONS=1)
     add_executable(face src/face/web.cpp)
-    target_link_libraries(face PRIVATE headunit)
+    target_link_libraries(face PRIVATE headunit composer)   # composer: the profiles' links
     target_link_options(face PRIVATE
             -sMODULARIZE=1
             -sEXPORT_NAME=createFace
             -sENVIRONMENT=web
-            -sEXPORTED_FUNCTIONS=_main,_face_layout,_face_samples,_face_draw
+            -sEXPORTED_FUNCTIONS=_main,_face_layout,_face_samples,_face_draw,_face_link,_face_link_text
             -sEXPORTED_RUNTIME_METHODS=ccall,HEAPU8,HEAP32,HEAPF32
             -sASSERTIONS=1)
 else()

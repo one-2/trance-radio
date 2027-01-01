@@ -9,6 +9,9 @@
     <string name="previous">Previous station</string>
     <string name="next">Next station</string>
     <string name="display">Display mode</string>
+    <string name="band">Next bank of stations</string>
+    <string name="no_station">No station</string>
+    <string name="no_originals">No link to the originals of %1$s was found.</string>
     <string name="station">Station %1$d: %2$s</string>
     <string name="underruns">Audio underruns: %1$d</string>
     <color name="background">#FF0B0B14</color>

@@ -101,9 +101,15 @@ bool top_key(Profile& p, const std::string& k, const std::vector<std::string>& w
         p.name = w[0];
         return true;
     }
-    if (k == "title") {
-        p.title.clear();
-        for (const auto& s : w) p.title += (p.title.empty() ? "" : " ") + s;
+    if (k == "title" || k == "link_text") {
+        std::string& to = k == "title" ? p.title : p.linkText;
+        to.clear();
+        for (const auto& s : w) to += (to.empty() ? "" : " ") + s;
+        return true;
+    }
+    if (k == "link") {
+        if (w.size() != 1 || w[0].compare(0, 8, "https://") != 0) return false;
+        p.link = w[0];
         return true;
     }
     if (k == "bpm" || k == "bpm_set") {
@@ -330,6 +336,7 @@ bool vary_key(Profile& p, const std::string& k, const std::vector<std::string>& 
 // What a profile must have for the composer to work with it.
 std::string complete(const Profile& p) {
     if (p.name.empty()) return "no name";
+    if (p.link.empty() != p.linkText.empty()) return "link and link_text go together";
     int weight = 0;
     for (int w : p.modeWeight) weight += w;
     if (!weight) return "no modes";

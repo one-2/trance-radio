@@ -17,11 +17,11 @@ namespace face {
 
 constexpr int RATE     = 48000;
 constexpr int SAMPLES  = 2048;   // mono frames of audio for one picture, the newest last
-constexpr int STATIONS = 6;
+constexpr int PRESETS  = 6;      // preset keys; the stations come in banks of this many, like a car radio
 constexpr int MODES    = 3;      // DISP: spectrum bars, scope, tunnel
 constexpr int BANDS    = 24;
 
-enum Button { PREV, PLAY, NEXT, DISP, PRESET1, BUTTONS = PRESET1 + STATIONS };
+enum Button { PREV, PLAY, NEXT, DISP, BAND, PRESET1, BUTTONS = PRESET1 + PRESETS };
 
 struct Rect {
     int x, y, w, h;
@@ -39,7 +39,7 @@ const Layout& layout(bool wide);   // wide: a desktop window; else a phone held 
 struct State {
     std::string station;          // title
     std::string key, section;     // "" = not known yet
-    int preset = 0;               // 0 .. STATIONS - 1
+    int preset = 0;               // the station tuned, 0 .. stations - 1
     int bpm = 0;                  // 0 = not known yet
     int bar = 0, unit = 0, units = 0;
     uint32_t seed = 0;            // 0 = none yet
@@ -48,6 +48,8 @@ struct State {
     int mode = 0;                 // 0 .. MODES - 1
     uint32_t pressed = 0;         // bit per Button that is held down
     float opening = 1.0f;         // the monkey's arms: 0 on a beat
+    int bank = 0;                 // the bank that the preset keys show, 0-based (BAND changes it)
+    int stations = PRESETS;       // how many there are; a key with none is dim
 };
 
 class HeadUnit {
