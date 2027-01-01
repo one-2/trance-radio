@@ -42,6 +42,7 @@ class AudioThread(
             var written = 0L
             var fade = true      // a station is joined in the middle of a note
             var underruns = 0    // the track's count at the last look
+            var volume = -1f
             Player.underruns = 0
             while (run) {
                 if (station != Player.station) {
@@ -55,6 +56,12 @@ class AudioThread(
                     track.play()
                     written = 0L
                     fade = true
+                }
+                // Muted, the radio goes on: only the volume is off.
+                val wanted = if (Player.muted || Player.held) 0f else 1f
+                if (volume != wanted) {
+                    volume = wanted
+                    track.setVolume(volume)
                 }
                 Native.render(session, audio)
                 if (fade) {

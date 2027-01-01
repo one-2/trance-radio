@@ -8,11 +8,11 @@ The generator is code, not a language model. It uses no tokens while it runs.
 ## Phone app (Android)
 
 "Headgun": the same car radio head unit as the web page, with the monkey on top. The monkey claps
-on the beat. It plays with the screen off; Stop is also in the notification. A call or another player
-stops it. A new station starts at once. arm64 only, Android 8 or later.
+on the beat. It starts muted with the app and plays on with the screen off. Mute is also in the notification.
+A call silences it until the call ends. Another player mutes it. Swipe the app from the recent apps to switch it off. A new station starts at once. arm64 only, Android 8 or later.
 
 Web page and app: each station plays like a real one. At the load it is 10 to 70 minutes into its programme,
-at a random point, and it plays on while another station is heard or the radio is stopped. A join starts on
+at a random point, and it plays on while another station is heard or the radio is muted. A join starts on
 a 16th step without audio from before it, so the reverb, the delay and a held chord are missing at first.
 
 The web page plays through an `<audio>` element that MediaSource feeds, so the browser can go on when it is
@@ -104,11 +104,12 @@ only the newest units of one profile.
 
 "Headgun": a car radio head unit in the style of the 2000s, with the monkey on top. The dot-matrix display
 shows the station, BPM, key, section, bar, seed and a picture of the audio. A long station name scrolls.
-The keys and the knob on the faceplate are the only input:
+The radio is always on: there is no play and no stop. It starts muted, without a press. Where a browser
+refuses even muted audio, the first press starts it. The keys and the knob on the faceplate are the only input:
 
 | Button | Key | Effect |
 |---|---|---|
-| PLAY / STOP | space | play or stop |
+| MUTE | space | mute or unmute |
 | `<<`, `>>` | left, right arrow | previous, next station, at once |
 | 1 to 6 | 1 to 6 | choose a station, at once |
 | DISP (the knob) | | spectrum, scope or tunnel |
@@ -132,8 +133,7 @@ the first page. The screen is 4:3 and fills the frame, less a 32 px line below i
 <iframe src="radio/tracker.html" allow="autoplay" width="640" height="512" title="Headgun tracker"></iframe>
 ```
 
-Browsers hold sound until a click. Until then the screen moves without sound, and **Sound on** is shown
-under it.
+It starts muted, and **Sound on** is shown under the screen until the sound is on.
 
 ## Licence
 

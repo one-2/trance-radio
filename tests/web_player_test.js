@@ -64,7 +64,7 @@ function browser(query = '') {
   const timers = [], tasks = [], listeners = {};
   const on = (target) => (name, fn) => { (target[name] ??= []).push(fn); };
   const emit = (target, name) => tasks.push(() => (target[name] ?? []).forEach((fn) => fn()));
-  const env = { element: null, sink: null, visibility: 'visible', frozen: false, asked: 0 };
+  const env = { element: null, sink: null, visibility: 'visible', frozen: false, asked: 0, mutes: [] };
 
   class Sink {
     constructor() { this.ranges = []; this.updating = false; this.on = {}; this.addEventListener = on(this.on); }
@@ -124,11 +124,12 @@ function browser(query = '') {
   const document = { get visibilityState() { return env.visibility; }, addEventListener: on(listeners) };
   const session = { handlers: {}, setActionHandler(name, fn) { this.handlers[name] = fn; } };
   const window = { MediaSource };
+  const intervals = [];
   const context = vm.createContext({
     window, document, Audio, MediaSource, FlacMp4: Flac, URLSearchParams, URL: { createObjectURL: () => 'blob:' },
     location: { search: query }, navigator: { mediaSession: session }, MediaMetadata: class {},
     performance: { now: () => time * 1000 }, Date: { now: () => time * 1000 },
-    setTimeout: (fn, ms) => timers.push({ at: time + ms / 1000, fn }), console,
+    setTimeout: (fn, ms) => timers.push({ at: time + ms / 1000, fn }), setInterval: (fn) => intervals.push(fn), console,
   });
   vm.runInContext('const beats = [];', context);
   vm.runInContext(fs.readFileSync(path.join(web, 'player.js'), 'utf8'), context);
@@ -146,7 +147,7 @@ function browser(query = '') {
     },
   };
   const player = context.createPlayer(worker, {
-    keep: true, onPlay: () => player.resume(), onPause: () => player.pause(), onReport: (line) => reports.push(line),
+    keep: true, onMute: (on) => env.mutes.push(on), onReport: (line) => reports.push(line),
   });
   const drain = () => { for (let n = 0; tasks.length; n++) { assert(n < 100000, 'no end'); tasks.shift()(); } };
   // `frozen`: the element plays what it has, and no script runs.
@@ -159,6 +160,7 @@ function browser(query = '') {
       drain();
     }
   };
+  env.press = () => { (listeners.pointerdown ?? []).forEach((fn) => fn()); drain(); };
   env.see = (state) => { env.visibility = state; emit(listeners, 'visibilitychange'); if (!env.frozen) drain(); };
   Object.assign(env, { player, window, reports, session });
   return env;
@@ -211,15 +213,31 @@ const start = () => {
   assert(env.element.currentTime > env.window.radioJumpTo, 'jumped');
   assert.strictEqual(env.window.radioGaps, 0);
 }
-{ // Stop, then Play: live again.
+{ // It starts muted and runs. Mute and unmute leave the clock running: no jump.
   const env = start();
-  env.player.pause();
+  assert.strictEqual(env.element.muted, true);
+  env.session.handlers.play();
+  assert.strictEqual(env.element.muted, false);
+  env.session.handlers.pause();
+  assert.strictEqual(env.element.muted, true);
   const at = env.element.currentTime;
   env.run(3);
-  assert.strictEqual(env.element.currentTime, at);
-  env.player.resume();
-  env.run(1);
-  assert(env.element.currentTime > env.window.radioJumpTo, 'jumped');
+  assert(env.element.currentTime > at + 2.5, 'stopped');
+  env.session.handlers.pause();        // pause on a muted radio unmutes
+  assert.strictEqual(env.element.muted, false);
+  assert.deepStrictEqual(env.mutes, [false, true, false]);
+  assert.strictEqual(env.window.radioJumpTo, undefined);
+}
+{ // The system pauses the element and plays it again: live, by itself. A press starts one that stays paused.
+  for (const again of [(env) => env.element.play(), (env) => env.press()]) {
+    const env = start();
+    env.element.pause();
+    env.run(5);
+    assert.strictEqual(env.window.radioJumpTo, undefined);
+    again(env);
+    env.run(1);
+    assert(!env.element.paused && env.element.currentTime > env.window.radioJumpTo, 'joined again');
+  }
 }
 { // No script for longer than the buffer: the report says so, and the station is joined again.
   const env = start();
@@ -253,10 +271,9 @@ const start = () => {
   env.see('visible');
   env.run(1);
   assert.match(env.reports.at(-1), /element paused/);
-  env.player.resume();
   env.run(1);
   env.see('hidden');
-  env.session.handlers.pause();
+  env.session.handlers.pause();        // the user's mute is no fault
   env.run(10);
   env.see('visible');
   env.run(1);

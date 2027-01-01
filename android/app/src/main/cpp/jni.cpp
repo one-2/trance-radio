@@ -70,13 +70,13 @@ NATIVE(jintArray, faceLayout)(JNIEnv* env, jobject, jboolean wide) {
 
 // Draws into a direct buffer of width x height x 4 bytes, which is what Bitmap.copyPixelsFromBuffer
 // takes for ARGB_8888. The screen's thread only.
-NATIVE(void, faceDraw)(JNIEnv* env, jobject, jobject buffer, jlong heard, jboolean playing, jint station, jint mode,
+NATIVE(void, faceDraw)(JNIEnv* env, jobject, jobject buffer, jlong heard, jboolean muted, jint station, jint mode,
                        jint pressed, jdouble seconds, jboolean wide) {
     static face::HeadUnit unit;
     const face::Layout& l = face::layout(wide);
     const jlong size = static_cast<jlong>(l.width) * l.height * 4;
     void* to = env->GetDirectBufferAddress(buffer);
     if (!to || env->GetDirectBufferCapacity(buffer) < size) return;
-    memcpy(to, app::draw_unit(unit, heard, playing, station, mode, static_cast<uint32_t>(pressed), seconds, wide),
+    memcpy(to, app::draw_unit(unit, heard, muted, station, mode, static_cast<uint32_t>(pressed), seconds, wide),
            static_cast<size_t>(size));
 }

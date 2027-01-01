@@ -32,8 +32,7 @@ class MonkeyView(context: Context) : View(context) {
         val side = minOf(width, height)
         if (side <= 0) return
         val heard = Player.heard
-        val playing = Player.playing
-        val opening = if (playing && heard != null) Native.opening(heard.now()) else 1f
+        val opening = if (!Player.muted && heard != null) Native.opening(heard.now()) else 1f
 
         canvas.translate((width - side) / 2f, (height - side) / 2f)
         val unit = side / GRID.toFloat()
@@ -46,7 +45,7 @@ class MonkeyView(context: Context) : View(context) {
         to.offset(2 * out, 0f)
         canvas.drawBitmap(armRight, null, to, paint)
 
-        if (playing) postInvalidateOnAnimation()
+        if (!Player.muted) postInvalidateOnAnimation()
     }
 
     private companion object {

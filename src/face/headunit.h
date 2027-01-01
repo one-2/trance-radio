@@ -21,7 +21,7 @@ constexpr int STATIONS = 6;
 constexpr int MODES    = 3;      // DISP: spectrum bars, scope, tunnel
 constexpr int BANDS    = 24;
 
-enum Button { PREV, PLAY, NEXT, DISP, PRESET1, BUTTONS = PRESET1 + STATIONS };
+enum Button { PREV, MUTE, NEXT, DISP, PRESET1, BUTTONS = PRESET1 + STATIONS };
 
 struct Rect {
     int x, y, w, h;
@@ -43,7 +43,7 @@ struct State {
     int bpm = 0;                  // 0 = not known yet
     int bar = 0, unit = 0, units = 0;
     uint32_t seed = 0;            // 0 = none yet
-    bool playing = false;
+    bool muted = true;            // the radio is always on; muted, the analyzer gets no audio
     bool tuning = false;          // the station is chosen and not heard yet
     int mode = 0;                 // 0 .. MODES - 1
     uint32_t pressed = 0;         // bit per Button that is held down

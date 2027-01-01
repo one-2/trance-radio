@@ -33,7 +33,7 @@ Layout make_layout(bool wide) {
         l.height = 420;
         l.display = {14, 42, 332, 198};
         l.buttons[PREV] = {14, 263, 68, 62};
-        l.buttons[PLAY] = {85, 255, 94, 78};
+        l.buttons[MUTE] = {85, 255, 94, 78};
         l.buttons[NEXT] = {182, 263, 68, 62};
         l.buttons[DISP] = {260, 250, 90, 90};
         for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {13 + i * 56, 350, 54, 56};
@@ -42,7 +42,7 @@ Layout make_layout(bool wide) {
         l.height = 340;
         l.display = {14, 38, 612, 176};
         l.buttons[PREV] = {22, 225, 76, 52};
-        l.buttons[PLAY] = {101, 224, 108, 54};
+        l.buttons[MUTE] = {101, 224, 108, 54};
         l.buttons[NEXT] = {212, 225, 76, 52};
         l.buttons[DISP] = {536, 229, 98, 98};
         for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {20 + i * 84, 284, 82, 53};
@@ -184,7 +184,7 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
     // The wordmark, and the lamps beside it.
     paint::wordmark(f, 14, wide ? 5.0f : 8.0f, wide ? 2.6f : 2.5f);
     const char* const lamps[3] = {"PWR", "ST", "GEN"};
-    const bool lit[3] = {s.playing, s.playing, s.seed != 0};
+    const bool lit[3] = {true, true, s.seed != 0};
     for (int i = 0; i < 3; ++i) {
         const float x = W - 118 + static_cast<float>(i) * 36, y = wide ? 13.0f : 15.0f;
         if (lit[i]) paint::oval(f, Oval{x + 12, y, 7, 7}, paint::alpha(LED_ON, 0.3f), paint::alpha(LED_ON, 0.3f));
@@ -204,10 +204,10 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
         paint::round(f, r.grow(2), 0xFF6B717C, 0xFFF4F6F9);
         paint::round(f, r, 0xFF3A3F49, 0xFF777E8A);
     };
-    const Rect &prev = l.buttons[PREV], &play = l.buttons[PLAY], &next = l.buttons[NEXT], &disp = l.buttons[DISP];
+    const Rect &prev = l.buttons[PREV], &mute = l.buttons[MUTE], &next = l.buttons[NEXT], &disp = l.buttons[DISP];
     const Rect &first = l.buttons[PRESET1], &last = l.buttons[PRESET1 + STATIONS - 1];
-    cluster({static_cast<float>(prev.x - 6), static_cast<float>(play.y), static_cast<float>(next.x + next.w - prev.x + 12),
-             static_cast<float>(play.h), static_cast<float>(play.h) / 2});
+    cluster({static_cast<float>(prev.x - 6), static_cast<float>(mute.y), static_cast<float>(next.x + next.w - prev.x + 12),
+             static_cast<float>(mute.h), static_cast<float>(mute.h) / 2});
     const Round bar{static_cast<float>(first.x - 6), static_cast<float>(first.y - 1),
                     static_cast<float>(last.x + last.w - first.x + 12), static_cast<float>(first.h + 2),
                     static_cast<float>(first.h) / 2};
@@ -215,8 +215,8 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
 
     const auto down = [&](int b) { return ((s.pressed >> b) & 1u) != 0; };
 
-    // Previous and next: they curve round the play key.
-    const Oval around{play.x + play.w / 2.0f, play.y + play.h / 2.0f, play.w / 2.0f + 2, play.h / 2.0f + 2};
+    // Previous and next: they curve round the mute key.
+    const Oval around{mute.x + mute.w / 2.0f, mute.y + mute.h / 2.0f, mute.w / 2.0f + 2, mute.h / 2.0f + 2};
     for (const int b : {PREV, NEXT}) {
         const Rect& r = l.buttons[b];
         const float x = static_cast<float>(r.x), y = static_cast<float>(r.y), w = static_cast<float>(r.w),
@@ -229,22 +229,34 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
             paint::triangle(f, cx + at - dir * 7, cy - 9, cx + at - dir * 7, cy + 9, cx + at + dir * 7, cy, RED);
     }
 
-    // Play and stop, in a red ring.
+    // Mute, in a red ring: a speaker with a cross, lit while muted.
     {
         const float cx = around.cx, cy = around.cy;
-        const Oval disc{cx, cy, play.w / 2.0f - 4, play.h / 2.0f - 2};
+        const Oval disc{cx, cy, mute.w / 2.0f - 4, mute.h / 2.0f - 2};
         paint::oval(f, disc.grow(2), SEAM, SEAM);
-        paint::oval(f, disc, down(PLAY) ? SILVER_DARK : SILVER_LIGHT, down(PLAY) ? SILVER_LIGHT : SILVER_DARK);
+        paint::oval(f, disc, down(MUTE) ? SILVER_DARK : SILVER_LIGHT, down(MUTE) ? SILVER_LIGHT : SILVER_DARK);
         const Oval ring = disc.grow(-4);
         paint::oval(f, ring, 0xFFE8354A, 0xFF8E0A1E);
-        paint::oval(f, ring.grow(-3), down(PLAY) ? 0xFF8D949F : 0xFFF0F2F5, down(PLAY) ? 0xFFBEC3CC : 0xFFA9AFB9);
-        const float y = cy - (wide ? 17.0f : 20.0f) + (down(PLAY) ? 2.0f : 0.0f);
-        if (s.playing) {
-            paint::round(f, {cx - 8, y, 16, 16, 2}, RED, RED);
-        } else {
-            paint::triangle(f, cx - 7, y - 1, cx - 7, y + 17, cx + 11, y + 8, RED);
-        }
-        text(s.playing ? "STOP" : "PLAY", cx, y + 21, 2, RED);
+        const Argb top = s.muted ? 0xFFFF6A52 : 0xFFF0F2F5, bottom = s.muted ? 0xFFD01530 : 0xFFA9AFB9;
+        paint::oval(f, ring.grow(-3), down(MUTE) ? paint::mix(top, SEAM, 0.3f) : top,
+                    down(MUTE) ? paint::mix(bottom, 0xFFFFFFFF, 0.2f) : bottom);
+        const Argb ink = s.muted ? 0xFFFFFFFF : RED;
+        const float y = cy - (wide ? 17.0f : 20.0f) + (down(MUTE) ? 2.0f : 0.0f);
+        // The speaker: its box and its cone.
+        paint::fill(f, cx - 13, y, 12, 16,
+                    [&](float px, float py) {
+                        const float out = std::max(0.0f, px - (cx - 8));
+                        return px >= cx - 13 && px <= cx - 1 && std::abs(py - y - 8) <= 4 + out * 0.6f;
+                    },
+                    flat(ink));
+        paint::fill(f, cx + 2, y + 2, 12, 12,
+                    [&](float px, float py) {
+                        const float dx = px - (cx + 8), dy = py - (y + 8);
+                        return std::abs(dx) <= 5 && std::abs(dy) <= 5 &&
+                               std::min(std::abs(dx - dy), std::abs(dx + dy)) <= 2.0f;
+                    },
+                    flat(ink));
+        text("MUTE", cx, y + 21, 2, ink);
     }
 
     // The preset keys: pieces of one long oval.
@@ -292,7 +304,7 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
         const Round lcd{304, 232, 216, 40, 8};
         paint::round(f, lcd.grow(3), SEAM, 0xFFE8EBEF);
         paint::round(f, lcd, 0xFF0A1FB0, 0xFF2A55F0);
-        const std::string line = "P" + std::to_string(s.preset + 1) + (s.playing ? "  ON AIR" : "  STANDBY");
+        const std::string line = "P" + std::to_string(s.preset + 1) + (s.muted ? "  MUTE" : "  ON AIR");
         text(line, lcd.x + lcd.w / 2, lcd.y + 12, 3, 0xFFD6E4FF);
     }
 
@@ -345,8 +357,8 @@ void HeadUnit::draw_scope(const Rect& r, const float* samples) {
 void HeadUnit::draw_tunnel(const Rect& r, const State& s, float dt) {
     const Canvas::ClipScope inside(canvas_, r.x, r.y, r.w, r.h);
     const float bass = (bars_[0] + bars_[1] + bars_[2] + bars_[3]) / 4.0f;
-    const float beat = s.playing ? 1.0f - s.opening : 0.0f;
-    travel_ = std::fmod(travel_ + dt * (s.playing ? 0.25f + bass : 0.05f), 1.0f);
+    const float beat = s.muted ? 0.0f : 1.0f - s.opening;
+    travel_ = std::fmod(travel_ + dt * (s.muted ? 0.05f : 0.25f + bass), 1.0f);
     const int cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     constexpr int FRAMES = 7;
     const Argb colors[3] = {DOT_BLUE, DOT_AMBER, DOT_WHITE};
@@ -382,7 +394,7 @@ void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r,
     const std::string preset = "P" + std::to_string(s.preset + 1);
     const int pitch = wide ? 5 : 4;
     matrix(canvas_, preset, r.x + 8, r.y + 10, pitch, DOT_WHITE, DOT_BLUE);
-    const int hop = s.playing && s.opening < 0.5f ? 3 : 0;
+    const int hop = !s.muted && s.opening < 0.5f ? 3 : 0;
     static const char* const NOTE[6] = {"..##.", "..#.#", "..#..", "..#..", "###..", "###.."};
     for (int row = 0; row < 6; ++row)
         for (int col = 0; col < 5; ++col)
@@ -396,9 +408,9 @@ void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r,
     const int left = r.x + pane + 8, right = r.x + r.w - 10, room = right - left;
 
     // The indicators.
-    const bool known = s.playing && !s.tuning && !s.section.empty();
-    const char* const marks[3] = {"PLAY", "TUNE", "BEAT"};
-    const bool on[3] = {s.playing, s.playing && (s.tuning || s.section.empty()), s.playing && s.opening < 0.4f};
+    const bool known = !s.tuning && !s.section.empty();
+    const char* const marks[3] = {"MUTE", "TUNE", "BEAT"};
+    const bool on[3] = {s.muted, s.tuning || s.section.empty(), !s.muted && s.opening < 0.4f};
     for (int i = 0; i < 3; ++i)
         canvas_.text(marks[i], left + i * 60, r.y + 6, on[i] ? DOT_AMBER : LABEL_DIM, TextSize::SMALL);
     const char* const looks[MODES] = {"SPEC", "WAVE", "TUNL"};
@@ -435,10 +447,10 @@ void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r,
     std::string key = s.key.empty() ? "--" : s.key;
     const size_t harmonic = key.find("harmonic-minor");
     if (harmonic != std::string::npos) key.replace(harmonic, std::string::npos, "harm min");
-    std::string section = !s.playing ? "STOPPED" : s.tuning ? "TUNING" : s.section.empty() ? "LOADING" : s.section;
+    std::string section = s.tuning ? "TUNING" : s.section.empty() ? "LOADING" : s.section;
     if (known) section += " " + std::to_string(s.unit) + "/" + std::to_string(s.units);
     const std::string bpm = s.bpm > 0 ? std::to_string(s.bpm) + " BPM" : "--- BPM";
-    const std::string bar = !s.playing ? "PRESS PLAY" : known ? "BAR " + std::to_string(s.bar) + "/8" : "BAR -/8";
+    const std::string bar = s.muted ? "MUTE" : known ? "BAR " + std::to_string(s.bar) + "/8" : "BAR -/8";
     if (wide) {
         const int y = r.y + 63;
         canvas_.text(bpm, left, y, DOT_AMBER, TextSize::SMALL);
@@ -454,7 +466,7 @@ void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r,
 
     const int foot = s.seed ? 16 : 4;
     const Rect picture = {r.x + 8, r.y + top, r.w - 16, r.h - top - foot - 2};
-    if (s.mode == 1) draw_scope(picture, samples);
+    if (s.mode == 1) draw_scope(picture, s.muted ? nullptr : samples);
     else if (s.mode == 2) draw_tunnel(picture, s, dt);
     else draw_bars(picture);
 
@@ -468,11 +480,11 @@ const uint8_t* HeadUnit::draw(const State& state, const float* samples, double s
     const Layout& l = layout(wide);
     const float dt = last_ < 0 ? 1.0f / 60 : static_cast<float>(std::max(0.0, std::min(0.1, seconds - last_)));
     last_ = seconds;
-    analyze(samples, dt);
+    analyze(state.muted ? nullptr : samples, dt);
 
     // The faceplate anew only when something on it changed.
     const uint32_t shows = (state.pressed & 0x3FFu) | static_cast<uint32_t>(state.preset & 7) << 10 |
-                           (state.playing ? 1u << 13 : 0u) | (state.seed ? 1u << 14 : 0u) | (wide ? 1u << 15 : 0u);
+                           (state.muted ? 1u << 13 : 0u) | (state.seed ? 1u << 14 : 0u) | (wide ? 1u << 15 : 0u);
     if (shows != plateShows_) {
         plateShows_ = shows;
         draw_faceplate(state, wide);
