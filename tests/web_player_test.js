@@ -173,6 +173,24 @@ const start = () => {
   return env;
 };
 
+{ // The clap of monkey.js, as BeatClock::opening (tests/test_beat.cpp): 120 BPM, a beat is 0.5 s.
+  const context = vm.createContext({ window: {} });
+  vm.runInContext(fs.readFileSync(path.join(web, 'monkey.js'), 'utf8'), context);
+  const at = (times, heard) => vm.runInContext(
+    `beats.length = 0; beats.push(...${JSON.stringify(times)}.map((time) => ({ time, bpm: 120 }))); opening(${heard})`, context);
+  const near = (a, b) => assert(Math.abs(a - b) < 0.01, `opening ${a}, not ${b}`);
+  const arc = (part) => Math.sin(Math.PI * part);
+  near(at([], 1), 1);
+  near(at([1, 1.5, 2], 1.125), arc(0.25));          // evenly spaced beats: one arc
+  near(at([1, 1.5, 2], 1.5), 0);
+  near(at([1, 3], 2), 1);                           // a long gap: open,
+  near(at([1, 3], 2.875), arc(0.25));               // then closing just before the next hit
+  near(at([1, 1.125], 1.0625), 1);                  // 16ths: fully open between two hits
+  near(at([1, 1.125], 1.129), 0);
+  near(at([1], 0.875), arc(0.25));
+  near(at([1], 1.5), 1);                            // no next hit: stays open
+}
+
 { // It plays, 3 s ahead; 30 s while hidden; no report when all was well; memory behind is removed.
   const env = start();
   assert.strictEqual(env.window.radioRoute, 'stream');

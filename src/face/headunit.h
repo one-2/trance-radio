@@ -51,7 +51,7 @@ struct State {
     bool tuning = false;          // the station is chosen and not heard yet
     int mode = 0;                 // 0 .. MODES - 1
     uint32_t pressed = 0;         // bit per Button that is held down
-    float opening = 1.0f;         // the monkey's arms: 0 on a beat
+    float opening = 1.0f;         // the monkey's arms: 0 on a cymbal hit
     int bank = 0;                 // the bank that the preset keys show, 0-based (BAND changes it)
     int stations = PRESETS;       // how many there are; a key with none is dim
 };

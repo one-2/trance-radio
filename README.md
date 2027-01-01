@@ -7,8 +7,8 @@ The generator is code, not a language model. It uses no tokens while it runs.
 
 ## Phone app (Android)
 
-"Headgun": the same car radio head unit as the web page, with the monkey on top. The monkey claps
-on the beat. It starts muted with the app and plays on with the screen off. Mute is also in the notification.
+"Headgun": the same car radio head unit as the web page, with the monkey on top. The monkey clashes
+its cymbals on the hats, cymbals and noise. It starts muted with the app and plays on with the screen off. Mute is also in the notification.
 A call silences it until the call ends. Another player mutes it. Swipe the app from the recent apps to switch it off. A new station starts at once. arm64 only, Android 8 or later.
 
 Web page and app: each station plays like a real one. At the load it is 10 to 70 minutes into its programme,
