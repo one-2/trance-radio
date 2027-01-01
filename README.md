@@ -1,5 +1,7 @@
 # trance-radio
 
+<img src="art/monkey.svg" alt="A wind-up monkey with cymbals" width="240">
+
 Endless generated trance, played by the [TranceTracker](https://github.com/one-2/TranceTracker) engine.
 The generator is code, not a language model. It uses no tokens while it runs.
 
