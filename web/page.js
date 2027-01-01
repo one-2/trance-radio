@@ -3,14 +3,14 @@
 // unit here, from the state and the audio that are heard now, so a button shows at once.
 const $ = (id) => document.getElementById(id);
 // In face::Button's order (src/face/headunit.h).
-const buttons = ['prev', 'start', 'next', 'disp', 'preset1', 'preset2', 'preset3', 'preset4', 'preset5', 'preset6']
+const buttons = ['prev', 'mute', 'next', 'disp', 'preset1', 'preset2', 'preset3', 'preset4', 'preset5', 'preset6']
   .map($);
-const PREV = 0, PLAY = 1, NEXT = 2, DISP = 3, PRESET1 = 4, STATIONS = 6, MODES = 3, SAMPLES = 2048;
+const PREV = 0, MUTE = 1, NEXT = 2, DISP = 3, PRESET1 = 4, STATIONS = 6, MODES = 3, SAMPLES = 2048;
 // Smallest button side in picture pixels, and the monkey's size, upright and wide.
 const BUTTON = 52, MONKEY = { tall: 180, wide: 200 }, FEET = 496.5 / 512;   // art/monkey.svg: the soles
 
 let names = [], titles = [];
-let station = 0, mode = 0, playing = false, seed = 0;
+let station = 0, mode = 0, muted = true, seed = 0;
 let player = null, state = null;       // state: the newest that is heard, of the station chosen
 let report = '';                       // what went wrong while hidden, until the next button
 const loaded = Date.now();             // every station has played since now
@@ -24,7 +24,7 @@ window.radioMode = 0;
 
 loadMonkey($('monkey'), (what) => fail(what));
 
-// The worker loads at once, so that the list of stations is there before Play.
+// The worker loads at once: the radio starts, muted, when it has the list of stations.
 const worker = new Worker('worker.js');
 const fail = (what) => { window.radioError = what; $('status').textContent = `Error: ${what}`; };
 worker.onerror = (e) => fail(e.message);
@@ -35,9 +35,10 @@ worker.onmessage = ({ data }) => {
   titles.forEach((title, i) => buttons[PRESET1 + i]?.setAttribute('aria-label', `Station ${i + 1}: ${title}`));
   for (const b of buttons) b.disabled = false;
   tune(Math.max(names.indexOf(new URLSearchParams(location.search).get('profile')), 0));
+  begin();
 };
 
-// Another station, at once. While stopped it is only chosen.
+// Another station, at once.
 function tune(to) {
   if (to === station) return;
   report = '';
@@ -46,40 +47,37 @@ function tune(to) {
   player?.tune(station);
 }
 
-// Stop pauses the audio; Play goes on from there.
-function toggle() {
+function shown(on) {
   report = '';
-  playing = !playing;
-  buttons[PLAY].setAttribute('aria-label', playing ? 'Stop' : 'Play');
-  if (!player) return begin();
-  if (playing) player.resume(); else { player.pause(); pose(1); }
+  muted = on;
+  buttons[MUTE].setAttribute('aria-pressed', on);
+  if (on) pose(1);
   status();
 }
 
 // Late buffers are shown only when there are some: a click without them has another cause.
 function status() {
   const late = window.radioGaps ? ` Late buffers: ${window.radioGaps}` : '';
-  $('status').textContent = report || (playing ? 'Playing' : 'Stopped') + late;
+  $('status').textContent = report || (muted ? 'Muted. Press MUTE to hear.' : 'On air') + late;
 }
 
 function begin() {
   const asked = Number(new URLSearchParams(location.search).get('seed'));
   seed = Number.isInteger(asked) && asked > 0 && asked < 2 ** 32 ? asked : (Date.now() % (2 ** 32 - 1)) + 1;
   $('seed').textContent = seed;
-  $('status').textContent = 'Loading…';
 
   player = createPlayer(worker, {
     keep: true,
-    onPlay: () => { if (!playing) toggle(); },
-    onPause: () => { if (playing) toggle(); },
+    onMute: shown,
     onReport: (line) => { if (line) { report = line; status(); } },
     onError: (what) => { report = `Audio error: ${what}`; status(); },
   });
+  shown(muted);
   player.resume();
   worker.postMessage({ type: 'start', seed, loaded, profile: station });
 }
 
-buttons[PLAY].onclick = toggle;
+buttons[MUTE].onclick = () => player?.mute(!muted);
 buttons[PREV].onclick = () => tune((station + STATIONS - 1) % STATIONS);
 buttons[NEXT].onclick = () => tune((station + 1) % STATIONS);
 buttons[DISP].onclick = () => { mode = (mode + 1) % MODES; window.radioMode = mode; };
@@ -96,7 +94,7 @@ buttons.forEach((b, i) => {
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const at = /^[1-6]$/.test(e.key) ? PRESET1 + Number(e.key) - 1
-    : { ' ': PLAY, ArrowLeft: PREV, ArrowRight: NEXT }[e.key];
+    : { ' ': MUTE, ArrowLeft: PREV, ArrowRight: NEXT }[e.key];
   if (at === undefined) return;
   e.preventDefault();                  // space must not also press the focused button
   if (e.repeat || buttons[at].disabled) return;
@@ -150,12 +148,14 @@ function frame(now) {
   const hidden = document.visibilityState === 'hidden';
   let open = 1;
   samples.fill(0);
-  if (playing && player) {
+  if (player) {
     const heard = player.heard();
     const { state: s } = player.take(heard);
     if (s) show(s);
-    open = opening(heard);
-    if (!hidden) player.samples(heard, samples);
+    if (!muted) {                      // muted: the spectrum is flat and the monkey still
+      open = opening(heard);
+      if (!hidden) player.samples(heard, samples);
+    }
   }
   pose(open);
   if (!face || hidden) return;
@@ -165,7 +165,7 @@ function frame(now) {
   const picture = face.ccall('face_draw', 'number',
     ['string', 'string', 'string', ...Array(13).fill('number')],
     [titles[station] ?? 'Headgun', s?.key ?? '', s?.section ?? '', station, s?.bpm ?? 0, s?.bar ?? 0,
-      s?.unit_in_section ?? 0, s?.section_units ?? 0, seed, playing, !s, mode, held, open, now / 1000, wide]);
+      s?.unit_in_section ?? 0, s?.section_units ?? 0, seed, muted, !s, mode, held, open, now / 1000, wide]);
   const pixels = new Uint8ClampedArray(face.HEAPU8.buffer, picture, size.width * size.height * 4);
   canvas.putImageData(new ImageData(pixels, size.width, size.height), 0, 0);
   window.radioHeard = samples.reduce((peak, v) => Math.max(peak, Math.abs(v)), 0);

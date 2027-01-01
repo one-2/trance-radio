@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Headgun</string>
-    <string name="play">Play</string>
-    <string name="stop">Stop</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="muted">Muted</string>
     <string name="playing">Playing</string>
     <string name="channel">Playback</string>
     <string name="monkey">A wind-up monkey that claps on the beat</string>

@@ -26,7 +26,8 @@ const fadeIn = (audio) => {
 };
 
 // Both outputs have a clock in seconds: now(), and put(audio) returns where on it the buffer starts.
-// `note` takes what is wrong, for the report after the page was hidden. `changed`: started or stopped.
+// `note` takes what is wrong, for the report after the page was hidden. `changed`: started or held. `paused`: the system holds it.
+// mute(on) silences an output and leaves it running: the radio is always on.
 
 // live. ?route=direct also leaves out the <audio> element, to hear whether that causes a fault on a device.
 function liveOutput({ direct, note, changed, ended, wanted, paused }) {
@@ -47,9 +48,10 @@ function liveOutput({ direct, note, changed, ended, wanted, paused }) {
     element = new Audio();
     element.srcObject = stream.stream;
     element.onpause = () => { if (wanted() && element.paused) { note('element paused'); paused(); } };
+    element.onplay = changed;
   } catch { element = null; }
   context.addEventListener('statechange', () => {
-    if (wanted() && context.state !== 'running') note(`context ${context.state}`);
+    if (wanted() && context.state !== 'running') { note(`context ${context.state}`); paused(); }
     changed();
   });
   window.radioContext = context;
@@ -60,6 +62,10 @@ function liveOutput({ direct, note, changed, ended, wanted, paused }) {
     context,
     running: () => context.state === 'running',
     now: () => context.currentTime,
+    mute(on) {
+      out.gain.value = on ? 0 : 1;
+      if (element) element.muted = on;
+    },
     ahead: () => Math.max(next / RATE - context.currentTime, 0),
     put(audio) {
       const now = context.currentTime;
@@ -97,10 +103,6 @@ function liveOutput({ direct, note, changed, ended, wanted, paused }) {
     resume() {
       context.resume();
       element?.play().then(() => route(stream), () => route(context.destination));
-    },
-    pause() {
-      context.suspend();
-      element?.pause();
     },
     heard() {
       const stamp = context.getOutputTimestamp?.();
@@ -206,6 +208,7 @@ function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
     context: null,
     running: () => !element.paused,
     now: () => element.currentTime,
+    mute(on) { element.muted = on; },
     ahead: () => Math.max(next / RATE - (jump ?? element.currentTime), 0),
     put(audio) {
       if (fresh) fadeIn(audio);
@@ -227,9 +230,8 @@ function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
       flowing = false;
     },
     resume() {
-      element.play().catch(() => {});  // refused without a click: the page offers one
+      element.play().catch(() => {});  // refused, also when muted: the first press starts it
     },
-    pause() { element.pause(); },
     // The element's time moves in steps; between them the clock goes on.
     heard() {
       const at = element.currentTime, now = performance.now();
@@ -240,14 +242,18 @@ function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
   };
 }
 
+// The radio starts muted and is never stopped. The system's media controls work the mute.
 // hold: until the output runs, keep the buffers back, for the page to skip() by its own clock.
-// onPlay, onPause: the system's media controls. onReport: what went wrong while hidden, or ''.
+// onMute: the mute changed. onReport: what went wrong while hidden, or ''.
 // keep: samples() is wanted. Uses `beats` of monkey.js.
-function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onReport, onError }) {
+function createPlayer(worker, { hold = false, keep = false, onMute, onReport, onError }) {
   const held = [];                     // chunks not sent to the output yet
   let due = [];                        // { time, state } or { time, picture }, oldest first
   const tape = [];                     // { time, audio }: the buffers sent, if `keep`
-  let ready = false, pending = 0, wanted = false, stopped = false, tune = 0;
+  let ready = false, pending = 0, wanted = false, tune = 0;
+  let muted = true;
+  let stalled = false;                 // the browser or the system holds the sound: join live when it goes on
+  let late = false;                    // the audio ran out since the last join
   let away = null;                     // while hidden and playing: since when, and what went wrong
   const hidden = () => document.visibilityState === 'hidden';
 
@@ -255,21 +261,26 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
   const route = new URLSearchParams(location.search).get('route');
   const hooks = {
     direct: route === 'direct',
-    note: (what) => { if (away) away.faults.set(what, (away.faults.get(what) ?? 0) + 1); },
-    changed: () => { release(); player.onstatechange?.(); },
+    note: (what) => {
+      if (what === 'ran out') late = true;
+      if (away) away.faults.set(what, (away.faults.get(what) ?? 0) + 1);
+    },
+    changed: () => { rejoin(); release(); player.onstatechange?.(); },
     ended: () => pump(),
     wanted: () => wanted,
-    paused: () => onPause(),
+    paused: () => { stalled = true; },
     unsupported: () => fallBack(),
   };
   const streams = route !== 'live' && route !== 'direct' && !!window.MediaSource?.isTypeSupported(FlacMp4.TYPE);
   let output = streams ? streamOutput(hooks) : liveOutput(hooks);
   window.radioRoute = output.name;
+  output.mute(muted);
   const ahead = () => output.ahead() + held.length * DUR;
   // The stream was refused: go on with the live output. What was sent to the stream is dropped.
   const fallBack = () => {
     output = liveOutput(hooks);
     window.radioRoute = output.name;
+    output.mute(muted);
     due = [];
     tape.length = 0;
     beats.length = 0;
@@ -280,9 +291,9 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
   const session = navigator.mediaSession;
   if (session) {
     session.metadata = new MediaMetadata({ title: 'Headgun' });
-    // The user's own stop is no fault.
-    session.setActionHandler('play', onPlay);
-    session.setActionHandler('pause', () => { if (away) away.user = true; onPause(); });
+    session.setActionHandler('play', () => player.mute(false));
+    // A browser may keep showing pause while muted audio plays: pause then unmutes.
+    session.setActionHandler('pause', () => player.mute(!muted));
   }
 
   const pump = () => {
@@ -323,10 +334,8 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
     const time = (Date.now() - gone.since) / 1000;
     const lost = time - (output.now() - gone.at);
     const faults = [...gone.faults].map(([what, n]) => (n > 1 ? `${what} x${n}` : what));
-    if (!gone.user) {
-      if (lost > 2 && !gone.jumped) faults.unshift(`audio stopped ${Math.round(lost)} s`);
-      if (wanted && !output.running()) faults.push('not playing');
-    }
+    if (lost > 2 && !gone.jumped) faults.unshift(`audio stopped ${Math.round(lost)} s`);
+    if (wanted && !output.running()) faults.push('not playing');
     if (!faults.length) return onReport?.('');
     onReport?.(`Hidden ${Math.round(time)} s (${output.name}): ${faults.join(', ')}`);
     // A stream that ran out goes on late: join live again.
@@ -337,7 +346,7 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
     if (hidden()) {                    // 20 s of pictures is hundreds of MB
       due = due.filter((d) => !d.picture);
       for (const chunk of held) chunk.screens = [];
-      if (wanted && !hold) away = { since: Date.now(), at: output.now(), faults: new Map(), user: false };
+      if (wanted && !hold) away = { since: Date.now(), at: output.now(), faults: new Map() };
     } else if (away) {
       // A moment for the events and the clock that waited.
       const gone = away;
@@ -347,11 +356,13 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
         report(gone);
       }, 300);
     }
+    if (!hidden()) wake();
     pump();
   });
 
   // Another station, or the same one live again: everything ahead or held goes.
   const join = (profile) => {
+    late = false;
     worker.postMessage({ type: 'tune', profile, tune: ++tune });
     if (away) away.jumped = true;      // the clock jumps: it does not count the time
     output.flush();
@@ -362,26 +373,45 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
     pump();
   };
 
+  // Starts the sound again where the browser or the system holds it: at a press, and back in front.
+  const wake = () => {
+    if (!wanted || (!stalled && output.running())) return;
+    stalled = true;
+    output.resume();
+  };
+  const rejoin = () => {
+    if (!stalled || !output.running()) return;
+    stalled = false;
+    join();
+  };
+  for (const type of ['pointerdown', 'pointerup', 'keydown']) document.addEventListener(type, wake, true);
+  // A held context takes no audio focus from others, so it can be asked again and again. An element is left to
+  // the browser: play() on a timer would take the sound back from another player.
+  setInterval(() => { if (stalled && output.name === 'live') output.resume(); }, 2000);
+
   Object.defineProperty(window, 'radioAhead', { get: ahead, configurable: true });
 
   const player = {
     get context() { return output.context; },
     running: () => output.running(),
     onstatechange: null,
-    // Call from a click where there is one: the browser may refuse sound without it.
+    // Once, at the start. A browser lets muted audio start by itself.
     resume() {
       wanted = true;
-      if (stopped) { stopped = false; join(); }   // Play joins live, not where it stopped
       output.resume();
-      if (session) session.playbackState = 'playing';
+      if (session) session.playbackState = muted ? 'paused' : 'playing';
       release();
       pump();
     },
-    pause() {
-      wanted = false;
-      stopped = true;
-      output.pause();
-      if (session) session.playbackState = 'paused';
+    mute(on) {
+      muted = on;
+      output.mute(on);
+      if (session) session.playbackState = on ? 'paused' : 'playing';
+      if (!on) {
+        wake();
+        if (late) join();              // muted, it ran out: the sound is live again
+      }
+      onMute?.(on);
     },
     // The worker's 'ready' and 'audio' messages.
     message(data) {

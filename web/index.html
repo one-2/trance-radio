@@ -21,7 +21,7 @@
            touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:disabled { cursor: default; }
   button { border-radius: 16%; }
-  #start, #disp { border-radius: 50%; }
+  #mute, #disp { border-radius: 50%; }
   button:focus-visible { outline: 2px solid #ff0; outline-offset: -2px; }
   footer { padding: 2px 4px; }
   footer p { margin: 0; }
@@ -33,7 +33,7 @@
   <div id="unit">
     <canvas id="face" role="img" aria-label="The radio's display"></canvas>
     <button id="prev" aria-label="Previous station" disabled></button>
-    <button id="start" aria-label="Play"></button>
+    <button id="mute" aria-label="Mute" aria-pressed="true" disabled></button>
     <button id="next" aria-label="Next station" disabled></button>
     <button id="disp" aria-label="Display mode"></button>
     <button id="preset1" class="preset" aria-label="Station 1" disabled></button>
@@ -53,7 +53,7 @@
   <dt>Seed</dt><dd id="seed">-</dd>
 </dl>
 <footer>
-  <p id="status" role="status">Keys: 1-6 station, space play/stop, arrows previous/next.</p>
+  <p id="status" role="status">Keys: 1-6 station, space mute, arrows previous/next.</p>
   <p>GPL-3.0-or-later; contains AGPL-3.0 parts.
     <a href="NOTICE.md">Notices</a>, <a href="LICENSE">GPL</a>, <a href="LICENSE-AGPL-3.0.txt">AGPL</a>.
     Source: <a href="https://github.com/one-2/trance-radio">trance-radio</a>,

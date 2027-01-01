@@ -27,11 +27,11 @@ EMSCRIPTEN_KEEPALIVE const int* face_layout(int wide) {
 // face::SAMPLES mono values that the next face_draw() reads.
 EMSCRIPTEN_KEEPALIVE float* face_samples() { return g_samples; }
 EMSCRIPTEN_KEEPALIVE const uint8_t* face_draw(const char* station, const char* key, const char* section, int preset,
-                                              int bpm, int bar, int unit, int units, unsigned seed, int playing,
+                                              int bpm, int bar, int unit, int units, unsigned seed, int muted,
                                               int tuning, int mode, unsigned pressed, float opening, double seconds,
                                               int wide) {
     const face::State s{station, key,  section,      preset,       bpm,  bar,     unit,   units,
-                        seed,    playing != 0, tuning != 0, mode, pressed, opening};
+                        seed,    muted != 0, tuning != 0, mode, pressed, opening};
     return g_unit.draw(s, g_samples, seconds, wide != 0);
 }
 }

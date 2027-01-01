@@ -13,8 +13,10 @@ object Player {
         }
     }
 
-    /** Set on the main thread by PlaybackService. */
-    var playing = false
+    /** Set on the main thread by PlaybackService. The radio is always on; it starts muted. */
+    @Volatile var muted = true
+    /** The system has the sound for now (a call): silent until it gives it back. */
+    @Volatile var held = false
     var onChange: (() -> Unit)? = null
 
     /** The display's look (DISP). Main thread. */
@@ -27,7 +29,7 @@ object Player {
     private val loaded = SystemClock.elapsedRealtime()   // goes on while the phone sleeps
     fun secondsSinceLoad() = (SystemClock.elapsedRealtime() - loaded) / 1000.0
 
-    /** Times the AudioTrack ran out of audio since Play. */
+    /** Times the AudioTrack ran out of audio since the start. */
     @Volatile var underruns = 0
     @Volatile var heard: Heard? = null
 }

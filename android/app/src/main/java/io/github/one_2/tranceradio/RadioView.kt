@@ -55,7 +55,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         val stations = Native.stations()
         val names = listOf(
             context.getString(R.string.previous),
-            context.getString(if (Player.playing) R.string.stop else R.string.play),
+            context.getString(if (Player.muted) R.string.unmute else R.string.mute),
             context.getString(R.string.next),
             context.getString(R.string.display),
         ) + stations.mapIndexed { i, title -> context.getString(R.string.station, i + 1, title) }
@@ -105,7 +105,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         view.layout(x, y, x + w, y + h)
     }
 
-    /** The picture, drawn anew for every frame while it is on the screen: a long station name scrolls also when stopped. */
+    /** The picture, drawn anew for every frame while it is on the screen: a long station name scrolls also when muted. */
     private inner class UnitView(context: Context) : View(context) {
         private var bitmap: Bitmap? = null
         private var pixels: ByteBuffer? = null
@@ -124,7 +124,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
             buttons.forEachIndexed { i, b -> if (b.isPressed) held = held or (1 shl i) }
             val heard = Player.heard
             Native.faceDraw(
-                buffer, if (Player.playing && heard != null) heard.now() else -1L, Player.playing,
+                buffer, heard?.now() ?: -1L, Player.muted,
                 Player.station, Player.mode, held, System.nanoTime() / 1e9, wide,
             )
             buffer.rewind()
@@ -143,7 +143,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
     companion object {
         /** face::Button's order. */
         const val PREVIOUS = 0
-        const val PLAY = 1
+        const val MUTE = 1
         const val NEXT = 2
         const val DISPLAY = 3
         const val PRESET = 4

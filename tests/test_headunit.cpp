@@ -113,14 +113,16 @@ int main(int argc, char** argv) {
 
     // A tone shows in its own part of the analyzer, and silence lets the bars fall.
     std::vector<float> tone(face::SAMPLES);
+    face::State on;
+    on.muted = false;                  // muted, the analyzer gets no audio
     const auto loudest = [&](float hz) {
         face::HeadUnit unit;
         for (int i = 0; i < face::SAMPLES; ++i) tone[i] = 0.5f * std::sin(6.2831853f * hz * i / face::RATE);
-        unit.draw(face::State{}, tone.data(), 0.0, false);
+        unit.draw(on, tone.data(), 0.0, false);
         int most = 0;
         for (int b = 1; b < face::BANDS; ++b)
             if (unit.band(b) > unit.band(most)) most = b;
-        for (int n = 1; n <= 40; ++n) unit.draw(face::State{}, nullptr, n * 0.05, false);
+        for (int n = 1; n <= 40; ++n) unit.draw(on, nullptr, n * 0.05, false);
         check(unit.band(most) == 0.0f, "silence empties the bar");
         return most;
     };
@@ -149,7 +151,7 @@ int main(int argc, char** argv) {
     s.unit = 2;
     s.units = 4;
     s.seed = 4294967295u;
-    s.playing = true;
+    s.muted = false;
     s.opening = 0.1f;
 
     const char* const names[face::MODES] = {"bars", "scope", "tunnel"};
@@ -203,11 +205,17 @@ int main(int argc, char** argv) {
                           picture(d, other, mono.data(), 0.0, wide), wide);
             }
 
-        face::State stopped;
-        stopped.station = "Eye Q";
-        face::HeadUnit c;
-        const auto idle = picture(c, stopped, nullptr, 2.0, wide);
-        if (argc > 1) write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-stopped.png", idle, wide);
+        face::State muted = s;
+        muted.muted = true;
+        face::HeadUnit c, e;
+        const auto quiet = picture(c, muted, mono.data(), 2.0, wide);
+        bool flat = true;
+        for (int b = 0; b < face::BANDS; ++b) flat = flat && c.band(b) == 0.0f;
+        check(flat, std::string(wide ? "wide" : "tall") + ": muted, the analyzer is flat");
+        muted.muted = false;
+        check(!same_inside(quiet, picture(e, muted, mono.data(), 2.0, wide), l.width, l.buttons[face::MUTE], false),
+              std::string(wide ? "wide" : "tall") + ": the mute key is lit while muted");
+        if (argc > 1) write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-muted.png", quiet, wide);
     }
     check(radio.invalid_cells() == 0, "no invalid cell");
     return failed ? 1 : 0;

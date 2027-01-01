@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The read-only tracker page. The worker generates, renders and draws; player.js plays the audio, and the
-// page shows each picture when its sound is heard. A browser may hold the audio until a click: until then
-// the page takes the buffers by the clock, so the screen moves at once.
+// page shows each picture when its sound is heard. It starts muted; **Sound on** unmutes. A browser may hold
+// even muted audio until a click: until then the page takes the buffers by the clock, so the screen moves at once.
 const canvas = document.getElementById('screen').getContext('2d');
 const button = document.getElementById('sound');
 let silentFrom = null, silentTaken = 0;
+let muted = true;
 const loaded = Date.now();             // the station has played since now
 window.radioPictures = 0;              // pictures shown, for web/smoke.mjs
 window.radioError = null;
@@ -33,8 +34,7 @@ const show = (picture) => {
 
 const player = createPlayer(worker, {
   hold: true,
-  onPlay: () => player.resume(),
-  onPause: () => player.pause(),
+  onMute: (on) => { muted = on; offer(); },
   onReport: (line) => { if (line) document.getElementById('status').textContent = line; },
   onError: fail,
 });
@@ -43,7 +43,7 @@ const player = createPlayer(worker, {
 function paint() {
   const heard = player.heard();
   show(player.take(heard).picture);
-  pose(player.running() ? opening(heard) : 1);
+  pose(!muted && player.running() ? opening(heard) : 1);
   requestAnimationFrame(paint);
 }
 paint();
@@ -58,8 +58,8 @@ setInterval(() => {
   show(last?.screens.at(-1));
 }, 40);
 
-const offer = () => { button.hidden = player.running(); };
+function offer() { button.hidden = !muted && player.running(); }
 player.onstatechange = offer;
-button.onclick = () => player.resume();
-player.resume();                       // starts at once where the browser allows it
+button.onclick = () => player.mute(false);
+player.resume();                       // muted, so a browser lets it start by itself
 offer();

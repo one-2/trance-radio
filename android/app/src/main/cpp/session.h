@@ -96,21 +96,21 @@ inline std::string title(int station) {
     return at < all.size() ? radio::station_title(all[at].name) : "Headgun";
 }
 
-// The head unit's picture for the frame that is heard now; `heard` < 0 while nothing plays. `station`,
+// The head unit's picture for the frame that is heard now; `heard` < 0 while there is none. `station`, `muted`,
 // `mode` and `pressed` are the screen's. One thread (the screen's) calls this.
-inline const uint8_t* draw_unit(face::HeadUnit& unit, int64_t heard, bool playing, int station, int mode,
+inline const uint8_t* draw_unit(face::HeadUnit& unit, int64_t heard, bool muted, int station, int mode,
                                 uint32_t pressed, double seconds, bool wide) {
     float samples[face::SAMPLES] = {};
     face::State state;
     state.station = title(station);
     state.preset = station;
-    state.playing = playing;
+    state.muted = muted;
     state.mode = mode;
     state.pressed = pressed;
-    if (playing && heard >= 0) {
+    if (heard >= 0) {
         const std::lock_guard<std::mutex> lock(g_mutex);
-        state.opening = g_clock.opening(heard, radio::RATE);
-        for (int i = 0; i < face::SAMPLES; ++i) {
+        if (!muted) state.opening = g_clock.opening(heard, radio::RATE);
+        for (int i = 0; !muted && i < face::SAMPLES; ++i) {
             const int64_t f = heard - face::SAMPLES + i;
             if (f >= 0 && f < g_frames && f >= g_frames - TAPE) samples[i] = g_tape[static_cast<size_t>(f % TAPE)];
         }

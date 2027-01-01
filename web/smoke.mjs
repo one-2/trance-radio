@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Loads the built page in headless Chromium over the DevTools protocol, presses Play and listens.
+// Loads the built page in headless Chromium over the DevTools protocol: it plays muted; presses MUTE and listens.
 // No packages: Node 22, python3 for the server, the runner's browser.
 // Then tracker.html: its screen moves, takes no input and plays.
 //   CHROMIUM_BIN=... node web/smoke.mjs <site dir> <screenshot file> [<tracker screenshot file>]
@@ -14,6 +14,8 @@ const children = [
   spawn('python3', ['-I', '-m', 'http.server', '8000', '--bind', '127.0.0.1', '--directory', site], { stdio: 'ignore' }),
   spawn(process.env.CHROMIUM_BIN || 'chromium', [
     '--headless=new', '--no-sandbox', '--remote-debugging-port=9222', '--no-first-run',
+    // Firefox lets muted <audio> start by itself, and this makes Chromium do so. A refusal is tested below.
+    '--autoplay-policy=no-user-gesture-required',
     `--user-data-dir=${mkdtempSync(join(tmpdir(), 'radio-chrome-'))}`, 'about:blank',
   ], { stdio: 'inherit' }),
 ];
@@ -134,7 +136,12 @@ try {
   await until('the head unit, before any input', `window.radioPictures > 5`);
   for (const [w, h] of [[360, 640], [320, 568], [1280, 720], [800, 600]]) await fits(w, h);
   await send('Emulation.clearDeviceMetricsOverride');
-  await click('start');
+  // No press so far: the radio plays, muted.
+  await until('muted playing without a press', `window.radioElement && !window.radioElement.paused &&
+    window.radioElement.muted && window.radioElement.currentTime > 1 && window.radioOpening === 1 &&
+    window.radioHeard === 0 && /^Muted\\. Press MUTE/.test(${status})`);
+  await click('mute');
+  await until('unmuted', `!window.radioElement.muted && document.getElementById('mute').getAttribute('aria-pressed') === 'false'`);
   await until('the audio context to run', `window.radioContext?.state === 'running'`);
   await until('sound', `window.radioPeak > 0.01`);
   // The audio comes from the <audio> element that MediaSource feeds, and it plays.
@@ -171,15 +178,13 @@ try {
   // Space on a focused button toggles once.
   await evaluate(`document.getElementById('disp').focus()`);
   await press(' ');
-  await until('space stops', `window.radioContext.state === 'suspended' && window.radioMode === 1`, 5000);
-  // Play after a stop joins the station where it is now: the time away has passed there too.
-  const joined = await evaluate('window.radioJoined.since');
-  await sleep(2000);
+  await until('space mutes: arms open, bars flat, still running', `window.radioElement.muted && window.radioMode === 1 &&
+    window.radioOpening === 1 && window.radioHeard === 0 && window.radioContext.state === 'running'`, 5000);
+  const muted = await evaluate('window.radioContext.currentTime');
+  await until('the clock to go on while muted', `window.radioContext.currentTime > ${muted} + 2`, 10000);
+  await background('the muted radio page');
   await press(' ');
-  await until('space plays', `window.radioContext.state === 'running' && window.radioMode === 1`, 5000);
-  await until('play joins live', `window.radioJoined.since >= ${joined} + 2`, 5000);
-  await evaluate('window.radioPeak = 0');
-  await until('sound after the rejoin', `window.radioPeak > 0.01`);
+  await until('space unmutes', `!window.radioElement.muted && window.radioHeard > 0.01 && window.radioMode === 1`, 5000);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await background('the radio page');
   // The system pauses the element of a hidden page: the status line says so on return.
@@ -188,16 +193,14 @@ try {
   await sleep(500);
   await see('visible');
   await until('the report of the pause', `/^Hidden \\d+ s \\(stream\\): .*element paused/.test(${status})`, 5000);
-  await click('start');
-  await until('play after the pause', `window.radioContext.state === 'running' && !/Hidden/.test(${status})`, 5000);
-  await click('start');
-  await until('stop: arms open, audio suspended',
-    `window.radioOpening === 1 && window.radioContext.state === 'suspended'`);
+  await until('playing again by itself', `window.radioContext.state === 'running'`, 5000);
+  await click('mute');
+  await until('mute clears the report', `window.radioElement.muted && !/Hidden/.test(${status})`, 5000);
 
   // The old route, for comparison.
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7&route=live' });
   await until('the presets on the old route', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
-  await click('start');
+  await click('mute');
   await until('sound on the old route',
     `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01`);
 
@@ -206,11 +209,24 @@ try {
     `MediaSource.prototype.addSourceBuffer = () => { throw new DOMException('refused', 'NotSupportedError'); };` });
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
   await until('the presets without a stream', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
-  await click('start');
+  await click('mute');
   await until('sound when the stream is refused',
     `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01 &&
-     window.radioAhead > 0.5 && document.getElementById('start').getAttribute('aria-label') === 'Stop'`);
+     window.radioAhead > 0.5 && document.getElementById('mute').getAttribute('aria-pressed') === 'false'`);
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+
+  // A browser that refuses even muted audio before a press: the first press on MUTE starts it and unmutes.
+  const refusal = await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { return navigator.userActivation.hasBeenActive ? play.call(this)
+      : Promise.reject(new DOMException('refused', 'NotAllowedError')); }; }` });
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the presets when refused', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
+  await until('muted and waiting', `window.radioElement.paused && window.radioElement.muted &&
+    window.radioElement.readyState > 2 && /^Muted/.test(${status})`);
+  await click('mute');
+  await until('one press starts and unmutes', `!window.radioElement.paused && !window.radioElement.muted &&
+    window.radioElement.currentTime > 1 && window.radioHeard > 0.01`);
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: refusal.identifier });
 
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/tracker.html?seed=7' });
   await until('the tracker screen, before any input', `window.radioPictures > 5`);
@@ -232,7 +248,7 @@ try {
   if (await evaluate('window.radioContext.state') !== before) throw new Error('input on the screen changed the audio');
   await evaluate(`window.first = ${picture}`);
   await until('the screen to go on after input', `${picture} !== window.first`);
-  if (before !== 'running') {
+  if (await evaluate(`!document.getElementById('sound').hidden`)) {
     const button = await evaluate(`(() => { const b = document.getElementById('sound'); b.scrollIntoView({ block: 'center' });
       const r = b.getBoundingClientRect();
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
