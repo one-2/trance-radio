@@ -38,6 +38,12 @@ struct Cell {
     uint8_t val[2] = {0, 0};
 };
 
+// A hat, an open hat, a crash or cymbal, or noise starts here: what the monkey's cymbals clash on.
+// The kick, the clap and the snare do not count.
+inline bool cymbal_hit(const Cell& c) {
+    return c.note >= 0 && c.vol > 0 && (c.inst == I_HAT || c.inst == I_OPENHAT || c.inst == I_CRASH || c.inst == I_RISER);
+}
+
 // Timbre and send settings that change from unit to unit.
 struct Patch {
     uint8_t vary[VARY_MAX] = {};   // one value per entry of the profile's [vary] list

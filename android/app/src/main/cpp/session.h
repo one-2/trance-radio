@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 // The radio as the app plays it: float audio, and what the screen reads of it at the frame that is heard:
-// the beat clock for the monkey, the audio and the state for the head unit. No JNI here.
+// the hit clock for the monkey, the audio and the state for the head unit. No JNI here.
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -53,8 +53,9 @@ class Session {
             for (int i = 0; i < radio::BLOCK * 2; ++i)
                 if (!std::isfinite(block[i])) block[i] = 0.0f;
             const int step = radio_.step();
+            const bool hit = radio_.hit();
             const std::lock_guard<std::mutex> lock(g_mutex);
-            g_clock.add(frames_, radio::BLOCK, step, radio_.bpm());
+            g_clock.add(frames_, radio::BLOCK, step, hit, radio_.bpm());
             for (int i = 0; i < radio::BLOCK; ++i)
                 g_tape[static_cast<size_t>((frames_ + i) % TAPE)] = (block[i * 2] + block[i * 2 + 1]) / 2;
             frames_ += radio::BLOCK;

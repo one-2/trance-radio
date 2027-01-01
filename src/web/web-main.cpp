@@ -17,7 +17,7 @@ float g_audio[FRAMES * 2];
 std::string g_reply;
 radio::BeatClock g_clock;
 int64_t g_rendered = 0;
-int g_beats[1 + 8];   // how many beats began in the last buffer, then the frame of each
+int g_beats[1 + 8];   // how many cymbal hits began in the last buffer, then the frame of each
 
 // The tracker page's pictures: one for each half of a buffer (23 a second), as RGBA for a canvas.
 constexpr int SCREENS = 2;
@@ -54,7 +54,7 @@ EMSCRIPTEN_KEEPALIVE float* radio_render(int pictures) {
     g_beats[0] = 0;
     for (int done = 0; done < FRAMES; done += radio::BLOCK) {
         g_radio->render(g_audio + done * 2, radio::BLOCK);
-        if (g_clock.add(g_rendered, radio::BLOCK, g_radio->step(), g_radio->bpm()) && g_beats[0] < 8)
+        if (g_clock.add(g_rendered, radio::BLOCK, g_radio->step(), g_radio->hit(), g_radio->bpm()) && g_beats[0] < 8)
             g_beats[++g_beats[0]] = done + radio::BLOCK / 2;
         g_rendered += radio::BLOCK;
         const int end = done + radio::BLOCK;

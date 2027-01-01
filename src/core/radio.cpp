@@ -435,6 +435,16 @@ void Radio::render(float* out, int frames) {
 int Radio::step() { return host_->playheads(0).phraseStep; }
 int Radio::bpm() const { return slots_[current_]->bpm; }
 
+// The song row is the slot. It is taken from the playhead: current_ follows up to 4 blocks late.
+bool Radio::hit() {
+    const songcore::PlaybackPosition pos = host_->playheads(0);
+    if (pos.songRow < 0 || pos.songRow > 1 || pos.chainRow < 0 || pos.chainRow >= BARS || pos.phraseStep < 0) return false;
+    const Unit& u = *slots_[pos.songRow];
+    for (int t = 0; t < TRACKS; ++t)
+        if (cymbal_hit(u.cells[t][pos.chainRow][pos.phraseStep])) return true;
+    return false;
+}
+
 bool Radio::save(int bars, const std::string& name, int& savedBars, std::string& error) {
     const uint64_t have = unitsStarted_ < SAVE_UNITS ? unitsStarted_ : SAVE_UNITS;
     int units = (bars + BARS - 1) / BARS;

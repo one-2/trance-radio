@@ -67,6 +67,8 @@ class Radio {
     // 4-beat bar that the audio rendered so far ends in, or -1. bpm() is the tempo of the unit that plays.
     int step();
     int bpm() const;
+    // True when a cymbal_hit (src/gen/unit.h) starts on that step in the unit that plays.
+    bool hit();
     // For a picture of the tracker (src/web/screen.h): the song that plays, its sequencer and engine.
     songcore::SongcoreHost& host() { return *host_; }
     AudioEngine& engine() { return *engine_; }
