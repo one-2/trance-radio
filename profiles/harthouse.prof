@@ -48,9 +48,9 @@ delay_wet = 50
 units = 1 2
 key_shift = 1 6
 play = seq seq2@last pad
-lpf = 60 C0
+lpf = 80 E0
 crash = on
-pad_vol = 58
+pad_vol = 68
 reverb_wet = 70
 delay_wet = 80
 
@@ -60,7 +60,7 @@ vol = 7F
 
 [part clap]
 pattern = ....x.......x...
-vol = 70
+vol = 7F
 
 [part hats]
 pattern = ..o...o...o...o.
@@ -110,7 +110,7 @@ low_cut = 30
 [inst clap]
 type = SAMPLE
 sample = Claps/clap_group.wav
-volume = 90
+volume = D0
 reverb = 18
 low_cut = 200
 
@@ -175,10 +175,10 @@ low_cut = 90
 
 [inst pad]
 type = POLY
-volume = 40
-reverb = 60
+volume = 58
+reverb = 84
 SWITCH = 10
-CUTOFF = 50
+CUTOFF = 90
 ATK = 60
 SUS = C0
 REL = 30
@@ -227,3 +227,4 @@ reverb_high_cut = 6000
 delay_low_cut = 500
 delay_high_cut = 4000
 reverb_pre = 25
+delay_pong = on
