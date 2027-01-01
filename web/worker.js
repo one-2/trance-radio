@@ -31,12 +31,12 @@ onmessage = ({ data }) => {
     Module._radio_set_profile(data.profile);
     return;
   }
-  const at = Module._radio_render() >> 2;
+  const at = Module._radio_render(data.pictures) >> 2;
   const audio = Module.HEAPF32.slice(at, at + frames * 2);
   const b = Module._radio_beats() >> 2;
   const beats = Array.from(Module.HEAP32.subarray(b + 1, b + 1 + Module.HEAP32[b]));
   const state = JSON.parse(Module.UTF8ToString(Module._radio_state()));
-  const screens = pictures
+  const screens = pictures && data.pictures
     ? [0, 1].map((i) => new Uint8ClampedArray(Module.HEAPF32.buffer, pictures + i * PICTURE, PICTURE).slice())
     : [];
   postMessage({ type: 'audio', audio, beats, state, screens }, [audio.buffer, ...screens.map((p) => p.buffer)]);

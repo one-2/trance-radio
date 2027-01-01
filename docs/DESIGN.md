@@ -21,7 +21,7 @@
 | One thread: control work between audio blocks | a render faster than real time cannot overrun the sequencer's 250 ms look-ahead |
 | Unix socket | local only; file mode 0600; no network port |
 | The player validates commands, not the MCP server | the socket is the trust boundary |
-| `ScriptProcessor` in the page, not `AudioWorklet` | works over plain HTTP; one path to test |
+| Buffers scheduled on the audio clock (`web/player.js`), not `AudioWorklet`: 1 s ahead, 20 s while hidden | works over plain HTTP; a hidden page is slowed |
 | Drum samples, CC0, embedded in the program | synthesised drums sound like chiptune (the owner's order); `sounds/` holds the files, their licence and their SHA-256 |
 | The samples are written to a temporary folder at start | the engine loads files; the folder is removed at exit (not after a kill) |
 
