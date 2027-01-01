@@ -7,9 +7,17 @@ The generator is code, not a language model. It uses no tokens while it runs.
 
 ## Phone app (Android)
 
-"Trance Radio": the same car radio head unit as the web page, with the monkey on top. The monkey claps
+"Headgun": the same car radio head unit as the web page, with the monkey on top. The monkey claps
 on the beat. It plays with the screen off; Stop is also in the notification. A call or another player
 stops it. A new station starts at once. arm64 only, Android 8 or later.
+
+Web page and app: each station plays like a real one. At the load it is 10 to 70 minutes into its programme,
+at a random point, and it plays on while another station is heard or the radio is stopped. A join starts on
+a 16th step without audio from before it, so the reverb, the delay and a held chord are missing at first.
+
+If the sound clicks, look for a count: "Late buffers" under the web unit, "Audio underruns" at the bottom of
+the app. It shows only above 0. Without a count the click has another cause. On the web, `?route=direct`
+plays without the `<audio>` element, to compare on a device (background play may then differ).
 
 To install, add `https://github.com/one-2/trance-radio` to
 [Obtainium](https://github.com/ImranR98/Obtainium) and turn on "Include prereleases".
@@ -90,16 +98,16 @@ only the newest units of one profile.
 
 ## Web page
 
-A car radio head unit in the tracker's style, with the monkey on top. The display shows the station, BPM,
-key, section and bar, an animated picture of the audio and a scrolling line. The buttons on the faceplate
-are the only input:
+"Headgun": a car radio head unit in the style of the 2000s, with the monkey on top. The dot-matrix display
+shows the station, BPM, key, section, bar, seed and a picture of the audio. A long station name scrolls.
+The keys and the knob on the faceplate are the only input:
 
 | Button | Key | Effect |
 |---|---|---|
 | PLAY / STOP | space | play or stop |
 | `<<`, `>>` | left, right arrow | previous, next station, at once |
 | 1 to 6 | 1 to 6 | choose a station, at once |
-| DISP | | spectrum, scope or tunnel |
+| DISP (the knob) | | spectrum, scope or tunnel |
 
 `?seed=N` picks the seed and `?profile=NAME` the station. Static files only. `src/face/` draws the unit,
 for this page (`face.wasm`) and for the Android app.
@@ -117,7 +125,7 @@ one track and moves to the next track with notes every 2 bars. `?seed=N` and `?p
 the first page. The screen is 4:3 and fills the frame, less a 32 px line below it.
 
 ```html
-<iframe src="radio/tracker.html" allow="autoplay" width="640" height="512" title="Trance Radio tracker"></iframe>
+<iframe src="radio/tracker.html" allow="autoplay" width="640" height="512" title="Headgun tracker"></iframe>
 ```
 
 Browsers hold sound until a click. Until then the screen moves without sound, and **Sound on** is shown

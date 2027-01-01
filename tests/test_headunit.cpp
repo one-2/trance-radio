@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The head unit's picture, without a browser: the layout's buttons, the analyzer on known tones and on the
-// radio's own audio, and each display mode. `test-headunit [dir]` also writes pictures as PPM.
+// radio's own audio, and each display mode. `test-headunit [dir]` also writes pictures as PNG.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -24,13 +24,60 @@ std::vector<uint8_t> picture(face::HeadUnit& unit, const face::State& s, const f
     return std::vector<uint8_t>(p, p + l.width * l.height * 4);
 }
 
-void write_ppm(const std::string& path, const std::vector<uint8_t>& rgba, bool wide) {
-    std::FILE* f = std::fopen(path.c_str(), "wb");
-    if (!f) { check(false, "write " + path); return; }
+// RGBA as a PNG, with the pixels stored uncompressed: no library needed.
+void write_png(const std::string& path, const std::vector<uint8_t>& rgba, bool wide) {
     const face::Layout& l = face::layout(wide);
-    std::fprintf(f, "P6\n%d %d\n255\n", l.width, l.height);
-    for (size_t i = 0; i < rgba.size(); i += 4) std::fwrite(&rgba[i], 1, 3, f);
-    std::fclose(f);
+    const auto be = [](std::vector<uint8_t>& to, uint32_t v) {
+        for (int shift = 24; shift >= 0; shift -= 8) to.push_back(static_cast<uint8_t>(v >> shift));
+    };
+    std::vector<uint8_t> raw;
+    for (int y = 0; y < l.height; ++y) {
+        raw.push_back(0);   // no filter
+        const auto row = rgba.begin() + static_cast<std::ptrdiff_t>(y) * l.width * 4;
+        raw.insert(raw.end(), row, row + l.width * 4);
+    }
+    std::vector<uint8_t> z = {0x78, 0x01};
+    for (size_t at = 0; at < raw.size(); at += 0xFFFF) {
+        const size_t n = std::min<size_t>(0xFFFF, raw.size() - at);
+        z.push_back(at + n == raw.size() ? 1 : 0);
+        for (const size_t v : {n, n ^ 0xFFFF}) {
+            z.push_back(static_cast<uint8_t>(v));
+            z.push_back(static_cast<uint8_t>(v >> 8));
+        }
+        z.insert(z.end(), raw.begin() + static_cast<std::ptrdiff_t>(at), raw.begin() + static_cast<std::ptrdiff_t>(at + n));
+    }
+    uint32_t a = 1, b = 0;
+    for (const uint8_t v : raw) {
+        a = (a + v) % 65521;
+        b = (b + a) % 65521;
+    }
+    be(z, b << 16 | a);
+
+    std::vector<uint8_t> file = {0x89, 'P', 'N', 'G', 13, 10, 26, 10};
+    const auto chunk = [&](const char* type, const std::vector<uint8_t>& data) {
+        be(file, static_cast<uint32_t>(data.size()));
+        std::vector<uint8_t> body(type, type + 4);
+        body.insert(body.end(), data.begin(), data.end());
+        uint32_t crc = ~0u;
+        for (const uint8_t v : body) {
+            crc ^= v;
+            for (int k = 0; k < 8; ++k) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+        }
+        file.insert(file.end(), body.begin(), body.end());
+        be(file, ~crc);
+    };
+    std::vector<uint8_t> header;
+    be(header, static_cast<uint32_t>(l.width));
+    be(header, static_cast<uint32_t>(l.height));
+    header.insert(header.end(), {8, 6, 0, 0, 0});   // 8 bit, RGBA
+    chunk("IHDR", header);
+    chunk("IDAT", z);
+    chunk("IEND", {});
+
+    std::FILE* f = std::fopen(path.c_str(), "wb");
+    const bool written = f && std::fwrite(file.data(), 1, file.size(), f) == file.size();
+    if (f) std::fclose(f);
+    if (!written) check(false, "write " + path);
 }
 
 bool same_inside(const std::vector<uint8_t>& a, const std::vector<uint8_t>& b, int width, const face::Rect& r, bool outside) {
@@ -119,10 +166,13 @@ int main(int argc, char** argv) {
             const std::string name = std::string(wide ? "wide-" : "tall-") + names[mode];
             check(!same_inside(first, later, l.width, l.display, false), name + ": the display moves");
             check(same_inside(first, later, l.width, l.display, true), name + ": nothing outside the display moves");
-            if (argc > 1) write_ppm(std::string(argv[1]) + "/headunit-" + name + ".ppm", later, wide);
+            if (argc > 1) write_png(std::string(argv[1]) + "/headunit-" + name + ".png", later, wide);
             modes.push_back(later);
         }
         check(modes[0] != modes[1] && modes[1] != modes[2] && modes[0] != modes[2], "the three modes differ");
+
+        check(modes[0][static_cast<size_t>(l.width / 2) * 4 + 3] == 255 && modes[0][3] == 0,
+              std::string(wide ? "wide" : "tall") + ": the top edge is solid in the middle, the corner is clear");
 
         face::HeadUnit a, b;
         s.mode = 0;
@@ -132,11 +182,32 @@ int main(int argc, char** argv) {
         s.pressed = 0;
         check(up != down && same_inside(up, down, l.width, l.buttons[face::DISP], true), "a held button changes itself only");
 
+        // Every button: holding it changes its own rect only.
+        bool own = true;
+        for (int i = 0; i < face::BUTTONS; ++i) {
+            face::HeadUnit d;
+            s.pressed = 1u << i;
+            const auto held = picture(d, s, mono.data(), 0.0, wide);
+            own = own && held != up && same_inside(up, held, l.width, l.buttons[i], true);
+        }
+        s.pressed = 0;
+        check(own, std::string(wide ? "wide" : "tall") + ": each held button shows it, in its own rect");
+
+        // For the eye: the shortest and a middle station name.
+        if (argc > 1)
+            for (const char* station : {"Eye Q", "Harthouse"}) {
+                face::HeadUnit d;
+                face::State other = s;
+                other.station = station;
+                write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide-" : "tall-") + station + ".png",
+                          picture(d, other, mono.data(), 0.0, wide), wide);
+            }
+
         face::State stopped;
         stopped.station = "Eye Q";
         face::HeadUnit c;
         const auto idle = picture(c, stopped, nullptr, 2.0, wide);
-        if (argc > 1) write_ppm(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-stopped.ppm", idle, wide);
+        if (argc > 1) write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-stopped.png", idle, wide);
     }
     check(radio.invalid_cells() == 0, "no invalid cell");
     return failed ? 1 : 0;

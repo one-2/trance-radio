@@ -53,7 +53,8 @@ async function press(key) {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key === ' ' || /^\d$/.test(key) ? key : undefined });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key });
 }
-// A phone held upright and desktop windows: no scrolling, buttons of 44 px or more, the monkey's feet on the unit.
+// A phone held upright and desktop windows: no scrolling, buttons of 44 px or more, the monkey's feet on the unit,
+// and each button on top at its middle (the knob too).
 async function fits(width, height) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await until(`fits ${width}x${height}`, `(() => {
@@ -62,7 +63,8 @@ async function fits(width, height) {
     return innerWidth === ${width} && d.scrollWidth <= ${width} && d.scrollHeight <= ${height} &&
       [...document.querySelectorAll('button')].every((b) => {
         const r = b.getBoundingClientRect();
-        return r.width >= 43.9 && r.height >= 43.9 && r.left >= 0 && r.right <= ${width} && r.bottom <= ${height};
+        return r.width >= 43.9 && r.height >= 43.9 && r.left >= 0 && r.right <= ${width} && r.bottom <= ${height} &&
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b;
       }) && monkey.top >= 0 && Math.abs(monkey.top + monkey.height * 496.5 / 512 - unit.top) < 2; })()`, 5000);
 }
 async function until(what, expression, ms = 60000) {
@@ -122,6 +124,7 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the page title', `document.title === 'Headgun'`);
   await until('the six presets', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
   await until('the monkey, arms open', `!!document.getElementById('arm-left') && window.radioOpening === 1`);
   await until('the head unit, before any input', `window.radioPictures > 5`);
@@ -132,10 +135,11 @@ try {
   await until('sound', `window.radioPeak > 0.01`);
   await until('the state on the page', `document.getElementById('bpm').textContent >= 130 &&
     document.getElementById('seed').textContent === '7' && document.getElementById('key').textContent !== '-' &&
-    document.getElementById('section').textContent.startsWith('intro')`);
+    /^(intro|build|drop|breakdown) [0-9]+\\/[0-9]+, bar [1-8]\\/8$/.test(document.getElementById('section').textContent)`);
   await until('the cymbals to meet', `window.radioOpening < 0.3`);
   await until('the cymbals to part', `window.radioOpening > 0.8`);
-  await until('the second bar', `!document.getElementById('section').textContent.includes('bar 1/8')`, 20000);
+  const firstBar = await evaluate(`document.getElementById('section').textContent`);
+  await until('the next bar', `document.getElementById('section').textContent !== ${JSON.stringify(firstBar)}`, 20000);
   await until('the analyzer to get the audio', `window.radioHeard > 0.01`);
   // Switch while playing: the new station starts at once, and the sound goes on.
   await click('preset2');
@@ -156,8 +160,14 @@ try {
   await evaluate(`document.getElementById('disp').focus()`);
   await press(' ');
   await until('space stops', `window.radioContext.state === 'suspended' && window.radioMode === 1`, 5000);
+  // Play after a stop joins the station where it is now: the time away has passed there too.
+  const joined = await evaluate('window.radioJoined.since');
+  await sleep(2000);
   await press(' ');
   await until('space plays', `window.radioContext.state === 'running' && window.radioMode === 1`, 5000);
+  await until('play joins live', `window.radioJoined.since >= ${joined} + 2`, 5000);
+  await evaluate('window.radioPeak = 0');
+  await until('sound after the rejoin', `window.radioPeak > 0.01`);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await background('the radio page');
   await click('start');

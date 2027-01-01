@@ -5,7 +5,7 @@
 #include <cmath>
 #include <utility>
 
-#include "ui/theme.h"
+#include "paint.h"
 
 namespace face {
 
@@ -17,16 +17,12 @@ namespace {
 
 constexpr float PI = 3.14159265f;
 
-// The display's colours are the tracker's CLASSIC theme.
-const pt::ui::Theme& theme() {
-    static const pt::ui::Theme t = pt::ui::theme_classic();
-    return t;
-}
-
-// The faceplate and its keycaps: the tracker's touch skin, in flat colours.
-constexpr Argb PLATE = 0xFF454D5A, PLATE_LIGHT = 0xFF7C8696, PLATE_DARK = 0xFF2A303A;
-constexpr Argb WELL = 0xFF000000, CAP = 0xFF667080, CAP_LIGHT = 0xFFA6AFBD, CAP_LIP = 0xFF39404B;
-constexpr Argb CAP_DOWN = 0xFF505968, INK = 0xFFFFFFFF;
+// The display's colours: a colour dot matrix with blue-white and amber.
+constexpr Argb GLASS = 0xFF03050B, UNLIT = 0xFF0C1220, DOT_WHITE = 0xFFE4F2FF, DOT_BLUE = 0xFF4FA8FF,
+               DOT_DEEP = 0xFF2457C8, DOT_AMBER = 0xFFFFA51E, DOT_RED = 0xFFFF4A2A, LABEL_DIM = 0xFF26324A;
+// The faceplate: gloss black over silver, red lettering, a blue ring.
+constexpr Argb SILVER_LIGHT = 0xFFF2F4F7, SILVER_DARK = 0xFF858C98, SEAM = 0xFF1A1D23,
+               RED = 0xFFC3132C, LED_ON = 0xFF38C8FF, LED_OFF = 0xFF1B2A3A;
 
 constexpr float PEAK_HOLD = 0.5f;   // seconds
 
@@ -34,16 +30,22 @@ Layout make_layout(bool wide) {
     Layout l{};
     if (!wide) {
         l.width = 360;
-        l.height = 404;
-        l.display = {14, 14, 332, 196};
-        for (int i = 0; i < 4; ++i) l.buttons[i] = {9 + i * 87, 222, 81, 56};
-        for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {9 + (i % 3) * 116, 286 + (i / 3) * 58, 110, 52};
+        l.height = 420;
+        l.display = {14, 42, 332, 198};
+        l.buttons[PREV] = {14, 263, 68, 62};
+        l.buttons[PLAY] = {85, 255, 94, 78};
+        l.buttons[NEXT] = {182, 263, 68, 62};
+        l.buttons[DISP] = {260, 250, 90, 90};
+        for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {13 + i * 56, 350, 54, 56};
     } else {
         l.width = 640;
-        l.height = 332;
-        l.display = {14, 14, 612, 182};
-        for (int i = 0; i < 4; ++i) l.buttons[i] = {11 + i * 156, 208, 150, 52};
-        for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {11 + i * 104, 268, 98, 52};
+        l.height = 340;
+        l.display = {14, 38, 612, 176};
+        l.buttons[PREV] = {22, 225, 76, 52};
+        l.buttons[PLAY] = {101, 224, 108, 54};
+        l.buttons[NEXT] = {212, 225, 76, 52};
+        l.buttons[DISP] = {536, 229, 98, 98};
+        for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {20 + i * 84, 284, 82, 53};
     }
     return l;
 }
@@ -85,6 +87,36 @@ void text_right(Canvas& c, const std::string& text, int right, int y, Argb color
     c.text(text, right - c.text_width(text, size), y, color, size);
 }
 
+// One lit dot of the matrix, `pitch` apart.
+void lamp(Canvas& c, int x, int y, int pitch, Argb color) {
+    c.fill_rect(x, y, pitch - 1, pitch - 1, color);
+}
+
+// Dot-matrix text: every font dot is its own lamp.
+void matrix(Canvas& c, const std::string& text, int x, int y, int pitch, Argb top, Argb bottom) {
+    paint::dots(text, [&](int col, int row) {
+        lamp(c, x + col * pitch, y + row * pitch, pitch, paint::mix(top, bottom, static_cast<float>(row) / 4.0f));
+    });
+}
+
+// A shaped silver key: a dark seam, the bevel and the face. `shape` must stay 2 px inside its button's rect.
+template <class Shape>
+void key(paint::Surface& s, float x, float y, float w, float h, Shape shape, bool down) {
+    const auto flat = [](Argb c) { return [c](float, float) { return c; }; };
+    // `by` px inside the shape's edge.
+    const auto inset = [&shape](float by) {
+        return [&shape, by](float px, float py) {
+            return shape(px - by, py) && shape(px + by, py) && shape(px, py - by) && shape(px, py + by);
+        };
+    };
+    // The seam: the shape itself. Inside it the bevel, and the face inside that.
+    paint::fill(s, x, y, w, h, shape, flat(SEAM));
+    paint::fill(s, x, y, w, h, inset(1.5f),
+                paint::Vertical{y, h, down ? SILVER_DARK : SILVER_LIGHT, down ? SILVER_LIGHT : SILVER_DARK});
+    paint::fill(s, x, y, w, h, inset(4.0f),
+                paint::Vertical{y, h, down ? 0xFF8D949F : 0xFFE6E9EE, down ? 0xFFB4BAC3 : 0xFFABB1BB});
+}
+
 }  // namespace
 
 const Layout& layout(bool wide) {
@@ -107,9 +139,9 @@ void HeadUnit::analyze(const float* samples, float dt) {
         float most = 0.0f;
         for (int k = from; k < to && k < SAMPLES / 2; ++k) most = std::max(most, std::hypot(re[k], im[k]));
         from = to;
-        // A full-scale sine is SAMPLES / 4 under this window. 60 dB from the floor to the top.
+        // A full-scale sine is SAMPLES / 4 under this window. The floor is 60 dB under it, the top 12 dB.
         const float db = 20.0f * std::log10(most / (SAMPLES / 4.0f) + 1e-9f);
-        const float v = std::max(0.0f, std::min(1.0f, (db + 60.0f) / 60.0f));
+        const float v = std::max(0.0f, std::min(1.0f, (db + 60.0f) / 48.0f));
 
         bars_[b] = std::max(v, bars_[b] - 1.8f * dt);   // up at once, down slowly
         if (bars_[b] >= peaks_[b]) {
@@ -121,61 +153,203 @@ void HeadUnit::analyze(const float* samples, float dt) {
     }
 }
 
-void HeadUnit::draw_button(const Rect& r, const std::string& label, bool down, bool lit, bool led) {
-    const int sink = down ? 3 : 0;
-    canvas_.fill_rect(r.x, r.y, r.w, r.h, WELL);
-    canvas_.fill_rect(r.x + 3, r.y + 2 + sink, r.w - 6, r.h - 5 - sink, CAP_LIP);
-    const int x = r.x + 6, y = r.y + 3 + sink, w = r.w - 12, h = r.h - 13;
-    canvas_.fill_rect(x, y, w, h, down ? CAP_DOWN : CAP);
-    canvas_.fill_rect(x, y, w, 1, CAP_LIGHT);
-    canvas_.fill_rect(x, y, 1, h, CAP_LIGHT);
-    canvas_.text(label, x + (w - canvas_.text_width(label)) / 2, y + 7, lit ? theme().rowCursor : INK);
-    // The lamp of the chosen preset, and of PLAY while it plays.
-    if (led) canvas_.fill_rect(x + (w - 22) / 2, y + h - 8, 22, 3, theme().meterLow);
+// Everything but the display. It changes with the buttons' state only, so draw() keeps it.
+void HeadUnit::draw_faceplate(const State& s, bool wide) {
+    using paint::Oval;
+    using paint::Round;
+    using paint::Vertical;
+    const Layout& l = layout(wide);
+    paint::Surface& f = plate_;
+    f.reset(l.width, l.height);
+    const float W = static_cast<float>(l.width), H = static_cast<float>(l.height);
+    const auto flat = [](Argb c) { return [c](float, float) { return c; }; };
+    const auto text = [&](const std::string& label, float cx, float y, float size, Argb color) {
+        paint::lettering(f, label, std::floor(cx - paint::lettering_wide(label, size) / 2), y, size, color);
+    };
+
+    // The body: a chrome rim, gloss black above, brushed silver below. Its top edge is where the monkey sits.
+    const Round body{0, 0, W, H, 18};
+    paint::round(f, body, SILVER_LIGHT, SILVER_DARK);
+    const Round inner = body.grow(-3);
+    const float split = static_cast<float>(l.display.y + l.display.h + 9);
+    paint::fill(f, inner.x, inner.y, inner.w, inner.h, inner, [&](float, float y) {
+        if (y < split) return paint::mix(0xFF1D2028, 0xFF050608, y / 60.0f);
+        if (y < split + 2) return Argb{0xFFFFFFFF};
+        // Brushed: each row a little lighter or darker.
+        const uint32_t row = static_cast<uint32_t>(y) * 2654435761u;
+        const Argb base = paint::mix(0xFFD5D9DF, 0xFF8F959F, (y - split) / (H - split));
+        return paint::mix(base, (row & 0x100) ? 0xFFFFFFFF : 0xFF50555E, static_cast<float>(row >> 28) / 110.0f);
+    });
+
+    // The wordmark, and the lamps beside it.
+    paint::wordmark(f, 14, wide ? 5.0f : 8.0f, wide ? 2.6f : 2.5f);
+    const char* const lamps[3] = {"PWR", "ST", "GEN"};
+    const bool lit[3] = {s.playing, s.playing, s.seed != 0};
+    for (int i = 0; i < 3; ++i) {
+        const float x = W - 118 + static_cast<float>(i) * 36, y = wide ? 13.0f : 15.0f;
+        if (lit[i]) paint::oval(f, Oval{x + 12, y, 7, 7}, paint::alpha(LED_ON, 0.3f), paint::alpha(LED_ON, 0.3f));
+        paint::oval(f, Oval{x + 12, y, 3.5f, 3.5f}, lit[i] ? 0xFFD8F6FF : LED_OFF, lit[i] ? LED_ON : LED_OFF);
+        text(lamps[i], x + 12, y + 8, 1.5f, lit[i] ? 0xFFDDE6F2 : 0xFF5C6678);
+    }
+
+    // The display's frame.
+    const Rect& d = l.display;
+    const Round frame{static_cast<float>(d.x - 5), static_cast<float>(d.y - 4), static_cast<float>(d.w + 10),
+                      static_cast<float>(d.h + 8), 16};
+    paint::round(f, frame, 0xFF05060A, 0xFF565D6C);
+    paint::round(f, frame.grow(-2), 0xFF000000, 0xFF0A0C12);
+
+    // The oval clusters that the keys lie in.
+    const auto cluster = [&](const Round& r) {
+        paint::round(f, r.grow(2), 0xFF6B717C, 0xFFF4F6F9);
+        paint::round(f, r, 0xFF3A3F49, 0xFF777E8A);
+    };
+    const Rect &prev = l.buttons[PREV], &play = l.buttons[PLAY], &next = l.buttons[NEXT], &disp = l.buttons[DISP];
+    const Rect &first = l.buttons[PRESET1], &last = l.buttons[PRESET1 + STATIONS - 1];
+    cluster({static_cast<float>(prev.x - 6), static_cast<float>(play.y), static_cast<float>(next.x + next.w - prev.x + 12),
+             static_cast<float>(play.h), static_cast<float>(play.h) / 2});
+    const Round bar{static_cast<float>(first.x - 6), static_cast<float>(first.y - 1),
+                    static_cast<float>(last.x + last.w - first.x + 12), static_cast<float>(first.h + 2),
+                    static_cast<float>(first.h) / 2};
+    cluster(bar);
+
+    const auto down = [&](int b) { return ((s.pressed >> b) & 1u) != 0; };
+
+    // Previous and next: they curve round the play key.
+    const Oval around{play.x + play.w / 2.0f, play.y + play.h / 2.0f, play.w / 2.0f + 2, play.h / 2.0f + 2};
+    for (const int b : {PREV, NEXT}) {
+        const Rect& r = l.buttons[b];
+        const float x = static_cast<float>(r.x), y = static_cast<float>(r.y), w = static_cast<float>(r.w),
+                    h = static_cast<float>(r.h);
+        const Round pill{x + 2, y + 4, w - 4, h - 8, h / 2 - 4};
+        key(f, x, y, w, h, [&](float px, float py) { return pill(px, py) && !around(px, py); }, down(b));
+        const float dir = b == PREV ? -1.0f : 1.0f, cy = y + h / 2 + (down(b) ? 2.0f : 0.0f);
+        const float cx = x + w / 2 + dir * 4;
+        for (const float at : {-7.0f, 7.0f})
+            paint::triangle(f, cx + at - dir * 7, cy - 9, cx + at - dir * 7, cy + 9, cx + at + dir * 7, cy, RED);
+    }
+
+    // Play and stop, in a red ring.
+    {
+        const float cx = around.cx, cy = around.cy;
+        const Oval disc{cx, cy, play.w / 2.0f - 4, play.h / 2.0f - 2};
+        paint::oval(f, disc.grow(2), SEAM, SEAM);
+        paint::oval(f, disc, down(PLAY) ? SILVER_DARK : SILVER_LIGHT, down(PLAY) ? SILVER_LIGHT : SILVER_DARK);
+        const Oval ring = disc.grow(-4);
+        paint::oval(f, ring, 0xFFE8354A, 0xFF8E0A1E);
+        paint::oval(f, ring.grow(-3), down(PLAY) ? 0xFF8D949F : 0xFFF0F2F5, down(PLAY) ? 0xFFBEC3CC : 0xFFA9AFB9);
+        const float y = cy - (wide ? 17.0f : 20.0f) + (down(PLAY) ? 2.0f : 0.0f);
+        if (s.playing) {
+            paint::round(f, {cx - 8, y, 16, 16, 2}, RED, RED);
+        } else {
+            paint::triangle(f, cx - 7, y - 1, cx - 7, y + 17, cx + 11, y + 8, RED);
+        }
+        text(s.playing ? "STOP" : "PLAY", cx, y + 21, 2, RED);
+    }
+
+    // The preset keys: pieces of one long oval.
+    for (int i = 0; i < STATIONS; ++i) {
+        const Rect& r = l.buttons[PRESET1 + i];
+        const float x = static_cast<float>(r.x), y = static_cast<float>(r.y), w = static_cast<float>(r.w),
+                    h = static_cast<float>(r.h);
+        const Round own{x + 1, y + 2, w - 2, h - 4, 11}, within = bar.grow(-3);
+        const bool chosen = i == s.preset, held = down(PRESET1 + i);
+        key(f, x, y, w, h, [&](float px, float py) { return own(px, py) && within(px, py); }, held);
+        const float cx = x + w / 2, sink = held ? 2.0f : 0.0f;
+        text(std::to_string(i + 1), cx, y + 12 + sink, 4, chosen ? 0xFFE0102C : 0xFF6E2531);
+        const Round led{cx - 12, y + h - 16 + sink, 24, 6, 3};
+        if (chosen) paint::round(f, led.grow(2), paint::alpha(LED_ON, 0.45f), paint::alpha(LED_ON, 0.45f));
+        paint::round(f, led, chosen ? 0xFFD8F6FF : 0xFF2A3038, chosen ? LED_ON : 0xFF565D68);
+    }
+
+    // The knob: a button (DISP) in a blue light ring, with a turned cap.
+    {
+        const bool held = down(DISP);
+        const float cx = disp.x + disp.w / 2.0f, cy = disp.y + disp.h / 2.0f, R = disp.w / 2.0f;
+        const Oval rim{cx, cy, R, R};
+        paint::oval(f, rim, 0xFF5D6470, 0xFFF4F6F9);
+        paint::oval(f, rim.grow(-2), SEAM, SEAM);
+        paint::fill(f, cx - R, cy - R, 2 * R, 2 * R, rim.grow(-3), [&](float px, float py) {
+            const float from = std::abs(std::hypot(px - cx, py - cy) - (R - 8));
+            const Argb glow = paint::mix(held ? 0xFF6FD8FF : 0xFF1E8CFF, 0xFF06163A, from / 5.5f);
+            return from < 1.5f ? paint::mix(glow, 0xFFFFFFFF, held ? 0.7f : 0.4f) : glow;
+        });
+        const float cap = R - (held ? 15.0f : 13.0f);
+        paint::oval(f, {cx, cy, cap + 2, cap + 2}, SEAM, SEAM);
+        paint::fill(f, cx - cap, cy - cap, 2 * cap, 2 * cap, Oval{cx, cy, cap, cap}, [&](float px, float py) {
+            // Turned metal: two bright and two dark fans, and a knurled edge.
+            const float a = std::atan2(py - cy, px - cx), r = std::hypot(px - cx, py - cy);
+            Argb c = paint::mix(0xFF7E8591, 0xFFF4F6FA, 0.5f + 0.5f * std::cos(2 * a + PI / 2));
+            if (r > cap - 4) c = paint::mix(c, std::sin(a * 36) > 0 ? 0xFFFFFFFF : 0xFF3C424D, 0.5f);
+            else if (r > cap - 6) c = paint::mix(c, 0xFF3C424D, 0.5f);
+            return held ? paint::mix(c, 0xFF20242C, 0.18f) : c;
+        });
+        text("DISP", cx, cy - 5 + (held ? 1.0f : 0.0f), 2, SEAM);
+    }
+
+    // A small blue LCD, where the wide unit has room.
+    if (wide) {
+        const Round lcd{304, 232, 216, 40, 8};
+        paint::round(f, lcd.grow(3), SEAM, 0xFFE8EBEF);
+        paint::round(f, lcd, 0xFF0A1FB0, 0xFF2A55F0);
+        const std::string line = "P" + std::to_string(s.preset + 1) + (s.playing ? "  ON AIR" : "  STANDBY");
+        text(line, lcd.x + lcd.w / 2, lcd.y + 12, 3, 0xFFD6E4FF);
+    }
+
+    // The gloss: a slanted sheen over the black half.
+    paint::fill(f, inner.x, inner.y, inner.w, split - inner.y,
+                [&](float x, float y) { return inner(x, y) && y < split && x + y * 2.2f > W * 0.62f && x + y * 2.2f < W * 0.80f; },
+                flat(0x12FFFFFF));
 }
 
 void HeadUnit::draw_bars(const Rect& r) {
     const int step = r.w / BANDS, w = step - 2, left = r.x + (r.w - step * BANDS + 2) / 2;
-    constexpr int CELL = 5;   // 4 px lit, 1 dark
+    constexpr int CELL = 4;   // 3 px lit, 1 dark
     const int cells = r.h / CELL;
     for (int b = 0; b < BANDS; ++b) {
         const int x = left + b * step;
         const int lit = static_cast<int>(bars_[b] * static_cast<float>(cells) + 0.5f);
         for (int i = 0; i < cells; ++i) {
-            const Argb on = i >= cells * 5 / 6 ? theme().meterHigh : i >= cells * 2 / 3 ? theme().meterMid : theme().meterLow;
-            canvas_.fill_rect(x, r.y + r.h - (i + 1) * CELL, w, CELL - 1, i < lit ? on : theme().meterBackground);
+            // Blue below, amber above.
+            const Argb on = i >= cells * 7 / 8 ? DOT_RED : i >= cells / 2 ? DOT_AMBER
+                            : paint::mix(DOT_DEEP, DOT_WHITE, static_cast<float>(i) / (static_cast<float>(cells) / 2));
+            canvas_.fill_rect(x, r.y + r.h - (i + 1) * CELL, w, CELL - 1, i < lit ? on : UNLIT);
         }
         const int peak = static_cast<int>(peaks_[b] * static_cast<float>(cells) + 0.5f);
-        if (peak > 0) canvas_.fill_rect(x, r.y + r.h - peak * CELL, w, 2, theme().textValue);
+        if (peak > 0) canvas_.fill_rect(x, r.y + r.h - peak * CELL, w, CELL - 1, DOT_WHITE);
     }
 }
 
 void HeadUnit::draw_scope(const Rect& r, const float* samples) {
     const int middle = r.y + r.h / 2;
-    canvas_.fill_rect(r.x, middle, r.w, 1, theme().vizCenterLine);
-    constexpr int DOT = 3, WINDOW = SAMPLES / 2;
+    for (int x = 0; x < r.w; x += 6) canvas_.fill_rect(r.x + x, middle, 2, 1, LABEL_DIM);
+    constexpr int DOT = 4, WINDOW = SAMPLES / 2;
     // Starts where the wave goes up through zero, so a steady tone stands still.
     int start = 0;
     for (int i = 1; samples && i < SAMPLES - WINDOW; ++i)
         if (samples[i - 1] <= 0.0f && samples[i] > 0.0f) { start = i; break; }
     int before = middle;
     for (int x = 0; x + DOT <= r.w; x += DOT) {
-        const float v = samples ? finite(samples[start + x * WINDOW / r.w] * 2.0f) : 0.0f;
+        const float v = samples ? finite(samples[start + x * WINDOW / r.w] * 3.0f) : 0.0f;
         const int y = middle - static_cast<int>(v * static_cast<float>(r.h / 2 - DOT));
         const int top = x ? std::min(before, y) : y, bottom = x ? std::max(before, y) : y;
-        canvas_.fill_rect(r.x + x, top, DOT, bottom - top + DOT, theme().vizWave);
+        for (int at = top / DOT * DOT; at <= bottom; at += DOT) {
+            const float far = std::abs(static_cast<float>(at - middle)) / static_cast<float>(r.h / 2);
+            lamp(canvas_, r.x + x, at, DOT, paint::mix(DOT_WHITE, DOT_AMBER, far * 1.6f));
+        }
         before = y;
     }
 }
 
 // Frames fly out of the middle: faster with the bass, brighter on the beat.
 void HeadUnit::draw_tunnel(const Rect& r, const State& s, float dt) {
+    const Canvas::ClipScope inside(canvas_, r.x, r.y, r.w, r.h);
     const float bass = (bars_[0] + bars_[1] + bars_[2] + bars_[3]) / 4.0f;
     const float beat = s.playing ? 1.0f - s.opening : 0.0f;
     travel_ = std::fmod(travel_ + dt * (s.playing ? 0.25f + bass : 0.05f), 1.0f);
     const int cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     constexpr int FRAMES = 7;
-    const Argb colors[3] = {theme().textTitle, theme().rowSelection, theme().rowCursor};
+    const Argb colors[3] = {DOT_BLUE, DOT_AMBER, DOT_WHITE};
     for (int i = 0; i < FRAMES; ++i) {
         float z = static_cast<float>(i) / FRAMES + travel_;
         const int n = (i + FRAMES - (z >= 1.0f ? FRAMES : 0)) % FRAMES;   // a frame keeps its colour
@@ -192,53 +366,102 @@ void HeadUnit::draw_tunnel(const Rect& r, const State& s, float dt) {
         const float out = 0.15f + 0.8f * bars_[b];
         const int x = cx + static_cast<int>(std::cos(a) * out * static_cast<float>(r.w / 2 - 4));
         const int y = cy + static_cast<int>(std::sin(a) * out * static_cast<float>(r.h / 2 - 4));
-        canvas_.fill_rect(x - 3, y - 3, 6, 6, theme().textValue);
+        canvas_.fill_rect(x - 3, y - 3, 6, 6, DOT_WHITE);
     }
 }
 
-void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r, double seconds, float dt) {
-    const pt::ui::Theme& t = theme();
+void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r, double seconds, float dt, bool wide) {
     const Canvas::ClipScope inside(canvas_, r.x, r.y, r.w, r.h);
-    canvas_.fill_rect(r.x, r.y, r.w, r.h, t.background);
-    const int left = r.x + 6, right = r.x + r.w - 6;
+    canvas_.fill_rect(r.x, r.y, r.w, r.h, GLASS);
+    for (int y = r.y + 2; y < r.y + r.h; y += 4)
+        for (int x = r.x + 2; x < r.x + r.w; x += 4) canvas_.fill_rect(x, y, 2, 2, 0xFF080C16);
 
+    // The source label at the left, behind a curve: the preset and a note that hops on the beat.
+    const int pane = wide ? 84 : 66;
+    const int top = wide ? 82 : 96;   // the height of the label and the text; the analyzer is under it
     const std::string preset = "P" + std::to_string(s.preset + 1);
-    canvas_.text(s.station, left, r.y + 6, t.textTitle);
-    text_right(canvas_, preset, right, r.y + 6, t.rowCursor);
+    const int pitch = wide ? 5 : 4;
+    matrix(canvas_, preset, r.x + 8, r.y + 10, pitch, DOT_WHITE, DOT_BLUE);
+    const int hop = s.playing && s.opening < 0.5f ? 3 : 0;
+    static const char* const NOTE[6] = {"..##.", "..#.#", "..#..", "..#..", "###..", "###.."};
+    for (int row = 0; row < 6; ++row)
+        for (int col = 0; col < 5; ++col)
+            if (NOTE[row][col] == '#')
+                lamp(canvas_, r.x + 8 + pitch * (col + 3), r.y + 16 + pitch * (row + 6) - hop, pitch, DOT_BLUE);
+    for (int y = 0; y < top; y += 4) {
+        const float t = static_cast<float>(y) / static_cast<float>(top) * 2.0f - 1.0f;
+        lamp(canvas_, r.x + pane - 2 - static_cast<int>(t * t * 10.0f), r.y + y + 2, 4, DOT_DEEP);
+    }
 
-    canvas_.text(s.bpm > 0 ? std::to_string(s.bpm) + " BPM" : "--- BPM", left, r.y + 28, t.textValue);
-    // The longest mode name does not fit beside the BPM.
-    std::string key = s.key.empty() ? "--" : s.key;
-    const size_t harmonic = key.find("harmonic-minor");
-    if (harmonic != std::string::npos) key.replace(harmonic, std::string::npos, "harm min");
-    text_right(canvas_, key, right, r.y + 28, t.textValue);
+    const int left = r.x + pane + 8, right = r.x + r.w - 10, room = right - left;
 
-    std::string section = !s.playing ? "STOPPED" : s.tuning ? "TUNING" : s.section.empty() ? "LOADING" : s.section;
+    // The indicators.
     const bool known = s.playing && !s.tuning && !s.section.empty();
-    if (known) section += " " + std::to_string(s.unit) + "/" + std::to_string(s.units);
-    canvas_.text(section, left, r.y + 52, t.textParam, TextSize::SMALL);
-    text_right(canvas_, known ? "BAR " + std::to_string(s.bar) + "/8" : "BAR -/8", right, r.y + 52, t.textParam,
-               TextSize::SMALL);
+    const char* const marks[3] = {"PLAY", "TUNE", "BEAT"};
+    const bool on[3] = {s.playing, s.playing && (s.tuning || s.section.empty()), s.playing && s.opening < 0.4f};
+    for (int i = 0; i < 3; ++i)
+        canvas_.text(marks[i], left + i * 60, r.y + 6, on[i] ? DOT_AMBER : LABEL_DIM, TextSize::SMALL);
+    const char* const looks[MODES] = {"SPEC", "WAVE", "TUNL"};
+    if (wide) text_right(canvas_, looks[s.mode % MODES], right, r.y + 6, DOT_BLUE, TextSize::SMALL);
 
-    const Rect picture = {left, r.y + 72, r.w - 12, r.h - 100};
-    if (s.mode == 1) draw_scope(picture, samples);
-    else if (s.mode == 2) draw_tunnel(picture, s, dt);
-    else draw_bars(picture);
-
-    // The line that scrolls: it enters from the right, and starts over for a new station.
+    // The station, large. A name too long for its field scrolls: it stands, runs out and comes round.
     if (s.station != scrollStation_) {
         scrollStation_ = s.station;
         scrollFrom_ = seconds;
     }
-    std::string line = s.playing ? "NOW PLAYING " + s.station : s.station + " - PRESS PLAY";
-    if (known) line += " - " + s.section + " IN " + s.key + " AT " + std::to_string(s.bpm) + " BPM";
-    if (s.seed) line += " - SEED " + std::to_string(s.seed);
-    line += " - ENDLESS GENERATED TRANCE";
-    const int y = r.y + r.h - 22;
-    const int loop = canvas_.text_width(line) + r.w;
-    const int gone = static_cast<int>(std::fmod((seconds - scrollFrom_) * 55.0 + r.w * 0.75, static_cast<double>(loop)));
-    canvas_.fill_rect(r.x, y - 5, r.w, 1, t.vizCenterLine);
-    canvas_.text(line, r.x + r.w - gone, y, t.vizWave);
+    std::string name = s.station;   // capitals: the font's small letters are hard to read this large
+    for (char& c : name)
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    const int dots = paint::dots_wide(name), least = wide ? 5 : 4;
+    int big = wide ? 7 : 6;
+    while (big > least && dots * big > room) --big;
+    if (dots * big > room) big = wide ? 6 : 5;   // it scrolls, so it may as well be large
+    const int nameY = r.y + 19;
+    const int width = dots * big;
+    {
+        const Canvas::ClipScope field(canvas_, left, nameY, room, big * 6);
+        if (width <= room) {
+            matrix(canvas_, name, left, nameY, big, DOT_WHITE, DOT_BLUE);
+        } else {
+            const int loop = width + big * 12;
+            const double run = std::max(0.0, std::fmod(seconds - scrollFrom_, 1.5 + loop / 60.0) - 1.5);
+            const int gone = static_cast<int>(run * 60.0) / big * big;   // a dot at a time, as a matrix does
+            matrix(canvas_, name, left - gone, nameY, big, DOT_WHITE, DOT_BLUE);
+            matrix(canvas_, name, left - gone + loop, nameY, big, DOT_WHITE, DOT_BLUE);
+        }
+    }
+
+    // Tempo, key and where the song is.
+    std::string key = s.key.empty() ? "--" : s.key;
+    const size_t harmonic = key.find("harmonic-minor");
+    if (harmonic != std::string::npos) key.replace(harmonic, std::string::npos, "harm min");
+    std::string section = !s.playing ? "STOPPED" : s.tuning ? "TUNING" : s.section.empty() ? "LOADING" : s.section;
+    if (known) section += " " + std::to_string(s.unit) + "/" + std::to_string(s.units);
+    const std::string bpm = s.bpm > 0 ? std::to_string(s.bpm) + " BPM" : "--- BPM";
+    const std::string bar = !s.playing ? "PRESS PLAY" : known ? "BAR " + std::to_string(s.bar) + "/8" : "BAR -/8";
+    if (wide) {
+        const int y = r.y + 63;
+        canvas_.text(bpm, left, y, DOT_AMBER, TextSize::SMALL);
+        canvas_.text(key, left + 96, y, DOT_AMBER, TextSize::SMALL);
+        canvas_.text(section, left + 252, y, DOT_BLUE, TextSize::SMALL);
+        text_right(canvas_, bar, right, y, DOT_BLUE, TextSize::SMALL);
+    } else {
+        canvas_.text(bpm, left, r.y + 58, DOT_AMBER, TextSize::SMALL);
+        text_right(canvas_, key, right, r.y + 58, DOT_AMBER, TextSize::SMALL);
+        canvas_.text(section, left, r.y + 76, DOT_BLUE, TextSize::SMALL);
+        text_right(canvas_, bar, right, r.y + 76, DOT_BLUE, TextSize::SMALL);
+    }
+
+    const int foot = s.seed ? 16 : 4;
+    const Rect picture = {r.x + 8, r.y + top, r.w - 16, r.h - top - foot - 2};
+    if (s.mode == 1) draw_scope(picture, samples);
+    else if (s.mode == 2) draw_tunnel(picture, s, dt);
+    else draw_bars(picture);
+
+    if (s.seed) {
+        canvas_.text("SEED " + std::to_string(s.seed), r.x + 10, r.y + r.h - 13, 0xFF54688C, TextSize::SMALL);
+        if (!wide) text_right(canvas_, looks[s.mode % MODES], r.x + r.w - 10, r.y + r.h - 13, DOT_BLUE, TextSize::SMALL);
+    }
 }
 
 const uint8_t* HeadUnit::draw(const State& state, const float* samples, double seconds, bool wide) {
@@ -247,36 +470,33 @@ const uint8_t* HeadUnit::draw(const State& state, const float* samples, double s
     last_ = seconds;
     analyze(samples, dt);
 
-    canvas_.fill_rect(0, 0, l.width, l.height, PLATE);
-    canvas_.fill_rect(0, 0, l.width, 2, PLATE_LIGHT);   // the edge the monkey sits on
-    canvas_.fill_rect(0, 0, 2, l.height, PLATE_LIGHT);
-    canvas_.fill_rect(l.width - 2, 0, 2, l.height, PLATE_DARK);
-    canvas_.fill_rect(0, l.height - 3, l.width, 3, PLATE_DARK);
-    const Rect& d = l.display;
-    canvas_.fill_rect(d.x - 6, d.y - 6, d.w + 12, d.h + 12, PLATE_DARK);
-    canvas_.fill_rect(d.x - 6, d.y + d.h + 4, d.w + 12, 2, PLATE_LIGHT);
-    canvas_.fill_rect(d.x - 3, d.y - 3, d.w + 6, d.h + 6, WELL);
-    draw_display(state, samples, d, seconds, dt);
-
-    for (int i = 0; i < BUTTONS; ++i) {
-        const bool preset = i >= PRESET1;
-        const bool chosen = preset && i - PRESET1 == state.preset;
-        const std::string label = preset ? std::to_string(i - PRESET1 + 1)
-                                  : i == PREV ? "<<" : i == NEXT ? ">>" : i == DISP ? "DISP"
-                                  : state.playing ? "STOP" : "PLAY";
-        draw_button(l.buttons[i], label, (state.pressed >> i) & 1u, chosen, chosen || (i == PLAY && state.playing));
+    // The faceplate anew only when something on it changed.
+    const uint32_t shows = (state.pressed & 0x3FFu) | static_cast<uint32_t>(state.preset & 7) << 10 |
+                           (state.playing ? 1u << 13 : 0u) | (state.seed ? 1u << 14 : 0u) | (wide ? 1u << 15 : 0u);
+    if (shows != plateShows_) {
+        plateShows_ = shows;
+        draw_faceplate(state, wide);
     }
+    const Rect& d = l.display;
+    draw_display(state, samples, d, seconds, dt, wide);
 
     out_.resize(static_cast<size_t>(l.width) * static_cast<size_t>(l.height) * 4);
     const uint32_t* px = canvas_.pixels();
+    const paint::Round glass{static_cast<float>(d.x), static_cast<float>(d.y), static_cast<float>(d.w),
+                             static_cast<float>(d.h), 12};
     uint8_t* out = out_.data();
     for (int y = 0; y < l.height; ++y)
         for (int x = 0; x < l.width; ++x) {
-            const uint32_t p = px[y * pt::ui::DESIGN_W + x];
+            uint32_t p = plate_.px[static_cast<size_t>(y * l.width + x)];
+            // A pixel is solid or clear: Android reads the colours as premultiplied, the web page does not.
+            p = (p >> 24) >= 128 ? p | 0xFF000000u : 0u;
+            if (x >= d.x && x < d.x + d.w && y >= d.y && y < d.y + d.h &&
+                glass(static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f))
+                p = px[y * pt::ui::DESIGN_W + x];
             *out++ = static_cast<uint8_t>(p >> 16);
             *out++ = static_cast<uint8_t>(p >> 8);
             *out++ = static_cast<uint8_t>(p);
-            *out++ = 255;
+            *out++ = static_cast<uint8_t>(p >> 24);
         }
     return out_.data();
 }

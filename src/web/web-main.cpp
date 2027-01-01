@@ -36,13 +36,16 @@ void draw_screen(int at) {
 }  // namespace
 
 extern "C" {
-EMSCRIPTEN_KEEPALIVE int radio_start(unsigned seed, int station) {
+// `since` is the seconds since the page loaded: the station is that far past its start point.
+EMSCRIPTEN_KEEPALIVE int radio_start(unsigned seed, int station, double since) {
     std::string error;
     const int profile = station + radio::FIRST_STATION;
     const bool known = station >= 0 && profile < static_cast<int>(radio::profiles().size());
     if (!radio::check_profiles(error)) return 0;
     g_screen.reset();
-    g_radio = std::make_unique<radio::Radio>(seed, "/", known ? profile : radio::FIRST_STATION);
+    const int tuned = known ? profile : radio::FIRST_STATION;
+    const int64_t at = radio::station_start(seed, tuned) + static_cast<int64_t>(since * radio::RATE);
+    g_radio = std::make_unique<radio::Radio>(seed, "/", tuned, at);
     g_clock = radio::BeatClock();
     g_rendered = 0;
     return FRAMES;

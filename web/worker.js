@@ -2,6 +2,7 @@
 let ready = false, frames = 0;
 let pictures = 0;                      // where the tracker screen's two pictures are, if tracker.html asked
 let seed = 0, screen = false, tune = 0; // tune counts station changes: the player drops older audio
+let loaded = 0, station = 0;           // when the page loaded (Date.now), and the station chosen
 const PICTURE = 640 * 480 * 4;
 var Module = {
   onRuntimeInitialized() {
@@ -15,16 +16,21 @@ var Module = {
 let waiting = null;
 importScripts('trance.js');
 
-// A station starts at once: a new radio, not a change at the next 8-bar unit.
-function open(profile) {
-  frames = Module._radio_start(seed >>> 0, profile);
+// A station starts at once: a new radio, not a change at the next 8-bar unit. It joins where that station
+// is now: every station has played on since the page loaded.
+function open() {
+  const since = Math.max(Date.now() - loaded, 0) / 1000;
+  frames = Module._radio_start(seed >>> 0, station, since);
   if (!frames) return postMessage({ type: 'error', message: 'a built-in profile is wrong' });
   if (screen) pictures = Module._radio_screen();
+  postMessage({ type: 'joined', station, since });
   return true;
 }
 function start(data) {
-  ({ seed, screen = false } = data);
-  if (open(data.profile)) postMessage({ type: 'ready' });
+  waiting = null;
+  ({ seed, loaded, screen = false } = data);
+  station = data.profile;
+  if (open()) postMessage({ type: 'ready' });
 }
 
 onmessage = ({ data }) => {
@@ -33,9 +39,11 @@ onmessage = ({ data }) => {
     else waiting = data;
     return;
   }
-  if (data.type === 'tune') {
+  if (data.type === 'tune') {            // without a profile: the same station, live again
     tune = data.tune;
-    open(data.profile);
+    station = data.profile ?? station;
+    if (waiting) waiting.profile = station;
+    else if (frames) open();
     return;
   }
   const at = Module._radio_render(data.pictures) >> 2;

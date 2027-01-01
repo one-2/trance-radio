@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Trance Radio</string>
+    <string name="app_name">Headgun</string>
     <string name="play">Play</string>
     <string name="stop">Stop</string>
     <string name="playing">Playing</string>
@@ -10,6 +10,7 @@
     <string name="next">Next station</string>
     <string name="display">Display mode</string>
     <string name="station">Station %1$d: %2$s</string>
+    <string name="underruns">Audio underruns: %1$d</string>
     <color name="background">#FF0B0B14</color>
     <style name="Theme.TranceRadio" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/background</item>

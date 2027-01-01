@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.one_2.tranceradio
 
+import android.os.SystemClock
+
 /** What the screen and the service share. One process, so a plain object. */
 object Player {
     /** The frame that left the speaker at time `nanos` (System.nanoTime). */
@@ -19,5 +21,13 @@ object Player {
     var mode = 0
 
     @Volatile var station = 0
+
+    // Set once for the process: every station's programme, and the time they have all played since.
+    val seed = System.currentTimeMillis()
+    private val loaded = SystemClock.elapsedRealtime()   // goes on while the phone sleeps
+    fun secondsSinceLoad() = (SystemClock.elapsedRealtime() - loaded) / 1000.0
+
+    /** Times the AudioTrack ran out of audio since Play. */
+    @Volatile var underruns = 0
     @Volatile var heard: Heard? = null
 }
