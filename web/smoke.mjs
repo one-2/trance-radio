@@ -104,6 +104,7 @@ try {
   const picture = `document.getElementById('screen').toDataURL()`;
   await evaluate(`window.first = ${picture}`);
   await until('the screen to move', `${picture} !== window.first`);
+  await until('the monkey on the tracker page', `!!document.getElementById('arm-left')`);
   // A click and keys on the screen change nothing: no audio state, no error, and the screen goes on.
   const before = await evaluate('window.radioContext.state');
   const middle = await evaluate(`(() => { const r = document.getElementById('screen').getBoundingClientRect();
@@ -127,6 +128,8 @@ try {
   }
   await until('the tracker page to play, the button gone',
     `window.radioContext.state === 'running' && window.radioPeak > 0.01 && document.getElementById('sound').hidden`);
+  await until('the cymbals to meet on the tracker page', `window.radioOpening < 0.3`);
+  await until('the cymbals to part on the tracker page', `window.radioOpening > 0.8`);
   if (trackerShot) {
     writeFileSync(trackerShot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   }

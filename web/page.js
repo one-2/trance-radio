@@ -6,32 +6,11 @@ const FRAMES = 4096;
 const AHEAD = 8;                       // buffers in hand: 0.68 s
 const ring = Array.from({ length: AHEAD }, () => new Float32Array(FRAMES * 2));
 const ringBeats = Array.from({ length: AHEAD }, () => ({ at: [], bpm: 0 }));
-const beats = [];                      // { time, bpm } on the audio context's clock, oldest first
 let titles = {};
 let head = 0, filled = 0, pending = 0;
 window.radioPeak = 0;
 window.radioError = null;
-window.radioOpening = 1;               // 0 = the cymbals meet, 1 = open
-
-// art/monkey.svg; its head comment says how the arms turn.
-const pose = (opening) => {
-  window.radioOpening = opening;
-  $('arm-left')?.setAttribute('transform', `rotate(${-32 * opening} 150 372)`);
-  $('arm-right')?.setAttribute('transform', `rotate(${32 * opening} 362 372)`);
-};
-fetch('monkey.svg').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((svg) => {
-  $('monkey').innerHTML = svg.slice(svg.indexOf('<svg'));
-  pose(window.radioOpening);
-}).catch((e) => fail(`monkey.svg: ${e.message}`));
-
-// As radio::BeatClock::opening (src/core/beat.h), in seconds: the cymbals meet on each beat.
-const opening = (heard) => {
-  while (beats.length > 1 && beats[1].time <= heard) beats.shift();
-  if (!beats.length || beats[0].time > heard) return 1;
-  const period = beats.length > 1 ? beats[1].time - beats[0].time : 60 / beats[0].bpm;
-  const phase = (heard - beats[0].time) / period;
-  return phase < 1 ? Math.sin(Math.PI * phase) : 0;
-};
+loadMonkey($('monkey'), (what) => fail(what));
 
 // The worker loads at once, so that the list of profiles is there before Start.
 const worker = new Worker('worker.js');

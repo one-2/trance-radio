@@ -15,6 +15,7 @@ window.radioPictures = 0;              // pictures shown, for web/smoke.mjs
 
 const worker = new Worker('worker.js');
 const fail = (what) => { window.radioError = what; document.getElementById('status').textContent = `Error: ${what}`; };
+loadMonkey(document.getElementById('monkey'), fail);
 worker.onerror = (e) => fail(e.message);
 const ask = () => {
   while (ready && ring.length + pending < AHEAD) { pending++; worker.postMessage({ type: 'render' }); }
@@ -50,6 +51,7 @@ node.onaudioprocess = (e) => {
     const a = Math.abs(left[i]);
     if (a > window.radioPeak) window.radioPeak = a;
   }
+  for (const frame of next.beats) beats.push({ time: e.playbackTime + frame / RATE, bpm: next.state.bpm });
   // Each picture shows the song at the end of its part of the buffer.
   next.screens.forEach((picture, i) => {
     due.push({ time: e.playbackTime + ((i + 1) * FRAMES) / next.screens.length / RATE, picture });
@@ -70,6 +72,7 @@ function paint() {
   let picture = null;
   while (due.length && due[0].time <= heard) picture = due.shift().picture;
   if (picture) show(picture);
+  pose(context.state === 'running' ? opening(heard) : 1);
   requestAnimationFrame(paint);
 }
 paint();
