@@ -3,99 +3,96 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = resistance-d
-title = Fast Frankfurt acid trance with wide minor chords (after Resistance D)
-link = https://resistanced.bandcamp.com/
-link_text = Originals by Resistance D (their Bandcamp), not this station
-bpm = 144 148
+title = Fast rolling drive under a long string melody (after Resistance D)
+link = https://resistanced.bandcamp.com/album/ztringz-of-life
+link_text = Ztringz of Life by Resistance D (Bandcamp), not this station
+bpm = 142 148
 bpm_set = 138 154
 bpm_drift = 2
-modes = minor:70 harmonic-minor:30
+modes = minor:55 harmonic-minor:45
 key_moves = 7 2 5
-form = intro drop breakdown build drop
+form = intro build breakdown build drop
+chords = 0 5 6 0
 chords = 0 0 5 6
-chords = 0 0 6 5
-chords = 0 0 3 4
-limiter = 38
+chords = 0 3 5 4
+chords = 0 5 3 4
+limiter = 10
 
 [section intro]
-units = 2 2
-play = kick hats seq@1
-lpf = 30 60
-crash = on
+units = 3 4
+play = kick hats bass@1 seq@2
+lpf = 10 50
 
 [section build]
-units = 2 2
-play = kick@cut clap hats seq bass@cut
+units = 2 3
+play = kick clap hats bass seq pad@1
+lpf = 40 C0
 roll = on
 riser = on
-lpf = 40 FF
-delay_wet = 60
 
 [section drop]
-units = 4 5
-play = kick clap hats bass seq pad stab@1
-lpf = 70 FF
-open_hats = on
+units = 5 7
+play = kick clap hats bass seq pad lead seq2@3
+lpf = 90 F0
 crash = on
-pad_vol = 38
-reverb_wet = 48
+open_hats = on
+pad_vol = 40
+lead_vol = 58
+reverb_wet = 50
 
 [section breakdown]
-units = 1 2
-play = pad seq lead
+units = 3 4
+play = pad lead bass@last
 pad_hold = on
-pad_vol = 60
-lead_vol = 54
-lpf = A0 38
-crash = on
-reverb_wet = 90
-delay_wet = 80
+pad_vol = 66
+lead_vol = 70
+reverb_wet = A0
+delay_wet = 60
 
 [part kick]
 pattern = x...x...x...x...
-vol = 7F
+vol = 7C
 
 [part clap]
 pattern = ....x.......x...
-pattern = ....x.......x.x.
-vol = 70
+vol = 60
 
 [part hats]
-pattern = ..o...o...o...o.
-pattern = xxo.xxo.xxo.xxo.
-vol = 60
-ghost = 20
+pattern = xxoxxxoxxxoxxxox
+vol = 40
 
 [part bass]
-pattern = -.xx-.xx-.xx-.xx
-pattern = -xxx-xxx-xxx-xxx
-low = 33
-vol = 68
+pattern = .xxx.xxx.xxx.xxx
+pattern = .xxx.xxx.xxx.xxo
+low = 31
+vol = 58
 
 [part seq]
-low = 48
-vol = 46
-delay = 50
-degrees = 0 0 7 0 3 7 5
-density = 86
-accent = 40
-mutate = 2
+low = 55
+vol = 34
+degrees = 0 2 4 7 4 2
+density = 96
+accent = 20
+mutate = 1
 rates = 1
 lengths = 16
-evolve = on
 gate = 1
 
 [part pad]
 low = 55
-kind = triad
+kind = add9
 
 [part lead]
-low = 60
-delay = 70
-style = walk
-strong = 60
-weak = 5
-grid = 4
+low = 67
+delay = 30
+style = loop
+degrees = 0 2 4 6 7 4
+lengths = 16
+rates = 8
+density = 90
+accent = 10
+mutate = 1
+gate = 0
 
 [part stab]
 low = 45
@@ -188,20 +185,19 @@ REL = 40
 low_cut = 250
 
 [inst lead]
-type = MONO
-volume = 50
-delay = 60
-reverb = 50
-OSC = F0
-CUTOFF = 70
-RESO = 30
-ENV = 30
-ATTACK = 18
-DECAY = 70
-SUSTN = B0
-RELSE = 40
-PORTA = 18
-low_cut = 200
+type = POLY
+volume = 58
+reverb = 90
+delay = 30
+chorus = A0
+SWITCH = 10
+CUTOFF = 88
+ATK = 58
+SUS = FF
+REL = 58
+RATE = 48
+LFODCO = 10
+low_cut = 300
 
 [inst stab]
 type = HOOVER
@@ -233,3 +229,14 @@ reverb_high_cut = 6000
 delay_low_cut = 300
 delay_high_cut = 4500
 reverb_pre = 15
+
+[part seq2]
+low = 40
+vol = 34
+degrees = 0 0 7 0 1
+density = 75
+accent = 30
+mutate = 1
+rates = 1
+lengths = 16
+gate = 1
