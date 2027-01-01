@@ -3,82 +3,81 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = superstition
-title = 1990s Hamburg trance: rolling bass, bright arpeggios (after Superstition Records)
-link = https://superstitionrecords.bandcamp.com/
-link_text = Original Superstition releases (label's Bandcamp), not this station
-bpm = 133 138
+title = Bubbling bass, a stuttering echoed figure that waits for the breakdown (after Superstition Records)
+link = https://superstitionrecords.bandcamp.com/album/superstition-nostalgia-vol-2
+link_text = Superstition Nostalgia Vol.2 (Bandcamp), not this station
+bpm = 134 138
 bpm_set = 128 145
 bpm_drift = 2
-modes = minor:75 harmonic-minor:25
+modes = minor:80 dorian:20
 key_moves = 5 7 2
 break_fill = hats
 form = intro build drop breakdown build drop
-chords = 0 0 5 6
-chords = 0 5 2 6
-chords = 0 0 3 4
-limiter = 60
+chords = 0 0 0 0
+chords = 0 0 5 5
+chords = 0 0 6 0
+limiter = 27
 
 [section intro]
-units = 2 2
-play = kick hats@1 bass@1
-crash = on
+units = 2 3
+play = kick hats bass@1 seq@1
+lpf = 10 40
 
 [section build]
-units = 2 2
-play = kick@cut clap hats bass@cut pad lead seq@1
-roll = on
-riser = on
+units = 2 3
+play = kick clap hats bass seq pad@1
 lpf = 30 A0
-pad_vol = 40
+roll = on
 
 [section drop]
-units = 4 5
-play = kick clap hats bass pad lead seq
-open_hats = on
+units = 5 7
+play = kick clap hats bass seq pad stab@2 lead@3
+lpf = 70 D0
 crash = on
-lpf = 60 D0
-pad_vol = 40
-lead_vol = 58
-reverb_wet = 60
+open_hats = on
+pad_vol = 34
+lead_vol = 54
+delay_wet = 60
 
 [section breakdown]
-units = 2 3
-play = pad lead seq@2
-crash = on
+units = 2 4
+play = pad lead seq@1
+lpf = 20 90
 pad_hold = on
-pad_vol = 60
-lead_vol = 60
-reverb_wet = 90
-delay_wet = 80
-lpf = 30 80
+pad_vol = 5C
+lead_vol = 70
+reverb_wet = 80
+delay_wet = A0
 
 [part kick]
 pattern = x...x...x...x...
-vol = 7C
+vol = 78
 
 [part clap]
 pattern = ....x.......x...
-vol = 60
+vol = 5C
 
 [part hats]
 pattern = ..o...o...o...o.
-pattern = ..ox..ox..ox..ox
-vol = 58
-ghost = 6
+pattern = ..ox..o...ox..o.
+vol = 4C
+ghost = 25
 
 [part bass]
-pattern = -.xx-.xx-.xx-.xx
+pattern = -.x.-.x.-.x.-.xx
+pattern = -.xo-.x.-.xo-.x.
+pattern = -.xx-.xo-.xx-.x5
 low = 33
-vol = 70
+vol = 6C
 
 [part seq]
-low = 48
-vol = 30
+low = 55
+vol = 32
 delay = 40
-degrees = 0 0 4 7
-density = 50
-accent = 25
-mutate = 2
+degrees = 0 0 7 2 4
+density = 62
+accent = 20
+mutate = 1
 rates = 1
 lengths = 16
 evolve = on
@@ -89,11 +88,17 @@ low = 55
 kind = triad
 
 [part lead]
-low = 60
-delay = 60
-style = arp
-grid = 2
-shape = 0 1 2 3 2 1
+low = 67
+delay = A0
+style = loop
+degrees = 4 4 4 2 0 6
+lengths = 12 24
+rates = 2
+density = 48
+accent = 35
+mutate = 1
+evolve = on
+gate = 1
 
 [inst kick]
 type = SAMPLE
@@ -198,8 +203,16 @@ low_cut = 200
 [inst stab]
 type = POLY
 volume = 40
+reverb = 50
+delay = 40
+chorus = 60
 SWITCH = 10
-low_cut = 150
+CUTOFF = 70
+ATK = 10
+DEC = 40
+SUS = 40
+REL = 30
+low_cut = 300
 
 [vary]
 lead.CUTOFF = 70 B8
@@ -222,3 +235,11 @@ reverb_high_cut = 6000
 delay_low_cut = 300
 delay_high_cut = 4500
 reverb_pre = 25
+
+[part stab]
+pattern = ..........x.....
+pattern = ......x.........
+low = 55
+vol = 3C
+every = 2
+chord = on
