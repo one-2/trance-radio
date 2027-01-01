@@ -113,7 +113,7 @@ function liveOutput({ direct, note, changed, ended, wanted, paused }) {
 
 // stream. The clock is the element's. A station change removes what is buffered, appends the new station after
 // a hole and jumps there: a jump also drops what the browser has already decoded.
-function streamOutput({ note, changed, ended, wanted, paused }) {
+function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
   const element = new Audio();
   const media = new MediaSource();
   let sink = null;                     // the SourceBuffer
@@ -130,6 +130,8 @@ function streamOutput({ note, changed, ended, wanted, paused }) {
     if (broken) return;
     broken = true;
     note(what);
+    // Nothing has played: this browser has no such stream, whatever it said before. Firefox can say yes, then no.
+    if (element.currentTime === 0) return unsupported();
     window.radioStreamError(`${what}; try ?route=live`);
   };
   const within = (time) => {
@@ -181,7 +183,7 @@ function streamOutput({ note, changed, ended, wanted, paused }) {
   element.addEventListener('play', changed);
   element.addEventListener('seeked', () => { if (!element.paused) flowing = true; });
   element.addEventListener('pause', () => {
-    if (wanted() && element.paused) { note('element paused'); paused(); }
+    if (!broken && wanted() && element.paused) { note('element paused'); paused(); }
     changed();
   });
   element.addEventListener('waiting', () => {
@@ -258,11 +260,22 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
     ended: () => pump(),
     wanted: () => wanted,
     paused: () => onPause(),
+    unsupported: () => fallBack(),
   };
   const streams = route !== 'live' && route !== 'direct' && !!window.MediaSource?.isTypeSupported(FlacMp4.TYPE);
-  const output = streams ? streamOutput(hooks) : liveOutput(hooks);
+  let output = streams ? streamOutput(hooks) : liveOutput(hooks);
   window.radioRoute = output.name;
   const ahead = () => output.ahead() + held.length * DUR;
+  // The stream was refused: go on with the live output. What was sent to the stream is dropped.
+  const fallBack = () => {
+    output = liveOutput(hooks);
+    window.radioRoute = output.name;
+    due = [];
+    tape.length = 0;
+    beats.length = 0;
+    if (wanted) output.resume();
+    pump();
+  };
 
   const session = navigator.mediaSession;
   if (session) {
@@ -352,7 +365,7 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onR
   Object.defineProperty(window, 'radioAhead', { get: ahead, configurable: true });
 
   const player = {
-    context: output.context,
+    get context() { return output.context; },
     running: () => output.running(),
     onstatechange: null,
     // Call from a click where there is one: the browser may refuse sound without it.

@@ -200,6 +200,17 @@ try {
   await until('sound on the old route',
     `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01`);
 
+  // A browser that says it has the stream and then refuses it: the page plays on the old route.
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source:
+    `MediaSource.prototype.addSourceBuffer = () => { throw new DOMException('refused', 'NotSupportedError'); };` });
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the presets without a stream', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
+  await click('start');
+  await until('sound when the stream is refused',
+    `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01 &&
+     window.radioAhead > 0.5 && document.getElementById('start').getAttribute('aria-label') === 'Stop'`);
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/tracker.html?seed=7' });
   await until('the tracker screen, before any input', `window.radioPictures > 5`);
   const picture = `document.getElementById('screen').toDataURL()`;
