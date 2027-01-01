@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Trance Radio</string>
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
+    <string name="playing">Playing</string>
+    <string name="channel">Playback</string>
+    <string name="monkey">Cymbal monkey: tap to play or stop</string>
+    <color name="background">#FF0B0B14</color>
+    <style name="Theme.TranceRadio" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>

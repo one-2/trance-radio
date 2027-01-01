@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from art/monkey.svg (CC0-1.0) by tools/svg2vector.py. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp" android:height="512dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:pathData="M362 372 L286 336"
+        android:strokeColor="#3a2415"
+        android:strokeWidth="46"
+        android:strokeLineCap="round" />
+    <path android:pathData="M362 372 L312 348"
+        android:strokeColor="#c4302b"
+        android:strokeWidth="32"
+        android:strokeLineCap="round" />
+    <path android:pathData="M312 348 L286 336"
+        android:strokeColor="#8a5a32"
+        android:strokeWidth="30"
+        android:strokeLineCap="round" />
+    <path android:pathData="M257,330 a15,78 0 1,0 30,0 a15,78 0 1,0 -30,0 Z"
+        android:fillColor="#e0ac2b"
+        android:strokeColor="#3a2415"
+        android:strokeWidth="7" />
+    <path android:pathData="M272,306 a4,32 0 1,0 8,0 a4,32 0 1,0 -8,0 Z"
+        android:fillColor="#fbe08a" />
+    <path android:pathData="M276,332 a10,24 0 1,0 20,0 a10,24 0 1,0 -20,0 Z"
+        android:fillColor="#b9841a"
+        android:strokeColor="#3a2415"
+        android:strokeWidth="6" />
+    <path android:pathData="M280,338 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 Z"
+        android:fillColor="#e8bd8c"
+        android:strokeColor="#3a2415"
+        android:strokeWidth="7" />
+</vector>

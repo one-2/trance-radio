@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Loads the built page in headless Chromium over the DevTools protocol, presses Start and listens.
+// Loads the built page in headless Chromium over the DevTools protocol, presses Play and listens.
 // No packages: Node 22, python3 for the server, the runner's browser.
 //   CHROMIUM_BIN=... node web/smoke.mjs <site dir> <screenshot file>
 import { spawn } from 'node:child_process';
@@ -72,6 +72,7 @@ try {
   await send('Page.enable');
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
   await until('the list of profiles', `document.getElementById('profile')?.options.length === 7`);
+  await until('the monkey, arms open', `!!document.getElementById('arm-left') && window.radioOpening === 1`);
   const at = await evaluate(`(() => { const r = document.getElementById('start').getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...at });
@@ -81,14 +82,19 @@ try {
   await until('the state on the page', `document.getElementById('bpm').textContent >= 130 &&
     document.getElementById('seed').textContent === '7' && document.getElementById('key').textContent !== '-' &&
     document.getElementById('section').textContent.startsWith('intro')`);
+  await until('the cymbals to meet', `window.radioOpening < 0.3`);
+  await until('the cymbals to part', `window.radioOpening > 0.8`);
   await until('the second bar', `!document.getElementById('section').textContent.includes('bar 1/8')`, 20000);
   // Switch while playing: the new style starts at the next 8-bar unit, and the sound goes on.
   await evaluate(`(() => { const l = document.getElementById('profile');
-    l.selectedIndex = [...l.options].findIndex((o) => o.text === 'harthouse'); l.onchange(); })()`);
-  await until('the new profile', `document.getElementById('playing').textContent === 'harthouse'`, 60000);
+    l.selectedIndex = [...l.options].findIndex((o) => o.text === 'Harthouse style'); l.onchange(); })()`);
+  await until('the new profile', `document.getElementById('playing').textContent === 'Harthouse style'`, 60000);
   await evaluate('window.radioPeak = 0');
   await until('sound after the switch', `window.radioPeak > 0.01`);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  await evaluate(`document.getElementById('start').click()`);
+  await until('stop: arms open, audio suspended',
+    `window.radioOpening === 1 && window.radioContext.state === 'suspended'`);
 } catch (e) {
   console.error(`FAIL: ${e.message}`);
   for (const err of errors) console.error(`page error: ${err}`);

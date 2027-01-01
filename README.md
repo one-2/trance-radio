@@ -1,7 +1,20 @@
+<p align="center"><img src="art/monkey.svg" width="240" alt="A wind-up monkey with cymbals"></p>
+
 # trance-radio
 
 Endless generated trance, played by the [TranceTracker](https://github.com/one-2/TranceTracker) engine.
 The generator is code, not a language model. It uses no tokens while it runs.
+
+## Phone app (Android)
+
+"Trance Radio": a monkey, a list of stations, Play/Stop. The monkey claps on the beat. It plays with
+the screen off; Stop is also in the notification. A call or another player stops it. A new station is
+heard from the next 8-bar unit. arm64 only, Android 8 or later.
+
+To install, add `https://github.com/one-2/trance-radio` to
+[Obtainium](https://github.com/ImranR98/Obtainium) and turn on "Include prereleases".
+
+CI builds it (`.github/workflows/app.yml`). A push to `mobile-test` publishes a signed pre-release.
 
 ## Build
 
@@ -77,15 +90,15 @@ only the newest units of one profile.
 
 ## Web page
 
-A profile list and one Start button. It shows profile, section, BPM, key and seed. `?seed=N` picks
-the seed and `?profile=NAME` the style. Static files only.
+The monkey, a station list and one Play/Stop button; a click on the monkey does the same. It shows
+station, section, BPM, key and seed. `?seed=N` picks the seed and `?profile=NAME` the style. Static files only.
 CI builds it and uploads it as the artifact `web`. To serve it:
 
 ```sh
 python3 -m http.server -d path/to/web 8000
 ```
 
-The list changes the profile while it plays. The page has no other controls.
+The list changes the station while it plays. The page has no other controls.
 
 ## Licence
 

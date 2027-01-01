@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.flac binary
 *.wav binary
+*.jar binary
+*.bat text eol=crlf

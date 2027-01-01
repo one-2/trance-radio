@@ -6,3 +6,9 @@ __pycache__/
 *.wav
 .claude/
 !/sounds/**/*.wav
+/android/.gradle/
+/android/.kotlin/
+/android/app/build/
+/android/app/.cxx/
+/android/build/
+/android/local.properties

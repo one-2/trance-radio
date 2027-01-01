@@ -35,6 +35,9 @@ target_link_libraries(test-composer PRIVATE composer)
 target_compile_options(test-composer PRIVATE -Wall -Wextra -Werror)
 enable_testing()
 add_test(NAME composer COMMAND test-composer)
+add_executable(test-beat tests/test_beat.cpp)
+target_compile_options(test-beat PRIVATE -Wall -Wextra -Werror)
+add_test(NAME beat COMMAND test-beat)
 
 option(RADIO_ENGINE "Build the player (needs engine/, see engine.pin)" ON)
 if(NOT RADIO_ENGINE)
@@ -92,8 +95,8 @@ if(EMSCRIPTEN)
             -sINITIAL_MEMORY=256MB
             -sALLOW_MEMORY_GROWTH=1
             -sENVIRONMENT=worker
-            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_state,_radio_profiles,_radio_set_profile
-            -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPF32
+            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_beats,_radio_state,_radio_profiles,_radio_set_profile
+            -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPF32,HEAP32
             -sASSERTIONS=1)
 else()
     add_executable(trance-radio src/player/main.cpp)

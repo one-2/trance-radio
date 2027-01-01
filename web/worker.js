@@ -3,7 +3,8 @@ let ready = false, frames = 0;
 var Module = {
   onRuntimeInitialized() {
     ready = true;
-    postMessage({ type: 'profiles', names: Module.UTF8ToString(Module._radio_profiles()).trim().split('\n') });
+    const list = Module.UTF8ToString(Module._radio_profiles()).trim().split('\n').map((l) => l.split('\t'));
+    postMessage({ type: 'profiles', names: list.map((l) => l[0]), titles: list.map((l) => l[1]) });
     if (waiting) start(waiting);
   },
   onAbort(what) { postMessage({ type: 'error', message: String(what) }); },
@@ -29,6 +30,8 @@ onmessage = ({ data }) => {
   }
   const at = Module._radio_render() >> 2;
   const audio = Module.HEAPF32.slice(at, at + frames * 2);
+  const b = Module._radio_beats() >> 2;
+  const beats = Array.from(Module.HEAP32.subarray(b + 1, b + 1 + Module.HEAP32[b]));
   const state = JSON.parse(Module.UTF8ToString(Module._radio_state()));
-  postMessage({ type: 'audio', audio, state }, [audio.buffer]);
+  postMessage({ type: 'audio', audio, beats, state }, [audio.buffer]);
 };

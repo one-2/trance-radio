@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Wind-up cymbal monkey. Original drawing for trance-radio. SPDX-License-Identifier: CC0-1.0
+     Clap: #arm-left turns about (150,372) and #arm-right about (362,372). 0 degrees = cymbals meet.
+     Open: #arm-left rotate(-32 150 372), #arm-right rotate(32 362 372). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g id="key" fill="#d9a520" stroke="#3a2415" stroke-width="7" stroke-linejoin="round">
+    <path d="M176 318 L92 296 L86 316 L170 340 Z"/>
+    <path d="M96 306 C80 262 30 268 34 300 C36 318 62 322 84 310 C66 326 52 352 68 366 C92 382 110 340 96 306 Z"/>
+  </g>
+
+  <path id="tail" d="M350 428 C430 452 482 414 470 360 C462 326 420 328 420 356 C420 374 440 376 444 364"
+        fill="none" stroke="#3a2415" stroke-width="30" stroke-linecap="round"/>
+  <path d="M350 428 C430 452 482 414 470 360 C462 326 420 328 420 356 C420 374 440 376 444 364"
+        fill="none" stroke="#8a5a32" stroke-width="18" stroke-linecap="round"/>
+
+  <g id="body" stroke="#3a2415" stroke-width="7" stroke-linejoin="round">
+    <!-- legs: sitting, soles to the front -->
+    <path d="M196 394 C150 398 116 430 112 456 L214 470 C232 446 236 420 226 404 Z" fill="#2f6f9e"/>
+    <path d="M316 394 C362 398 396 430 400 456 L298 470 C280 446 276 420 286 404 Z" fill="#2f6f9e"/>
+    <ellipse cx="146" cy="462" rx="46" ry="31" fill="#e8bd8c"/>
+    <ellipse cx="366" cy="462" rx="46" ry="31" fill="#e8bd8c"/>
+    <path d="M122 450 q4 -16 18 -10 M142 444 q8 -14 20 -4 M390 450 q-4 -16 -18 -10 M370 444 q-8 -14 -20 -4" fill="none" stroke-linecap="round" stroke-width="5"/>
+    <!-- jacket -->
+    <path d="M190 268 C156 300 150 374 172 422 C210 446 302 446 340 422 C362 374 356 300 322 268 C290 252 222 252 190 268 Z" fill="#c4302b"/>
+    <path d="M226 262 L256 300 L286 262 Z" fill="#f4e6c8"/>
+    <path d="M256 300 L256 434" fill="none"/>
+    <circle cx="238" cy="330" r="9" fill="#f2c230"/>
+    <circle cx="238" cy="366" r="9" fill="#f2c230"/>
+    <circle cx="238" cy="402" r="9" fill="#f2c230"/>
+    <!-- upper arms -->
+    <path d="M190 286 C156 306 138 340 134 372 C136 390 162 394 170 378 C176 350 188 332 208 316 Z" fill="#c4302b"/>
+    <path d="M322 286 C356 306 374 340 378 372 C376 390 350 394 342 378 C336 350 324 332 304 316 Z" fill="#c4302b"/>
+  </g>
+
+  <g id="head" stroke="#3a2415" stroke-width="7" stroke-linejoin="round">
+    <circle cx="130" cy="150" r="52" fill="#8a5a32"/>
+    <circle cx="130" cy="150" r="28" fill="#e8bd8c"/>
+    <circle cx="382" cy="150" r="52" fill="#8a5a32"/>
+    <circle cx="382" cy="150" r="28" fill="#e8bd8c"/>
+    <path d="M256 58 C176 58 140 112 142 172 C144 236 192 276 256 276 C320 276 368 236 370 172 C372 112 336 58 256 58 Z" fill="#8a5a32"/>
+    <path d="M256 124 C236 92 182 96 176 142 C172 168 186 184 190 198 C190 240 220 262 256 262 C292 262 322 240 322 198 C326 184 340 168 336 142 C330 96 276 92 256 124 Z" fill="#e8bd8c"/>
+    <!-- hat -->
+    <path d="M214 68 L224 24 C244 14 268 14 288 24 L298 68 C272 56 240 56 214 68 Z" fill="#c4302b"/>
+    <path d="M217 56 C242 46 270 46 295 56" fill="none" stroke="#f2c230" stroke-width="9"/>
+    <circle cx="256" cy="18" r="11" fill="#f2c230"/>
+    <!-- eyes -->
+    <ellipse cx="220" cy="150" rx="29" ry="32" fill="#fff"/>
+    <ellipse cx="292" cy="150" rx="29" ry="32" fill="#fff"/>
+    <circle cx="226" cy="154" r="13" fill="#231409" stroke="none"/>
+    <circle cx="286" cy="154" r="13" fill="#231409" stroke="none"/>
+    <circle cx="231" cy="148" r="5" fill="#fff" stroke="none"/>
+    <circle cx="291" cy="148" r="5" fill="#fff" stroke="none"/>
+    <path d="M190 110 Q214 96 244 112 M322 110 Q298 96 268 112" fill="none" stroke-linecap="round"/>
+    <!-- nose and grin -->
+    <ellipse cx="246" cy="190" rx="5" ry="7" fill="#231409" stroke="none"/>
+    <ellipse cx="266" cy="190" rx="5" ry="7" fill="#231409" stroke="none"/>
+    <path d="M198 208 C216 222 296 222 314 208 C308 246 284 258 256 258 C228 258 204 246 198 208 Z" fill="#7c1f1a"/>
+    <path d="M204 213 C232 224 280 224 308 213 L303 229 C274 238 238 238 209 229 Z" fill="#fff" stroke-width="4"/>
+    <path d="M232 220 L233 233 M256 222 L256 236 M280 220 L279 233" fill="none" stroke-width="3"/>
+  </g>
+
+  <g id="arm-left">
+    <path d="M150 372 L226 336" fill="none" stroke="#3a2415" stroke-width="46" stroke-linecap="round"/>
+    <path d="M150 372 L200 348" fill="none" stroke="#c4302b" stroke-width="32" stroke-linecap="round"/>
+    <path d="M200 348 L226 336" fill="none" stroke="#8a5a32" stroke-width="30" stroke-linecap="round"/>
+    <ellipse cx="240" cy="330" rx="15" ry="78" fill="#e0ac2b" stroke="#3a2415" stroke-width="7"/>
+    <ellipse cx="236" cy="306" rx="4" ry="32" fill="#fbe08a"/>
+    <ellipse cx="226" cy="332" rx="10" ry="24" fill="#b9841a" stroke="#3a2415" stroke-width="6"/>
+    <circle cx="214" cy="338" r="18" fill="#e8bd8c" stroke="#3a2415" stroke-width="7"/>
+  </g>
+
+  <g id="arm-right">
+    <path d="M362 372 L286 336" fill="none" stroke="#3a2415" stroke-width="46" stroke-linecap="round"/>
+    <path d="M362 372 L312 348" fill="none" stroke="#c4302b" stroke-width="32" stroke-linecap="round"/>
+    <path d="M312 348 L286 336" fill="none" stroke="#8a5a32" stroke-width="30" stroke-linecap="round"/>
+    <ellipse cx="272" cy="330" rx="15" ry="78" fill="#e0ac2b" stroke="#3a2415" stroke-width="7"/>
+    <ellipse cx="276" cy="306" rx="4" ry="32" fill="#fbe08a"/>
+    <ellipse cx="286" cy="332" rx="10" ry="24" fill="#b9841a" stroke="#3a2415" stroke-width="6"/>
+    <circle cx="298" cy="338" r="18" fill="#e8bd8c" stroke="#3a2415" stroke-width="7"/>
+  </g>
+</svg>

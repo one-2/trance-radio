@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.one_2.tranceradio
+
+/** The radio core (src/main/cpp/jni.cpp). */
+object Native {
+    /** Frames in one render() call (app::CHUNK). */
+    const val CHUNK = 1024
+    const val RATE = 48000
+
+    init {
+        System.loadLibrary("tranceradio")
+    }
+
+    external fun stations(): Array<String>
+    external fun create(seed: Long, station: Int, cache: String): Long
+    external fun render(session: Long, out: FloatArray)
+    external fun setStation(session: Long, station: Int)
+    external fun destroy(session: Long)
+
+    /** How far apart the cymbals are at this frame: 0 = they meet, 1 = open. */
+    external fun opening(heard: Long): Float
+}

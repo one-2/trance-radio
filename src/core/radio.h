@@ -57,6 +57,10 @@ class Radio {
 
     std::string state_json();
     std::string profiles_json();
+    // For pictures in time with the music; neither changes a sound. step() is the step (0-15) of a
+    // 4-beat bar that the audio rendered so far ends in, or -1. bpm() is the tempo of the unit that plays.
+    int step();
+    int bpm() const;
     uint64_t units_started() const { return unitsStarted_; }
     uint64_t invalid_cells() const { return invalidCells_; }
     uint64_t repeat_fallbacks() const { return composer_.state().repeatFallbacks; }

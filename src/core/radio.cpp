@@ -408,6 +408,9 @@ void Radio::render(float* out, int frames) {
     }
 }
 
+int Radio::step() { return host_->playheads(0).phraseStep; }
+int Radio::bpm() const { return slots_[current_]->bpm; }
+
 bool Radio::save(int bars, const std::string& name, int& savedBars, std::string& error) {
     const uint64_t have = unitsStarted_ < SAVE_UNITS ? unitsStarted_ : SAVE_UNITS;
     int units = (bars + BARS - 1) / BARS;

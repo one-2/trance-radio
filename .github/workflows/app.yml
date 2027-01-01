@@ -1,0 +1,100 @@
+# The Android app (android/). A push to `mobile-test` publishes a signed APK as a GitHub pre-release,
+# which Obtainium installs. A push to feat/** only builds it, unsigned.
+name: app
+
+on:
+  push:
+    branches: [mobile-test, 'feat/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: Build the APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the engine pin
+        id: engine
+        run: echo "pin=$(cat engine.pin)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: one-2/TranceTracker
+          ref: ${{ steps.engine.outputs.pin }}
+          path: engine
+          persist-credentials: false
+      - name: Install SDK platform, NDK and CMake
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Build release APK (arm64-v8a), unsigned
+        working-directory: android
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          ./gradlew assembleRelease --no-daemon --max-workers=4 -PtestBuild="$GITHUB_RUN_NUMBER"
+          APK=$(find app/build/outputs -name '*.apk' | head -1)
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libtranceradio.so'
+          unzip -l "$APK" | grep -q 'assets/licenses/LICENSE-AGPL-3.0.txt'
+          if unzip -l "$APK" | grep -q 'lib/x86_64/'; then echo 'x86_64 in the phone build'; exit 1; fi
+          mkdir -p ../out && cp "$APK" ../out/trance-radio-unsigned.apk
+      # One key for all builds: Android installs an update only when the key is the same.
+      - name: Sign with the test key
+        if: github.ref == 'refs/heads/mobile-test'
+        env:
+          KS_B64: ${{ secrets.TEST_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KS_B64"
+          umask 077
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/test.p12"
+          TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          APK="out/trance-radio-test-$GITHUB_RUN_NUMBER.apk"
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/test.p12" --ks-key-alias trance --ks-pass env:KS_PASS \
+            --out "$APK" out/trance-radio-unsigned.apk
+          rm -f "$RUNNER_TEMP/test.p12" out/trance-radio-unsigned.apk "$APK.idsig"
+          "$TOOLS/apksigner" verify --print-certs "$APK" | grep -i 'SHA-256'
+          BADGING=$("$TOOLS/aapt" dump badging "$APK")
+          grep "^package: name='io.github.one_2.tranceradio' versionCode='$((100000 + GITHUB_RUN_NUMBER))'" <<< "$BADGING"
+          # A phone's installer refuses a testOnly APK.
+          if grep '^testOnly' <<< "$BADGING"; then exit 1; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: out/*.apk
+          retention-days: 7
+
+  release:
+    name: Publish the pre-release
+    if: github.ref == 'refs/heads/mobile-test'
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk
+          path: out
+      - name: Publish
+        run: |
+          gh release create "mobile-test-$GITHUB_RUN_NUMBER" out/*.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Phone test build $GITHUB_RUN_NUMBER" \
+            --notes "Test build of commit ${GITHUB_SHA::8} on the mobile-test branch. Source: this repository at that commit and one-2/TranceTracker at the commit in engine.pin (GPL-3.0, with AGPL-3.0 parts; see NOTICE.md). Not tested on a phone."
+      - name: Keep the newest 5 test builds
+        run: |
+          gh release list --limit 100 --json tagName --jq '.[].tagName | select(startswith("mobile-test-"))' \
+            | sort -t- -k3 -n -r | tail -n +6 \
+            | while read -r tag; do gh release delete "$tag" --cleanup-tag --yes; done
