@@ -87,15 +87,26 @@ target_link_libraries(radiocore PUBLIC composer songcore)
 # As songcore: these files compile the sequencer's headers.
 target_compile_options(radiocore PUBLIC -fno-fast-math -ffp-contract=off)
 
+# The tracker screen of web/tracker.html, drawn by the engine's UI. Natively only its test uses it.
+add_library(radioscreen STATIC EXCLUDE_FROM_ALL src/web/screen.cpp)
+target_include_directories(radioscreen PUBLIC src/core src/web)
+target_link_libraries(radioscreen PUBLIC radiocore pt-ui)
+
+if(NOT EMSCRIPTEN)
+    add_executable(test-screen EXCLUDE_FROM_ALL tests/test_screen.cpp)
+    target_link_libraries(test-screen PRIVATE radioscreen)
+    target_compile_options(test-screen PRIVATE -Wall -Wextra -Werror)
+endif()
+
 if(EMSCRIPTEN)
     add_executable(trance src/web/web-main.cpp)
-    target_link_libraries(trance PRIVATE radiocore)
+    target_link_libraries(trance PRIVATE radioscreen)
     target_link_options(trance PRIVATE
             -sSTACK_SIZE=5MB
             -sINITIAL_MEMORY=256MB
             -sALLOW_MEMORY_GROWTH=1
             -sENVIRONMENT=worker
-            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_beats,_radio_state,_radio_profiles,_radio_set_profile
+            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_beats,_radio_state,_radio_profiles,_radio_set_profile,_radio_screen
             -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPF32,HEAP32
             -sASSERTIONS=1)
 else()

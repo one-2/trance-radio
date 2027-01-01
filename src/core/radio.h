@@ -61,6 +61,9 @@ class Radio {
     // 4-beat bar that the audio rendered so far ends in, or -1. bpm() is the tempo of the unit that plays.
     int step();
     int bpm() const;
+    // For a picture of the tracker (src/web/screen.h): the song that plays, its sequencer and engine.
+    songcore::SongcoreHost& host() { return *host_; }
+    AudioEngine& engine() { return *engine_; }
     uint64_t units_started() const { return unitsStarted_; }
     uint64_t invalid_cells() const { return invalidCells_; }
     uint64_t repeat_fallbacks() const { return composer_.state().repeatFallbacks; }
