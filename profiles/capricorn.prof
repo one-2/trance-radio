@@ -3,77 +3,77 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = capricorn
-title = Sub bass, broken drums and bleeps (after Capricorn, Hans Weekhout)
+title = Marching snare rolls and a cold marimba over an off-beat bass (after Capricorn, Hans Weekhout)
 bpm = 128 132
 bpm_set = 120 145
 bpm_drift = 1
-modes = minor:60 phrygian:40
+modes = minor:70 phrygian:30
 key_moves = 5 7
 break_fill = hats
-form = intro drop breakdown build drop
+form = intro build drop breakdown build drop
 chords = 0 0 0 0
-chords = 0 0 5 5
-chords = 0 0 0 1
-limiter = 28
+chords = 0 0 0 0
+chords = 0 0 0 5
+limiter = 80
+link = https://randsrecords.bandcamp.com/track/20hz
+link_text = 20 Hz by Capricorn (Bandcamp), not this station
 
 [section intro]
 units = 1 2
-play = kick hats bass@1
+play = kick clap@1 bass@1
 
 [section build]
-units = 1 1
-play = kick@cut clap hats bass@cut lead
+units = 2 2
+play = kick clap hats@1 bass lead
 roll = on
 riser = on
 
 [section drop]
-units = 3 5
-play = kick clap hats bass lead stab@1 seq@2
-lpf = 50 D0
+units = 4 5
+play = kick clap hats bass lead seq@2
+lpf = 50 B0
 crash = on
-open_hats = on
-lead_vol = 50
-reverb_wet = 38
+lead_vol = 64
+reverb_wet = 60
 
 [section breakdown]
-units = 1 2
-play = bass lead pad hats@1
-pad_vol = 44
-lead_vol = 54
+units = 2 3
+play = lead pad clap@last
+pad_vol = 30
+lead_vol = 70
 pad_hold = on
-reverb_wet = 60
-delay_wet = 70
+roll = on
+reverb_wet = A0
+delay_wet = 60
 
 [part kick]
-pattern = x.........x.....
-pattern = x.x.......xx....
-pattern = x......x..x.....
-vol = 78
-
-[part clap]
-pattern = ....x.......x...
-pattern = ....x..x.x..x..x
-vol = 68
-
-[part hats]
-pattern = x.xxx.xxx.xxx.xx
-pattern = xxx.xxx.xxx.xxx.
-vol = 48
-ghost = 20
-
-[part bass]
-pattern = x.....x...x.....
-pattern = x..x......x..x..
-low = 28
+pattern = x...x...x...x...
 vol = 70
 
-[part seq]
-low = 48
+[part clap]
+pattern = x.ooxoo.x.ooxoxo
+pattern = xooox.ooxooox.xo
+pattern = x..ox..ox.ooxooo
+vol = 58
+
+[part hats]
+pattern = ..x...x...x...x.
 vol = 30
-degrees = 0 0 7 1
-density = 30
-accent = 30
-mutate = 1
+
+[part bass]
+pattern = ..x...x...x...x.
+pattern = ..x...o...x...5.
+pattern = ..x..x....x..x..
+low = 33
+vol = 6C
+
+[part seq]
+low = 43
+vol = 2C
+degrees = 0 0 7
+density = 35
+accent = 20
+mutate = 0
 rates = 2
 lengths = 16
 gate = 1
@@ -85,17 +85,15 @@ follow = key
 
 [part lead]
 low = 72
-delay = 60
+delay = 40
 style = loop
-degrees = 0 4 7 0
-lengths = 16
+degrees = 0 2 4 7 4
+lengths = 12 16
 rates = 2
-density = 45
+density = 55
 accent = 30
-mutate = 1
-evolve = on
+mutate = 0
 gate = 1
-follow = key
 
 [part stab]
 low = 45
@@ -114,9 +112,9 @@ low_cut = 30
 [inst clap]
 type = SAMPLE
 sample = Snares/sn_generic.flac
-volume = 90
-reverb = 28
-low_cut = 150
+volume = 60
+reverb = 30
+low_cut = 200
 
 [inst hat]
 type = SAMPLE
@@ -188,15 +186,15 @@ low_cut = 250
 
 [inst lead]
 type = FM
-volume = 48
-reverb = 40
-delay = 50
-mod_ratio = 200
-mod_level = 22
-mod_rate = 99 60 40 70
-mod_env = 99 50 0 0
-car_rate = 99 45 35 60
-car_env = 99 80 0 0
+volume = 70
+reverb = 90
+delay = 40
+mod_ratio = 400
+mod_level = 48
+mod_rate = 99 70 40 70
+mod_env = 99 30 0 0
+car_rate = 99 60 45 60
+car_env = 99 50 0 0
 low_cut = 250
 
 [inst stab]
