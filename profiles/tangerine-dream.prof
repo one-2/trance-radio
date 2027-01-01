@@ -3,57 +3,58 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = tangerine-dream
-title = Long changing sequences over drones, no drums (after Tangerine Dream)
-link = https://music.apple.com/us/playlist/tangerine-dream-essentials/pl.d16e8a4351af43e29fd71da4f8257ec3
-link_text = Originals by Tangerine Dream (Apple Music), not this station
-bpm = 96 116
+title = Interlocked sequences that mutate, a choir and a flute, no drums (after Tangerine Dream)
+link = https://music.apple.com/us/album/phaedra/723871803
+link_text = Phaedra by Tangerine Dream (Apple Music), not this station
+bpm = 100 116
 bpm_set = 80 130
 bpm_drift = 3
-modes = minor:50 dorian:30 phrygian:20
+modes = minor:45 dorian:30 phrygian:25
 key_moves = 5 7
 break_fill = hats
-form = intro build drop breakdown drop
+form = intro build drop breakdown build drop
 fill = seq
 chords = 0 0 0 0
+chords = 0 0 0 0
 chords = 0 0 3 0
-chords = 0 0 6 6
-chords = 0 5 0 6
+chords = 0 0 6 0
 
-limiter = E0
+limiter = 73
+
 [section intro]
-units = 2 3
-play = pad bass lead@1 seq@last
-lpf = 10 30
-pad_vol = 60
-lead_vol = 40
-reverb_wet = 60
-delay_wet = 70
+units = 1 2
+play = pad bass seq@1
+lpf = 08 30
+pad_vol = 48
+reverb_wet = 80
+delay_wet = 80
 
 [section build]
-units = 3 5
-play = pad bass seq seq2@2
-lpf = 20 A0
-pad_vol = 50
-reverb_wet = 60
-delay_wet = 78
+units = 2 3
+play = pad bass seq seq2@1
+lpf = 20 90
+pad_vol = 38
+reverb_wet = 68
+delay_wet = 88
 
 [section drop]
-units = 6 10
-play = pad bass seq seq2 lead@2
-lpf = 80 E0
-pad_vol = 48
-lead_vol = 58
+units = 6 9
+play = pad bass seq seq2 lead@3
+lpf = 70 D8
+pad_vol = 34
+lead_vol = 50
 reverb_wet = 60
-delay_wet = 80
+delay_wet = 90
 
 [section breakdown]
 units = 3 4
-play = pad bass lead seq
-lpf = C0 18
-pad_vol = 48
-lead_vol = 60
-reverb_wet = 60
-delay_wet = 90
+play = pad bass lead seq@last
+lpf = 60 10
+pad_hold = on
+pad_vol = 60
+lead_vol = 66
+reverb_wet = A0
+delay_wet = 80
 
 [part bass]
 pattern = x...............
@@ -64,24 +65,26 @@ vol = 38
 low = 45
 vol = 58
 degrees = 0 0 7 4 2 0 9 6
-density = 88
-accent = 18
+density = 94
+accent = 22
 mutate = 1
-rates = 1 2
-lengths = 8 13 16
+rates = 1
+lengths = 8 9 10
 evolve = on
 gate = 1
 
 [part seq2]
-low = 33
-vol = 48
-degrees = 0 0 0 4 7 3
-density = 75
+low = 57
+vol = 30
+delay = 60
+degrees = 0 4 7 2 9
+density = 85
 accent = 15
 mutate = 1
-rates = 2
-lengths = 8 12 7
+rates = 1
+lengths = 6 7
 evolve = on
+gate = 1
 
 [part pad]
 low = 52
@@ -89,18 +92,12 @@ kind = sus2
 follow = key
 
 [part lead]
-low = 60
-delay = 80
-style = loop
-degrees = 0 4 7 2 0
-lengths = 16
-rates = 4
-density = 45
-accent = 20
-mutate = 1
-evolve = on
-gate = 3
-follow = key
+low = 67
+delay = 60
+style = walk
+strong = 45
+weak = 0
+grid = 4
 
 [inst kick]
 type = SAMPLE
@@ -178,40 +175,32 @@ pan = 60
 low_cut = 150
 
 [inst pad]
-type = POLY
-volume = 2C
-reverb = 50
-chorus = 50
-SWITCH = 10
-NOISE = 10
-CUTOFF = 78
-RESO = 18
-ENV = 80
-KYBD = C0
-ATK = 78
-SUS = FF
-REL = 68
-RATE = 40
-DELAY = 40
-LFODCO = 20
+type = MACRO
+model = VOWL
+timbre = 60
+color = 96
+hold = 220
+decay = 220
+volume = 34
+reverb = 90
+chorus = 80
 low_cut = 200
-bell = 3500 -5
+high_cut = 5500
+bell = 3000 -4
 
 [inst lead]
-type = MONO
-volume = 6F
-delay = 80
-reverb = 70
-OSC = F0
-CUTOFF = 60
-RESO = 40
-ENV = 30
-ATTACK = 30
-DECAY = 80
-SUSTN = C0
-RELSE = 60
-PORTA = 30
-low_cut = 150
+type = FM
+volume = 50
+reverb = 80
+delay = 60
+mod_ratio = 100
+mod_level = 34
+mod_rate = 40 40 40 50
+mod_env = 90 70 60 0
+car_rate = 50 40 40 40
+car_env = 99 95 90 0
+low_cut = 250
+high_cut = 6000
 
 [inst stab]
 type = MONO
@@ -232,7 +221,6 @@ low_cut = 60
 seq.CUTOFF = 48 78
 seq.RESO = 48 90
 stab.CUTOFF = 30 58
-pad.CUTOFF = 60 98
 
 [effects]
 reverb_algo = 1
