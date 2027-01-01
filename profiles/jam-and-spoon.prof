@@ -3,101 +3,96 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = jam-and-spoon
-title = Warm melodic trance: vowel figure and long breakdowns (after Jam & Spoon)
-link = https://open.spotify.com/artist/2MIKLLJyOv1o5u49KRbfH7
-link_text = Originals by Jam & Spoon (artist page, Spotify), not this station
-bpm = 128 132
+title = Growling resonant line, tribal drums, a plucked guitar hook in the breakdown (after Jam & Spoon)
+link = https://music.apple.com/us/album/tripomatic-fairytales-2001-deluxe-edition/767059929
+link_text = Tripomatic Fairytales 2001 by Jam & Spoon (Apple Music), not this station
+bpm = 128 134
 bpm_set = 120 138
 bpm_drift = 1
-modes = minor:75 major:25
+modes = minor:65 dorian:20 harmonic-minor:15
 key_moves = 5 7 3
 break_fill = hats
-form = intro build drop breakdown drop
-chords = 0 0 5 6
-chords = 0 5 6 0
-chords = 0 3 5 4
-limiter = 90
+form = intro build drop breakdown build drop
+chords = 0 0 0 0
+chords = 0 0 5 5
+chords = 0 0 6 6
+chords = 0 3 5 6
+limiter = 3F
 
 [section intro]
-units = 2 2
-play = pad hats kick@1 bass@1
-pad_vol = 48
-reverb_wet = 80
+units = 3 4
+play = kick hats seq2@1 bass@2
 
 [section build]
 units = 2 3
-play = kick hats bass pad seq lead@1
-lpf = 30 90
+play = kick clap hats bass seq2 seq pad@1
+lpf = 10 A0
 riser = on
 
 [section drop]
-units = 3 5
-play = kick clap hats bass pad seq lead
-lpf = 60 B0
+units = 4 6
+play = kick clap hats bass seq seq2 pad@2 lead@2
+lpf = 60 E0
 crash = on
 open_hats = on
-pad_vol = 50
-lead_vol = 60
+pad_vol = 34
+lead_vol = 54
 
 [section breakdown]
 units = 3 4
-play = pad lead seq@1
+play = pad lead bass@last
 pad_hold = on
-crash = on
-pad_vol = 68
-lead_vol = 64
-reverb_wet = A0
-delay_wet = 80
-lpf = 30 70
+pad_vol = 60
+lead_vol = 74
+reverb_wet = 90
+delay_wet = 90
 
 [part kick]
 pattern = x...x...x...x...
-vol = 70
+vol = 7C
 
 [part clap]
 pattern = ....x.......x...
-vol = 54
+pattern = ....x.......x.o.
+vol = 60
 
 [part hats]
-pattern = ..x...x...x...x.
-pattern = x.o.x.o.x.o.x.o.
-vol = 44
-ghost = 18
+pattern = ..o...o...o...o.
+pattern = ..x...xx..x...xx
+vol = 48
 
 [part bass]
-pattern = -.x.-.x.-.x.-.5.
-pattern = -.x.-.xx-.x.-.o.
-low = 33
-vol = 70
+pattern = ..x...x...x...xx
+pattern = ..xx..x...xx..x.
+low = 31
+vol = 68
 
 [part seq]
-low = 52
-vol = 30
-delay = 60
-degrees = 0 2 4 7
-density = 55
-accent = 20
-mutate = 3
-rates = 2
+low = 45
+vol = 34
+degrees = 0 0 0 7 1
+density = 60
+accent = 35
+mutate = 1
+rates = 1
 lengths = 16
 evolve = on
-gate = 1
+gate = 0
 
 [part pad]
 low = 52
 kind = add9
 
 [part lead]
-low = 60
-delay = 70
+low = 55
+delay = 90
 style = loop
-degrees = 4 6 7 4 2
-lengths = 32
+degrees = 0 2 4 5 4 2 7
+lengths = 16 24
 rates = 2
-density = 35
-accent = 15
+density = 58
+accent = 35
 mutate = 1
-evolve = on
 gate = 0
 
 [inst kick]
@@ -161,17 +156,20 @@ SUSTN = 80
 low_cut = 35
 
 [inst seq]
-type = MACRO
-model = PLUK
-timbre = 110
-color = 100
-hold = 20
-decay = 60
-volume = 54
-reverb = 50
-low_cut = 200
-delay = 50
-pan = 58
+type = MONO
+volume = 88
+delay = 30
+reverb = 30
+OSC = E0
+SUB = 40
+CUTOFF = 34
+RESO = B8
+ENV = 78
+DECAY = 40
+SUSTN = 20
+RELSE = 20
+PORTA = 38
+low_cut = 120
 
 [inst pad]
 type = POLY
@@ -189,21 +187,27 @@ low_cut = 200
 
 [inst lead]
 type = MACRO
-model = VFOF
-timbre = 128
+model = PLUK
+timbre = 90
 color = 90
-hold = 60
-decay = 100
-volume = 58
+hold = 120
+decay = 150
+volume = A8
 reverb = 70
-low_cut = 250
-delay = 50
+delay = 70
+low_cut = 200
 
 [inst stab]
-type = POLY
-volume = 40
-SWITCH = 10
-low_cut = 150
+type = MACRO
+model = DRUM
+timbre = 60
+color = 120
+hold = 2
+decay = 34
+volume = 80
+reverb = 38
+pan = 60
+low_cut = 100
 
 [vary]
 pad.CUTOFF = 70 A8
@@ -225,3 +229,14 @@ reverb_high_cut = 6000
 delay_low_cut = 300
 delay_high_cut = 4500
 reverb_pre = 35
+
+[part seq2]
+low = 48
+vol = 3C
+degrees = 0 0 4
+density = 40
+accent = 30
+mutate = 1
+rates = 1
+lengths = 12 16
+gate = 1
