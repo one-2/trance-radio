@@ -24,6 +24,9 @@ object Player {
 
     @Volatile var station = 0
 
+    /** The bank that the preset keys show (BAND). Main thread. */
+    var bank = 0
+
     // Set once for the process: every station's programme, and the time they have all played since.
     val seed = System.currentTimeMillis()
     private val loaded = SystemClock.elapsedRealtime()   // goes on while the phone sleeps

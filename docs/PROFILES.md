@@ -11,7 +11,7 @@ profile refers to. No melody, riff, sample or song is copied. The notes come fro
 | Where | How |
 |---|---|
 | Player | `trance-radio --profile harthouse`. `trance-radio profiles` lists the names |
-| Web page | the Profile list, or `?profile=harthouse` |
+| Web page | BAND and the six preset keys, or `?profile=harthouse` |
 | MCP | `get_profiles`, `set_profile` |
 
 A switch starts at the next 8-bar unit. It starts the new profile's form from its first section.
@@ -24,8 +24,24 @@ The old notes end with their old instruments. The reverb, delay and chorus setti
 | `harthouse` | 138-144 | two acid lines, dark minor progressions, long drops, no lead melody |
 | `logic` | 124-132 | broken kick patterns, FM stabs, minor with seventh chords, a short saw figure |
 | `shingo-nakamura` | 121-124 | a short FM piano figure, soft pumping pad, gentle drums, major and minor |
-| `berlin-school` | 96-116 | no drums, evolving sequences of 7 to 16 steps over a drone |
+| `tangerine-dream` | 96-116 | no drums, evolving sequences of 7 to 16 steps over a drone |
 | `tdj` | 138-145 | major and minor, rolling bass, gated wide pad, fast arpeggio, vowel chops |
+| `kraftwerk` | 110-124 | dry machine drums, exact short sequences, vowel voice, mostly major |
+| `orbital` | 126-134 | sequences of unequal length, breaks, wide pads |
+| `superstition` | 133-138 | rolling off-beat bass, bright arpeggio |
+| `oliver-lieb` | 134-140 | dense percussion, tuned drums, Phrygian |
+| `resistance-d` | 144-148 | fast acid, wide minor chords, hoover |
+| `klaus-schulze` | 82-96 | no drums, very long sections, gliding solo, late sequence |
+| `torsten-fenslau` | 124-128 | house drums, keys chords, short hook |
+| `jam-and-spoon` | 128-132 | plucks, vowel figure, long breakdowns |
+| `james-holden` | 100-114 | odd sequence lengths, distortion, glide |
+| `john-tejada` | 121-125 | syncopated drums and bass, long lead phrase, dry |
+| `capricorn` | 128-132 | sub bass, broken drums, bleeps |
+
+The head unit has 17 stations in three banks of six (the third has five). BAND shows the next bank on
+the preset keys; previous and next walk all stations. Bank 1: `eye-q` to `tdj`. Banks 2 and 3: the
+others, in the table's order. Each station from `kraftwerk` on has a style guide in `docs/styles/`, and
+so has `tangerine-dream`.
 
 ## The sound of all styles but `tdj`
 
@@ -37,7 +53,7 @@ The owner's demo style: hypnotic, minimal, repetitive, but progressive. No chipt
 | The lead is a figure of 1 or 2 bars, not a melody | `style = loop` |
 | Figures change by 1 or 2 notes in 8 bars | `evolve = on`, `mutate = 1` |
 | A section grows by its filter and by parts that enter | `lpf`, `@N` |
-| Drums are CC0 samples (`sounds/`), not synthesised | `type = SAMPLE` |
+| Drums are CC0 samples (`sounds/`), not synthesised. `kraftwerk` and `john-tejada` synthesise some, for a drum-machine sound | `type = SAMPLE` |
 | No square or pulse voice for a lead or a sequence | `[inst lead]`, `[inst seq]` |
 | Each part has its place: EQ, pan, filtered reverb and delay, bass between the kicks | `low_cut`, `pan`, `*_cut` |
 
@@ -160,24 +176,9 @@ Sources (search summaries):
 - "How it was made: Underneath", <https://magneticmag.com/2024/05/how-it-was-made-shingo-nakamura-underneath/>
 - "Shingo Nakamura interview", <https://edmidentity.com/2021/04/01/shingo-nakamura-interview-monstercat-silk/>
 
-## berlin-school
+## tangerine-dream
 
-| Statement | Basis |
-|---|---|
-| Repeating sequences, floating chords or drones, solos on top, long forms | source |
-| Sequences change through length, skipped steps, gates and key, not only through the filter | source (forum) |
-| Several sequences of different lengths that drift against each other (for example 8, 13, 29) | source (forum) |
-| A sequence can move over a fixed pad; one may start without drums | source |
-| A delay that doubles the rate of the sequence | source (tutorial) |
-| Little clear rhythm in much of Schulze's work | source |
-| 96-116 BPM, no drums at all, section lengths, the patches, a POLY pad in place of a Mellotron | judgement |
-
-Sources (search summaries):
-- "Berlin School" (glossary), <https://learningmodular.com/glossary/berlin-school/>
-- "Berlin School: When Sequencers Learned to Dream", <https://0zkmusic.com/articles/berlin-electronic-school/>
-- "For the love of God please explain Berlin School sequencing", <https://www.modwiggler.com/forum/viewtopic.php?t=144723>
-- "Multiple arps (e.g. berlin school)", <https://gearspace.com/board/electronic-music-instruments-and-electronic-music-production/958996-multiple-arps-e-g-berlin-school.html>
-- "MIDIbox SEQ V4, tutorial 4: Berlin School", <https://www.ucapps.de/midibox_seq_manual_tut4.html>
+The former `berlin-school` profile. See [styles/tangerine-dream.md](styles/tangerine-dream.md).
 
 ## tdj
 
@@ -208,6 +209,7 @@ Top, before the first block:
 | Key | Meaning |
 |---|---|
 | `name`, `title` | the name for `--profile`; one line of text |
+| `link`, `link_text` | optional: the originals' page and the text of the link to it |
 | `bpm = lo hi` | the range of the automatic tempo |
 | `bpm_set = lo hi` | the range a `set bpm` command allows |
 | `bpm_drift` | largest tempo change from one cycle to the next |
@@ -270,4 +272,9 @@ EQ, in decimal Hz, for any instrument: `low_cut = 150`, `high_cut = 8000`, `bell
 (Hz, on what goes in) and `reverb_pre` (pre-delay in ms, 0-150).
 
 To add a profile: add the file, add its name to `PROFILES` in `CMakeLists.txt` and to the matrix in
-`.github/workflows/ci.yml`, and change the count of 7 in the tests.
+`.github/workflows/ci.yml`, and change the count of 18 in the tests. A station also needs its title in
+`src/core/beat.h`.
+
+`link` (an `https://` address of the artist's or label's originals) and `link_text` go together. The web
+page and the app show them under the unit. Use only a page that you saw in a search. `radio` and
+`capricorn` have none: no playlist or artist page for Capricorn was found.

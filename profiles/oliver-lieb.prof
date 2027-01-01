@@ -1,0 +1,247 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/oliver-lieb.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = oliver-lieb
+title = Deep driving trance with dense percussion (after Oliver Lieb)
+link = https://open.spotify.com/artist/2dqtBtTSq5NdsycqQlKvVN
+link_text = Originals by Oliver Lieb (artist page, Spotify), not this station
+bpm = 134 140
+bpm_set = 128 146
+bpm_drift = 1
+modes = phrygian:60 minor:40
+key_moves = 1 5 7
+break_fill = hats
+form = intro build drop breakdown drop
+chords = 0 0 0 0
+chords = 0 0 1 0
+chords = 0 0 0 6
+limiter = 50
+
+[section intro]
+units = 2 3
+play = kick hats stab bass@1
+reverb_wet = 50
+
+[section build]
+units = 2 3
+play = kick clap hats stab bass seq@1 pad@2
+lpf = 20 90
+riser = on
+pad_vol = 30
+
+[section drop]
+units = 5 7
+play = kick clap hats stab bass seq pad@2 lead@3
+lpf = 40 C0
+crash = on
+open_hats = on
+pad_vol = 34
+lead_vol = 40
+
+[section breakdown]
+units = 2 2
+play = pad hats stab seq lead
+pad_hold = on
+pad_vol = 58
+lead_vol = 50
+lpf = 80 20
+reverb_wet = 80
+delay_wet = 70
+
+[part kick]
+pattern = x...x...x...x...
+vol = 78
+
+[part clap]
+pattern = ...x..o...x..o..
+pattern = ..o....x..o..x..
+vol = 48
+
+[part hats]
+pattern = xxXxxxXxxxXxxxXx
+pattern = x.xxX.xxx.xxX.xo
+vol = 38
+ghost = 40
+
+[part bass]
+pattern = -.xx.x.x-.xx.x.x
+pattern = -.x..x.x-.x..xx.
+low = 33
+vol = 70
+jump = 20
+
+[part seq]
+low = 45
+vol = 28
+delay = 40
+degrees = 0 0 1 0 4
+density = 45
+accent = 30
+mutate = 1
+rates = 1
+lengths = 12 16
+evolve = on
+gate = 1
+
+[part pad]
+low = 48
+kind = sus2
+follow = key
+
+[part lead]
+low = 67
+delay = 80
+style = loop
+degrees = 0 1 4 0
+lengths = 16 24
+rates = 4
+density = 35
+accent = 10
+mutate = 1
+evolve = on
+gate = 2
+follow = key
+
+[part stab]
+low = 43
+vol = 58
+every = 1
+chord = off
+pattern = ..x..x....x..x.x
+pattern = x..x..x...x.x...
+pattern = .x...x.xx....x..
+
+[inst kick]
+type = SAMPLE
+sample = Kicks/bd_klub.flac
+volume = D4
+reverb = 00
+low_cut = 30
+
+[inst clap]
+type = SAMPLE
+sample = Claps/clap_solo.wav
+volume = 58
+reverb = 30
+low_cut = 300
+pan = 50
+
+[inst hat]
+type = SAMPLE
+sample = Hats/hat_cab.flac
+volume = 34
+reverb = 10
+low_cut = 3000
+pan = B0
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_open.flac
+volume = 30
+reverb = 10
+low_cut = 2500
+hold = 8
+decay = 30
+pan = 60
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = MONO
+volume = E0
+OSC = A0
+SUB = 00
+CUTOFF = 40
+RESO = 30
+ENV = 48
+DECAY = 30
+SUSTN = 30
+low_cut = 38
+
+[inst seq]
+type = ACID
+volume = 60
+delay = 40
+reverb = 30
+RESO = A0
+ENVMOD = 70
+ACCENT = 90
+pan = 50
+low_cut = 200
+
+[inst pad]
+type = POLY
+volume = 34
+reverb = 80
+chorus = 60
+SWITCH = 10
+NOISE = 18
+CUTOFF = 58
+ATK = 80
+SUS = E0
+REL = 70
+low_cut = 220
+
+[inst lead]
+type = FM
+volume = 44
+reverb = 80
+delay = 70
+mod_ratio = 350
+mod_level = 48
+mod_rate = 99 60 40 70
+mod_env = 99 40 20 0
+car_rate = 99 40 30 60
+car_env = 99 70 0 0
+low_cut = 300
+
+[inst stab]
+type = MACRO
+model = DRUM
+timbre = 90
+color = 40
+hold = 0
+decay = 50
+volume = 74
+reverb = 38
+low_cut = 120
+pan = A8
+
+[vary]
+seq.CUTOFF = 28 60
+pad.CUTOFF = 40 78
+
+[effects]
+reverb_algo = 2
+reverb_size = 58
+reverb_decay = 60 80
+reverb_damp = 80
+delay_time = 10
+delay_feedback = 50 70
+delay_tone = 80
+delay_reverb = 20
+delay_pong = on
+chorus_mode = 0
+chorus_wet = 60
+reverb_low_cut = 300
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 10

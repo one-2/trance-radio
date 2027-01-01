@@ -115,6 +115,8 @@ struct EffectsDef {
 
 struct Profile {
     std::string name, title;
+    // Where the originals are: a page of the artist or label, and what the link says. Both empty = no link.
+    std::string link, linkText;
     int bpmLo = 134, bpmHi = 140, bpmSetLo = 130, bpmSetHi = 145, bpmDrift = 2;
     std::array<int, MODES> modeWeight{};
     std::vector<int> keyMoves{7};

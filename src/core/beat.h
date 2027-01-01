@@ -17,7 +17,13 @@ inline std::string station_title(const std::string& profile) {
         {"radio", "Trance Radio"},        {"eye-q", "Eye Q"},
         {"harthouse", "Harthouse"},     {"logic", "Logic"},
         {"shingo-nakamura", "Shingo Nakamura"},
-        {"berlin-school", "Berlin school"}, {"tdj", "TDJ"},
+        {"tangerine-dream", "Tangerine Dream"}, {"tdj", "TDJ"},
+        {"kraftwerk", "Kraftwerk"},     {"orbital", "Orbital"},
+        {"superstition", "Superstition Records"}, {"oliver-lieb", "Oliver Lieb"},
+        {"resistance-d", "Resistance D"}, {"klaus-schulze", "Klaus Schulze"},
+        {"torsten-fenslau", "Torsten Fenslau"}, {"jam-and-spoon", "Jam & Spoon"},
+        {"james-holden", "James Holden"}, {"john-tejada", "John Tejada"},
+        {"capricorn", "Capricorn"},
     };
     for (const auto& t : titles)
         if (profile == t[0]) return t[1];

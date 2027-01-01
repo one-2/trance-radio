@@ -3,14 +3,14 @@
 // unit here, from the state and the audio that are heard now, so a button shows at once.
 const $ = (id) => document.getElementById(id);
 // In face::Button's order (src/face/headunit.h).
-const buttons = ['prev', 'mute', 'next', 'disp', 'preset1', 'preset2', 'preset3', 'preset4', 'preset5', 'preset6']
+const buttons = ['prev', 'mute', 'next', 'disp', 'band', 'preset1', 'preset2', 'preset3', 'preset4', 'preset5', 'preset6']
   .map($);
-const PREV = 0, MUTE = 1, NEXT = 2, DISP = 3, PRESET1 = 4, STATIONS = 6, MODES = 3, SAMPLES = 2048;
+const PREV = 0, MUTE = 1, NEXT = 2, DISP = 3, BAND = 4, PRESET1 = 5, PRESETS = 6, MODES = 3, SAMPLES = 2048;
 // Smallest button side in picture pixels, and the monkey's size, upright and wide.
 const BUTTON = 52, MONKEY = { tall: 180, wide: 200 }, FEET = 496.5 / 512;   // art/monkey.svg: the soles
 
 let names = [], titles = [];
-let station = 0, mode = 0, muted = true, seed = 0;
+let station = 0, bank = 0, mode = 0, muted = true, seed = 0;
 let player = null, state = null;       // state: the newest that is heard, of the station chosen
 let report = '';                       // what went wrong while hidden, until the next button
 const loaded = Date.now();             // every station has played since now
@@ -32,19 +32,42 @@ worker.onmessage = ({ data }) => {
   if (data.type === 'error') return fail(data.message);
   if (data.type !== 'profiles') return player.message(data);
   ({ names, titles } = data);
-  titles.forEach((title, i) => buttons[PRESET1 + i]?.setAttribute('aria-label', `Station ${i + 1}: ${title}`));
   for (const b of buttons) b.disabled = false;
+  keys();
+  originals();
   tune(Math.max(names.indexOf(new URLSearchParams(location.search).get('profile')), 0));
   begin();
 };
 
 // Another station, at once.
 function tune(to) {
+  bank = Math.floor(to / PRESETS);     // the keys show the bank of the station tuned
+  keys();
   if (to === station) return;
   report = '';
   station = to;
   state = null;
   player?.tune(station);
+  originals();
+}
+
+// The preset keys' stations in the bank shown. A key without one is off.
+function keys() {
+  for (let i = 0; i < PRESETS; i++) {
+    const at = bank * PRESETS + i, b = buttons[PRESET1 + i];
+    b.disabled = at >= titles.length;
+    b.setAttribute('aria-label', b.disabled ? 'No station' : `Station ${at + 1}: ${titles[at]}`);
+  }
+}
+
+// The link under the unit: the originals of the station tuned. It is in face.wasm, with the profiles.
+function originals() {
+  if (!face || !titles.length) return;
+  const link = face.ccall('face_link', 'string', ['number'], [station]);
+  const a = $('originals');
+  if (link) a.href = link; else a.removeAttribute('href');
+  a.textContent = link ? face.ccall('face_link_text', 'string', ['number'], [station])
+    : `No link to the originals of ${titles[station]} was found.`;
 }
 
 function shown(on) {
@@ -78,10 +101,12 @@ function begin() {
 }
 
 buttons[MUTE].onclick = () => player?.mute(!muted);
-buttons[PREV].onclick = () => tune((station + STATIONS - 1) % STATIONS);
-buttons[NEXT].onclick = () => tune((station + 1) % STATIONS);
+buttons[PREV].onclick = () => tune((station + titles.length - 1) % titles.length);
+buttons[NEXT].onclick = () => tune((station + 1) % titles.length);
+// BAND changes what the preset keys pick, not the station that plays.
+buttons[BAND].onclick = () => { bank = (bank + 1) % Math.ceil(titles.length / PRESETS); keys(); };
 buttons[DISP].onclick = () => { mode = (mode + 1) % MODES; window.radioMode = mode; };
-for (let i = 0; i < STATIONS; i++) buttons[PRESET1 + i].onclick = () => tune(i);
+for (let i = 0; i < PRESETS; i++) buttons[PRESET1 + i].onclick = () => tune(bank * PRESETS + i);
 
 // A button that is held looks pressed.
 buttons.forEach((b, i) => {
@@ -94,7 +119,7 @@ buttons.forEach((b, i) => {
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const at = /^[1-6]$/.test(e.key) ? PRESET1 + Number(e.key) - 1
-    : { ' ': MUTE, ArrowLeft: PREV, ArrowRight: NEXT }[e.key];
+    : { ' ': MUTE, ArrowLeft: PREV, ArrowRight: NEXT, b: BAND, B: BAND }[e.key];
   if (at === undefined) return;
   e.preventDefault();                  // space must not also press the focused button
   if (e.repeat || buttons[at].disabled) return;
@@ -115,7 +140,7 @@ function fit() {
   $('face').height = height;
 
   const across = document.documentElement.clientWidth / width;
-  const down = innerHeight - document.querySelector('footer').offsetHeight - 2;
+  const down = innerHeight - document.querySelector('footer').offsetHeight - $('original').offsetHeight - 2;
   const monkey = wide ? MONKEY.wide : MONKEY.tall;
   let scale = Math.min(across, down / (height + monkey * FEET), 2);
   scale = Math.max(scale, Math.min(44 / BUTTON, across));   // then the monkey gets smaller
@@ -163,9 +188,10 @@ function frame(now) {
   face.HEAPF32.set(samples, face._face_samples() >> 2);
   const s = state;
   const picture = face.ccall('face_draw', 'number',
-    ['string', 'string', 'string', ...Array(13).fill('number')],
+    ['string', 'string', 'string', ...Array(15).fill('number')],
     [titles[station] ?? 'Headgun', s?.key ?? '', s?.section ?? '', station, s?.bpm ?? 0, s?.bar ?? 0,
-      s?.unit_in_section ?? 0, s?.section_units ?? 0, seed, muted, !s, mode, held, open, now / 1000, wide]);
+      s?.unit_in_section ?? 0, s?.section_units ?? 0, seed, muted, !s, mode, held, open, now / 1000, wide, bank,
+      titles.length || PRESETS]);
   const pixels = new Uint8ClampedArray(face.HEAPU8.buffer, picture, size.width * size.height * 4);
   canvas.putImageData(new ImageData(pixels, size.width, size.height), 0, 0);
   window.radioHeard = samples.reduce((peak, v) => Math.max(peak, Math.abs(v)), 0);
@@ -176,4 +202,5 @@ requestAnimationFrame(frame);
 createFace().then((module) => {
   face = module;
   fit();
+  originals();
 }).catch((e) => fail(`face.wasm: ${e.message ?? e}`));

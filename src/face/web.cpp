@@ -3,12 +3,20 @@
 // button shows at once. web/page.js calls these.
 #include <emscripten/emscripten.h>
 
+#include "../core/beat.h"
+#include "../gen/profile.h"
 #include "headunit.h"
 
 namespace {
 face::HeadUnit g_unit;
 float g_samples[face::SAMPLES];
 int g_layout[2 + 4 * face::BUTTONS];
+
+const radio::Profile* station_profile(int station) {
+    const auto& all = radio::profiles();
+    const int at = station + radio::FIRST_STATION;
+    return station >= 0 && at < static_cast<int>(all.size()) ? &all[static_cast<size_t>(at)] : nullptr;
+}
 }  // namespace
 
 extern "C" {
@@ -29,10 +37,19 @@ EMSCRIPTEN_KEEPALIVE float* face_samples() { return g_samples; }
 EMSCRIPTEN_KEEPALIVE const uint8_t* face_draw(const char* station, const char* key, const char* section, int preset,
                                               int bpm, int bar, int unit, int units, unsigned seed, int muted,
                                               int tuning, int mode, unsigned pressed, float opening, double seconds,
-                                              int wide) {
+                                              int wide, int bank, int stations) {
     const face::State s{station, key,  section,      preset,       bpm,  bar,     unit,   units,
-                        seed,    muted != 0, tuning != 0, mode, pressed, opening};
+                        seed,    muted != 0, tuning != 0, mode, pressed, opening, bank, stations};
     return g_unit.draw(s, g_samples, seconds, wide != 0);
+}
+// Where a station's originals are, and what the link says. "" = none.
+EMSCRIPTEN_KEEPALIVE const char* face_link(int station) {
+    const radio::Profile* p = station_profile(station);
+    return p ? p->link.c_str() : "";
+}
+EMSCRIPTEN_KEEPALIVE const char* face_link_text(int station) {
+    const radio::Profile* p = station_profile(station);
+    return p ? p->linkText.c_str() : "";
 }
 }
 

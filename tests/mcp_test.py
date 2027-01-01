@@ -87,7 +87,7 @@ try:
 
     listed = ok("get_profiles")
     assert listed["playing"] == "radio" and [p["name"] for p in listed["profiles"]][0] == "radio", listed
-    assert len(listed["profiles"]) == 7, listed
+    assert len(listed["profiles"]) == 18, listed
     refused("set_profile", name="no-such-style")
     refused("set_profile")
 

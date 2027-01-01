@@ -12,6 +12,9 @@ object Native {
     }
 
     external fun stations(): Array<String>
+
+    /** For each station in order: where its originals are, and what the link says. "" = none. */
+    external fun links(): Array<String>
     external fun create(seed: Long, station: Int, since: Double, cache: String): Long
     external fun render(session: Long, out: FloatArray)
     external fun destroy(session: Long)
@@ -21,7 +24,7 @@ object Native {
 
     /** The head unit's pixels for the frame `heard` (-1: none yet), into a direct buffer. */
     external fun faceDraw(
-        buffer: java.nio.ByteBuffer, heard: Long, muted: Boolean, station: Int, mode: Int,
+        buffer: java.nio.ByteBuffer, heard: Long, muted: Boolean, station: Int, bank: Int, mode: Int,
         pressed: Int, seconds: Double, wide: Boolean,
     )
 

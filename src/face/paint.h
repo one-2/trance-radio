@@ -135,6 +135,12 @@ void dots(const std::string& text, Dot dot) {
     int pen = 0;
     for (const char ch : text) {
         const pt::ui::FontGlyph* g = f.find(static_cast<unsigned char>(ch));
+        if (!g && ch == '&') {   // the font has none, and a station is named with one
+            static const unsigned char AMPERSAND[5] = {0x0C, 0x12, 0x0C, 0x12, 0x0D};
+            for (int row = 0; row < 5; ++row)
+                for (int col = 0; col < 5; ++col)
+                    if (AMPERSAND[row] & (0x10 >> col)) dot(pen + col, row);
+        }
         if (g && ch != ' ')
             for (int row = 1; row < g->h; row += 3)
                 for (int col = 1; col < g->w; col += 3)
@@ -144,6 +150,31 @@ void dots(const std::string& text, Dot dot) {
     }
 }
 inline int dots_wide(const std::string& text) { return text.empty() ? 0 : static_cast<int>(text.size()) * 6 - 1; }
+
+// A station_number(): 0, 1 and the dot, 3 x 5 dots a digit and 1 for the dot, so that six characters fit on a
+// preset key. dot(column, row) from the top left.
+template <class Dot>
+void number(const std::string& text, Dot dot) {
+    static const char* const ZERO[5] = {"###", "#.#", "#.#", "#.#", "###"};
+    static const char* const ONE[5] = {".#.", "##.", ".#.", ".#.", "###"};
+    int pen = 0;
+    for (const char ch : text) {
+        if (ch == '.') {
+            dot(pen, 4);
+            pen += 2;
+            continue;
+        }
+        for (int row = 0; row < 5; ++row)
+            for (int col = 0; col < 3; ++col)
+                if ((ch == '1' ? ONE : ZERO)[row][col] == '#') dot(pen + col, row);
+        pen += 4;
+    }
+}
+inline int number_wide(const std::string& text) {
+    int wide = 0;
+    for (const char ch : text) wide += ch == '.' ? 2 : 4;
+    return wide ? wide - 1 : 0;
+}
 
 // Small lettering on the faceplate: one font dot is `size` pixels.
 inline void lettering(Surface& s, const std::string& text, float x, float y, float size, Argb color) {
