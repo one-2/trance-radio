@@ -50,6 +50,11 @@ jobs:
         run: |
           cmake --build build --target test-screen -j"$(nproc)"
           ./build/test-screen
+      - name: Join a station in the middle, and no cut notes
+        timeout-minutes: 8
+        run: |
+          cmake --build build --target test-radio -j"$(nproc)"
+          ./build/test-radio
       - name: Car head unit of the web page and the app
         run: |
           cmake --build build --target test-headunit -j"$(nproc)"

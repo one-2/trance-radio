@@ -132,10 +132,11 @@ try {
   await until('sound', `window.radioPeak > 0.01`);
   await until('the state on the page', `document.getElementById('bpm').textContent >= 130 &&
     document.getElementById('seed').textContent === '7' && document.getElementById('key').textContent !== '-' &&
-    document.getElementById('section').textContent.startsWith('intro')`);
+    /^(intro|build|drop|breakdown) [0-9]+\/[0-9]+, bar [1-8]\/8$/.test(document.getElementById('section').textContent)`);
   await until('the cymbals to meet', `window.radioOpening < 0.3`);
   await until('the cymbals to part', `window.radioOpening > 0.8`);
-  await until('the second bar', `!document.getElementById('section').textContent.includes('bar 1/8')`, 20000);
+  const firstBar = await evaluate(`document.getElementById('section').textContent`);
+  await until('the next bar', `document.getElementById('section').textContent !== ${JSON.stringify(firstBar)}`, 20000);
   await until('the analyzer to get the audio', `window.radioHeard > 0.01`);
   // Switch while playing: the new station starts at once, and the sound goes on.
   await click('preset2');
@@ -156,8 +157,14 @@ try {
   await evaluate(`document.getElementById('disp').focus()`);
   await press(' ');
   await until('space stops', `window.radioContext.state === 'suspended' && window.radioMode === 1`, 5000);
+  // Play after a stop joins the station where it is now: the time away has passed there too.
+  const joined = await evaluate('window.radioJoined.since');
+  await sleep(2000);
   await press(' ');
   await until('space plays', `window.radioContext.state === 'running' && window.radioMode === 1`, 5000);
+  await until('play joins live', `window.radioJoined.since >= ${joined} + 2`, 5000);
+  await evaluate('window.radioPeak = 0');
+  await until('sound after the rejoin', `window.radioPeak > 0.01`);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await background('the radio page');
   await click('start');

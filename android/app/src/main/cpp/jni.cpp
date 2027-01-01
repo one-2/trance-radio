@@ -23,8 +23,9 @@ NATIVE(jobjectArray, stations)(JNIEnv* env, jobject) {
     return out;
 }
 
-// 0 = cannot start. `cache` is where the drum samples are written: Android has no /tmp.
-NATIVE(jlong, create)(JNIEnv* env, jobject, jlong seed, jint station, jstring cache) {
+// 0 = cannot start. `since` is the seconds since the app loaded: the station is that far past its start
+// point. `cache` is where the drum samples are written: Android has no /tmp.
+NATIVE(jlong, create)(JNIEnv* env, jobject, jlong seed, jint station, jdouble since, jstring cache) {
     const char* dir = env->GetStringUTFChars(cache, nullptr);
     setenv("TMPDIR", dir, 1);
     env->ReleaseStringUTFChars(cache, dir);
@@ -32,8 +33,10 @@ NATIVE(jlong, create)(JNIEnv* env, jobject, jlong seed, jint station, jstring ca
         std::string error;
         if (!radio::check_profiles(error)) return 0;
         const int count = static_cast<int>(radio::profiles().size()) - radio::FIRST_STATION;
-        return reinterpret_cast<jlong>(new app::Session(static_cast<uint64_t>(seed),
-                                                        (station >= 0 && station < count ? station : 0) + radio::FIRST_STATION));
+        const int profile = (station >= 0 && station < count ? station : 0) + radio::FIRST_STATION;
+        const int64_t from = radio::station_start(static_cast<uint64_t>(seed), profile) +
+                             static_cast<int64_t>(since * radio::RATE);
+        return reinterpret_cast<jlong>(new app::Session(static_cast<uint64_t>(seed), profile, from));
     } catch (const std::exception&) {
         return 0;
     }

@@ -5,6 +5,7 @@
 const canvas = document.getElementById('screen').getContext('2d');
 const button = document.getElementById('sound');
 let silentFrom = null, silentTaken = 0;
+const loaded = Date.now();             // the station has played since now
 window.radioPictures = 0;              // pictures shown, for web/smoke.mjs
 window.radioError = null;
 
@@ -19,7 +20,7 @@ worker.onmessage = ({ data }) => {
     const asked = Number(query.get('seed'));
     const seed = Number.isInteger(asked) && asked > 0 && asked < 2 ** 32 ? asked : (Date.now() % (2 ** 32 - 1)) + 1;
     const profile = Math.max(data.names.indexOf(query.get('profile')), 0);
-    return worker.postMessage({ type: 'start', seed, profile, screen: true });
+    return worker.postMessage({ type: 'start', seed, loaded, profile, screen: true });
   }
   player.message(data);
 };
