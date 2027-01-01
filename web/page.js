@@ -12,6 +12,7 @@ const BUTTON = 52, MONKEY = { tall: 180, wide: 200 }, FEET = 496.5 / 512;   // a
 let names = [], titles = [];
 let station = 0, mode = 0, playing = false, seed = 0;
 let player = null, state = null;       // state: the newest that is heard, of the station chosen
+let report = '';                       // what went wrong while hidden, until the next button
 const loaded = Date.now();             // every station has played since now
 let face = null, size = null, wide = false, held = 0;
 const samples = new Float32Array(SAMPLES);
@@ -39,6 +40,7 @@ worker.onmessage = ({ data }) => {
 // Another station, at once. While stopped it is only chosen.
 function tune(to) {
   if (to === station) return;
+  report = '';
   station = to;
   state = null;
   player?.tune(station);
@@ -46,6 +48,7 @@ function tune(to) {
 
 // Stop pauses the audio; Play goes on from there.
 function toggle() {
+  report = '';
   playing = !playing;
   buttons[PLAY].setAttribute('aria-label', playing ? 'Stop' : 'Play');
   if (!player) return begin();
@@ -56,7 +59,7 @@ function toggle() {
 // Late buffers are shown only when there are some: a click without them has another cause.
 function status() {
   const late = window.radioGaps ? ` Late buffers: ${window.radioGaps}` : '';
-  $('status').textContent = (playing ? 'Playing' : 'Stopped') + late;
+  $('status').textContent = report || (playing ? 'Playing' : 'Stopped') + late;
 }
 
 function begin() {
@@ -69,6 +72,8 @@ function begin() {
     keep: true,
     onPlay: () => { if (!playing) toggle(); },
     onPause: () => { if (playing) toggle(); },
+    onReport: (line) => { if (line) { report = line; status(); } },
+    onError: (what) => { report = `Audio error: ${what}`; status(); },
   });
   player.resume();
   worker.postMessage({ type: 'start', seed, loaded, profile: station });

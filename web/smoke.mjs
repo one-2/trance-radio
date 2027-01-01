@@ -78,10 +78,11 @@ async function until(what, expression, ms = 60000) {
   throw new Error(`timed out: ${what}`);
 }
 
-// A hidden page is faked: it must schedule far ahead, and play on while its main thread does nothing.
+// A hidden page is faked: it must keep far ahead, and play on while its main thread does nothing.
+const see = (state) => evaluate(`Object.defineProperty(document, 'visibilityState',
+  { configurable: true, get: () => '${state}' }); document.dispatchEvent(new Event('visibilitychange'))`);
+const status = `document.getElementById('status').textContent`;
 async function background(page) {
-  const see = (state) => evaluate(`Object.defineProperty(document, 'visibilityState',
-    { configurable: true, get: () => '${state}' }); document.dispatchEvent(new Event('visibilitychange'))`);
   await see('hidden');
   await until(`${page}: 10 s scheduled while hidden`, `window.radioAhead > 10`);
   const pictures = await evaluate('window.radioPictures || 0');
@@ -95,6 +96,8 @@ async function background(page) {
   if (await evaluate('window.radioGaps') !== gaps) throw new Error(`${page}: the audio ran out while hidden`);
   if (await evaluate('window.radioPictures || 0') !== pictures) throw new Error(`${page}: drew while hidden`);
   await see('visible');
+  await sleep(1000);                   // the report comes a moment after the page is back
+  if (/Hidden/.test(await evaluate(status))) throw new Error(`${page}: reports a fault: ${await evaluate(status)}`);
 }
 
 try {
@@ -134,6 +137,9 @@ try {
   await click('start');
   await until('the audio context to run', `window.radioContext?.state === 'running'`);
   await until('sound', `window.radioPeak > 0.01`);
+  // The audio comes from the <audio> element that MediaSource feeds, and it plays.
+  await until('the element to play the stream', `window.radioRoute === 'stream' && window.radioElement.currentTime > 1 &&
+    !window.radioElement.paused && !window.radioElement.error`);
   await until('the state on the page', `document.getElementById('bpm').textContent >= 130 &&
     document.getElementById('seed').textContent === '7' && document.getElementById('key').textContent !== '-' &&
     /^(intro|build|drop|breakdown) [0-9]+\\/[0-9]+, bar [1-8]\\/8$/.test(document.getElementById('section').textContent)`);
@@ -144,6 +150,11 @@ try {
   await until('the analyzer to get the audio', `window.radioHeard > 0.01`);
   // Switch while playing: the new station starts at once, and the sound goes on.
   await click('preset2');
+  const clicked = Date.now();
+  await until('the element to be at the new station',
+    `!window.radioElement.seeking && window.radioElement.currentTime > window.radioJumpTo`, 5000);
+  // until() looks each 250 ms, and the click waits for its answer: 1.5 s here is under 1 s on the page.
+  if (Date.now() - clicked > 1500) throw new Error(`the station change took ${Date.now() - clicked} ms`);
   await until('the new station', `document.getElementById('playing').textContent === 'Harthouse'`, 5000);
   await evaluate('window.radioPeak = 0');
   await until('sound after the switch', `window.radioPeak > 0.01`);
@@ -171,9 +182,35 @@ try {
   await until('sound after the rejoin', `window.radioPeak > 0.01`);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await background('the radio page');
+  // The system pauses the element of a hidden page: the status line says so on return.
+  await see('hidden');
+  await evaluate('window.radioElement.pause()');
+  await sleep(500);
+  await see('visible');
+  await until('the report of the pause', `/^Hidden \\d+ s \\(stream\\): .*element paused/.test(${status})`, 5000);
+  await click('start');
+  await until('play after the pause', `window.radioContext.state === 'running' && !/Hidden/.test(${status})`, 5000);
   await click('start');
   await until('stop: arms open, audio suspended',
     `window.radioOpening === 1 && window.radioContext.state === 'suspended'`);
+
+  // The old route, for comparison.
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7&route=live' });
+  await until('the presets on the old route', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
+  await click('start');
+  await until('sound on the old route',
+    `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01`);
+
+  // A browser that says it has the stream and then refuses it: the page plays on the old route.
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source:
+    `MediaSource.prototype.addSourceBuffer = () => { throw new DOMException('refused', 'NotSupportedError'); };` });
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the presets without a stream', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
+  await click('start');
+  await until('sound when the stream is refused',
+    `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01 &&
+     window.radioAhead > 0.5 && document.getElementById('start').getAttribute('aria-label') === 'Stop'`);
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/tracker.html?seed=7' });
   await until('the tracker screen, before any input', `window.radioPictures > 5`);

@@ -1,55 +1,292 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The player of both pages. The worker renders; each buffer is scheduled on the audio context's clock.
-// A hidden page is slowed, so it keeps much more scheduled. No AudioWorklet: it needs HTTPS.
+// The player of both pages. The worker renders; this page sends the audio to one of two outputs.
+// stream (the default): an <audio> element that MediaSource feeds with FLAC (flac.js). The browser buffers it
+// and plays it with its own media threads, so it goes on while the page is hidden or slow.
+// live (?route=live): each buffer is scheduled on an audio context's clock. Also where there is no such stream.
+// No AudioWorklet: it needs HTTPS.
 const FRAMES = 4096, RATE = 48000, DUR = FRAMES / RATE;
-// Seconds to keep scheduled. The radio page (`keep`) takes more than the tracker page, whose pictures are
-// large. A station change drops what is scheduled, so more does not slow a button.
-const AHEAD = 1, AHEAD_KEEP = 3, AHEAD_HIDDEN = 20;
+// Seconds to keep ahead. The radio page (`keep`) takes more than the tracker page, whose pictures are large.
+// A station change drops what is ahead, so more does not slow a button.
+const AHEAD = 1, AHEAD_KEEP = 3, AHEAD_HIDDEN = { stream: 30, live: 20 };
 const IN_FLIGHT = 8;                   // render requests at once: a new profile does not wait behind more
 const FADE = 0.01;                     // seconds: where the sound is cut or begins in the middle of a note
-// A start time is a whole frame plus this. A browser that rounds down or up then treats every buffer alike,
-// so no join is a frame short or long.
+// live: a start time is a whole frame plus this. A browser that rounds down or up then treats every buffer
+// alike, so no join is a frame short or long.
 const PAST_FRAME = 1e-3;
+// stream: the seconds left unused on the stream's clock at a station change, and how much of the new station
+// must be there before the element jumps to it.
+const HOLE = 1, JUMP = 0.25;
 window.radioPeak = 0;
-window.radioGaps = 0;                  // buffers that came too late to follow the one before
+window.radioGaps = 0;                  // times the audio ran out
+const fadeIn = (audio) => {
+  for (let i = 0; i < FADE * RATE; i++) {
+    audio[i * 2] *= i / (FADE * RATE);
+    audio[i * 2 + 1] *= i / (FADE * RATE);
+  }
+};
 
-// hold: until the context has run, keep the buffers unscheduled, for the page to skip() by its own clock.
-// onPlay, onPause: the system's media controls. keep: samples() is wanted. Uses `beats` of monkey.js.
-// ?route=direct leaves out the <audio> element, to hear whether that route causes a fault on a device.
-function createPlayer(worker, { hold = false, keep = false, onPlay, onPause }) {
+// Both outputs have a clock in seconds: now(), and put(audio) returns where on it the buffer starts.
+// `note` takes what is wrong, for the report after the page was hidden. `changed`: started or stopped.
+
+// live. ?route=direct also leaves out the <audio> element, to hear whether that causes a fault on a device.
+function liveOutput({ direct, note, changed, ended, wanted, paused }) {
   // 'playback' asks for a larger output buffer: a button may sound later, the output runs out less.
   const context = new AudioContext({ sampleRate: RATE, latencyHint: 'playback' });
   const out = context.createGain();
   const newBus = () => { const g = context.createGain(); g.connect(out); return g; };
   let bus = newBus();                  // what the scheduled buffers play into, until they are dropped
-  const held = [];                     // chunks not scheduled yet
-  let due = [];                        // { time, state } or { time, picture }, oldest first
-  const tape = [];                     // { time, audio }: the scheduled buffers, if `keep`
-  let ready = false, pending = 0, wanted = false, stopped = false, tune = 0;
   let next = 0;                        // the frame of the context's clock where the next buffer starts
   const sources = new Set();           // scheduled and not ended
-  const hidden = () => document.visibilityState === 'hidden';
-  const ahead = () => Math.max(next / RATE - context.currentTime, 0) + held.length * DUR;
 
   // Android treats a playing <audio> element as media. The sound goes there or to the context, never both.
   let element = null, stream = null;
   const route = (to) => { out.disconnect(); out.connect(to); };
   route(context.destination);
-  if (new URLSearchParams(location.search).get('route') !== 'direct') try {
+  if (!direct) try {
     stream = context.createMediaStreamDestination();
     element = new Audio();
     element.srcObject = stream.stream;
-    element.onpause = () => { if (wanted && element.paused) onPause(); };
+    element.onpause = () => { if (wanted() && element.paused) { note('element paused'); paused(); } };
   } catch { element = null; }
+  context.addEventListener('statechange', () => {
+    if (wanted() && context.state !== 'running') note(`context ${context.state}`);
+    changed();
+  });
+  window.radioContext = context;
+  window.radioElement = element;
+
+  return {
+    name: 'live',
+    context,
+    running: () => context.state === 'running',
+    now: () => context.currentTime,
+    ahead: () => Math.max(next / RATE - context.currentTime, 0),
+    put(audio) {
+      const now = context.currentTime;
+      if (!next || next < now * RATE) {
+        if (next) { window.radioGaps++; note('ran out'); }
+        next = Math.ceil((now + 0.05) * RATE);   // counted in frames, so that the buffers join
+        fadeIn(audio);
+      }
+      const buffer = context.createBuffer(2, FRAMES, RATE);
+      const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+      for (let i = 0; i < FRAMES; i++) {
+        left[i] = audio[i * 2];
+        right[i] = audio[i * 2 + 1];
+      }
+      const time = next / RATE;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(bus);
+      source.onended = () => { sources.delete(source); ended(); };
+      sources.add(source);
+      source.start((next + PAST_FRAME) / RATE);
+      next += FRAMES;
+      return time;
+    },
+    // Drops everything scheduled.
+    flush() {
+      const now = context.currentTime;
+      bus.gain.setValueAtTime(1, now);
+      bus.gain.linearRampToValueAtTime(0, now + FADE);
+      for (const source of sources) { source.onended = null; source.stop(now + FADE); }
+      bus = newBus();
+      sources.clear();
+      next = 0;
+    },
+    resume() {
+      context.resume();
+      element?.play().then(() => route(stream), () => route(context.destination));
+    },
+    pause() {
+      context.suspend();
+      element?.pause();
+    },
+    heard() {
+      const stamp = context.getOutputTimestamp?.();
+      return stamp?.contextTime > 0
+        ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
+        : context.currentTime - (context.outputLatency || 0);
+    },
+  };
+}
+
+// stream. The clock is the element's. A station change removes what is buffered, appends the new station after
+// a hole and jumps there: a jump also drops what the browser has already decoded.
+function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
+  const element = new Audio();
+  const media = new MediaSource();
+  let sink = null;                     // the SourceBuffer
+  let next = 0, number = 0;            // the next sample on the stream's clock, the next frame's number
+  let queue = [FlacMp4.init()];        // segments not appended yet
+  let begun = false;                   // the first of them, the init segment, has been appended
+  let jump = null;                     // where the new station starts, until the element is there
+  let cut = null;                      // everything before this time is to be removed
+  let fresh = true, flowing = false;   // fade the next buffer in; the element has played since the last jump
+  let removed = 0, broken = false;
+  let last = -1, seen = 0;             // heard(): the element's last time and when it changed
+
+  const fail = (what) => {
+    if (broken) return;
+    broken = true;
+    note(what);
+    // Nothing has played: this browser has no such stream, whatever it said before. Firefox can say yes, then no.
+    if (element.currentTime === 0) return unsupported();
+    window.radioStreamError(`${what}; try ?route=live`);
+  };
+  const within = (time) => {
+    const ranges = element.buffered;
+    for (let i = 0; i < ranges.length; i++) {
+      if (ranges.start(i) <= time && time < ranges.end(i)) return ranges.end(i) - time;
+    }
+    return 0;
+  };
+  const feed = () => {
+    if (!sink || sink.updating || broken) return;
+    if (jump !== null && within(jump + 0.001) >= JUMP) {
+      element.currentTime = jump + 0.001;
+      jump = null;
+    }
+    try {
+      if (cut !== null || element.currentTime - removed > 10) {
+        const to = cut ?? element.currentTime - 5;
+        cut = null;
+        if (to > removed) {
+          removed = to;
+          return sink.remove(0, to);
+        }
+      }
+      if (!queue.length) return;
+      const bytes = new Uint8Array(queue.reduce((sum, s) => sum + s.length, 0));
+      queue.reduce((at, s) => { bytes.set(s, at); return at + s.length; }, 0);
+      sink.appendBuffer(bytes);
+      begun = true;
+      queue = [];
+    } catch (e) {
+      // A full buffer: what was played goes as the element goes on, then the queue is tried again.
+      if (e.name !== 'QuotaExceededError') fail(`stream ${e.name}`);
+    }
+  };
+
+  media.addEventListener('sourceopen', () => {
+    try {
+      media.duration = Infinity;       // a live stream: it has no end
+      sink = media.addSourceBuffer(FlacMp4.TYPE);
+    } catch (e) { return fail(`stream ${e.name}`); }
+    sink.addEventListener('updateend', () => { feed(); ended(); });
+    sink.addEventListener('error', () => fail('stream append error'));
+    feed();
+  }, { once: true });
+  element.src = URL.createObjectURL(media);
+
+  element.addEventListener('playing', () => { flowing = true; changed(); });
+  element.addEventListener('play', changed);
+  element.addEventListener('seeked', () => { if (!element.paused) flowing = true; });
+  element.addEventListener('pause', () => {
+    if (!broken && wanted() && element.paused) { note('element paused'); paused(); }
+    changed();
+  });
+  element.addEventListener('waiting', () => {
+    if (!flowing || element.seeking || jump !== null || !wanted()) return;
+    flowing = false;
+    window.radioGaps++;
+    note('ran out');
+  });
+  element.addEventListener('timeupdate', () => { feed(); ended(); });
+  element.addEventListener('error', () => fail(`media error ${element.error?.code}`));
+
+  window.radioElement = element;
+  window.radioContext = {              // what web/smoke.mjs reads, as of an AudioContext
+    get state() { return element.paused ? 'suspended' : 'running'; },
+    get currentTime() { return element.currentTime; },
+  };
+
+  return {
+    name: 'stream',
+    context: null,
+    running: () => !element.paused,
+    now: () => element.currentTime,
+    ahead: () => Math.max(next / RATE - (jump ?? element.currentTime), 0),
+    put(audio) {
+      if (fresh) fadeIn(audio);
+      fresh = false;
+      const time = next / RATE;
+      queue.push(FlacMp4.segment(audio, number++, next));
+      next += FRAMES;
+      feed();
+      return time;
+    },
+    flush() {
+      if (!next) return;
+      queue = begun ? [] : queue.slice(0, 1);   // the init segment is still needed
+      next += HOLE * RATE;
+      jump = next / RATE;
+      cut = jump;                      // the old station goes at once
+      window.radioJumpTo = jump;
+      fresh = true;
+      flowing = false;
+    },
+    resume() {
+      element.play().catch(() => {});  // refused without a click: the page offers one
+    },
+    pause() { element.pause(); },
+    // The element's time moves in steps; between them the clock goes on.
+    heard() {
+      const at = element.currentTime, now = performance.now();
+      if (at !== last) { last = at; seen = now; }
+      const going = flowing && !element.paused && !element.seeking;
+      return going ? at + Math.min((now - seen) / 1000, 0.1) : at;
+    },
+  };
+}
+
+// hold: until the output runs, keep the buffers back, for the page to skip() by its own clock.
+// onPlay, onPause: the system's media controls. onReport: what went wrong while hidden, or ''.
+// keep: samples() is wanted. Uses `beats` of monkey.js.
+function createPlayer(worker, { hold = false, keep = false, onPlay, onPause, onReport, onError }) {
+  const held = [];                     // chunks not sent to the output yet
+  let due = [];                        // { time, state } or { time, picture }, oldest first
+  const tape = [];                     // { time, audio }: the buffers sent, if `keep`
+  let ready = false, pending = 0, wanted = false, stopped = false, tune = 0;
+  let away = null;                     // while hidden and playing: since when, and what went wrong
+  const hidden = () => document.visibilityState === 'hidden';
+
+  window.radioStreamError = (what) => onError?.(what);
+  const route = new URLSearchParams(location.search).get('route');
+  const hooks = {
+    direct: route === 'direct',
+    note: (what) => { if (away) away.faults.set(what, (away.faults.get(what) ?? 0) + 1); },
+    changed: () => { release(); player.onstatechange?.(); },
+    ended: () => pump(),
+    wanted: () => wanted,
+    paused: () => onPause(),
+    unsupported: () => fallBack(),
+  };
+  const streams = route !== 'live' && route !== 'direct' && !!window.MediaSource?.isTypeSupported(FlacMp4.TYPE);
+  let output = streams ? streamOutput(hooks) : liveOutput(hooks);
+  window.radioRoute = output.name;
+  const ahead = () => output.ahead() + held.length * DUR;
+  // The stream was refused: go on with the live output. What was sent to the stream is dropped.
+  const fallBack = () => {
+    output = liveOutput(hooks);
+    window.radioRoute = output.name;
+    due = [];
+    tape.length = 0;
+    beats.length = 0;
+    if (wanted) output.resume();
+    pump();
+  };
+
   const session = navigator.mediaSession;
   if (session) {
     session.metadata = new MediaMetadata({ title: 'Headgun' });
+    // The user's own stop is no fault.
     session.setActionHandler('play', onPlay);
-    session.setActionHandler('pause', onPause);
+    session.setActionHandler('pause', () => { if (away) away.user = true; onPause(); });
   }
 
   const pump = () => {
-    const target = hidden() && !hold ? AHEAD_HIDDEN : keep ? AHEAD_KEEP : AHEAD;
+    const target = hidden() && !hold ? AHEAD_HIDDEN[output.name] : keep ? AHEAD_KEEP : AHEAD;
     while (ready && pending < IN_FLIGHT && ahead() + pending * DUR < target) {
       pending++;
       worker.postMessage({ type: 'render', pictures: !hidden() });
@@ -57,94 +294,93 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause }) {
   };
 
   const schedule = ({ audio, beats: at, state, screens }) => {
-    const buffer = context.createBuffer(2, FRAMES, RATE);
-    const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
     for (let i = 0; i < FRAMES; i++) {
-      left[i] = audio[i * 2];
-      right[i] = audio[i * 2 + 1];
-      const a = Math.abs(left[i]);
+      const a = Math.abs(audio[i * 2]);
       if (a > window.radioPeak) window.radioPeak = a;
     }
-    const now = context.currentTime;
-    if (!next || next < now * RATE) {
-      if (next) window.radioGaps++;
-      next = Math.ceil((now + 0.05) * RATE);   // counted in frames, so that the buffers join
-      for (let i = 0; i < FADE * RATE; i++) {
-        left[i] *= i / (FADE * RATE);
-        right[i] *= i / (FADE * RATE);
-      }
-    }
-    const time = next / RATE;
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(bus);
-    source.onended = () => { sources.delete(source); pump(); };
-    sources.add(source);
-    source.start((next + PAST_FRAME) / RATE);
+    const time = output.put(audio);
     for (const frame of at) beats.push({ time: time + frame / RATE, bpm: state.bpm });
     due.push({ time, state });
     if (keep) tape.push({ time, audio });
     // Each picture shows the song at the end of its part of the buffer.
     screens.forEach((picture, i) => due.push({ time: time + ((i + 1) * DUR) / screens.length, picture }));
-    next += FRAMES;
     // A page that is not painted keeps no backlog.
+    const now = output.now();
     while (due.length && due[0].time < now - 1) due.shift();
     while (beats.length > 1 && beats[1].time < now - 1) beats.shift();
     while (tape.length && tape[0].time + DUR < now - 1) tape.shift();
   };
 
   const release = () => {
-    if (!hold || context.state !== 'running') return;
+    if (!hold || !output.running()) return;
     hold = false;
     held.splice(0).forEach(schedule);
     pump();
   };
-  context.addEventListener('statechange', release);
+
+  // Back in front: one short line if the sound did not go on all the time.
+  const report = (gone) => {
+    const time = (Date.now() - gone.since) / 1000;
+    const lost = time - (output.now() - gone.at);
+    const faults = [...gone.faults].map(([what, n]) => (n > 1 ? `${what} x${n}` : what));
+    if (!gone.user) {
+      if (lost > 2 && !gone.jumped) faults.unshift(`audio stopped ${Math.round(lost)} s`);
+      if (wanted && !output.running()) faults.push('not playing');
+    }
+    if (!faults.length) return onReport?.('');
+    onReport?.(`Hidden ${Math.round(time)} s (${output.name}): ${faults.join(', ')}`);
+    // A stream that ran out goes on late: join live again.
+    if (output.name === 'stream' && wanted && (lost > 2 || gone.faults.has('ran out'))) join();
+  };
 
   document.addEventListener('visibilitychange', () => {
     if (hidden()) {                    // 20 s of pictures is hundreds of MB
       due = due.filter((d) => !d.picture);
       for (const chunk of held) chunk.screens = [];
+      if (wanted && !hold) away = { since: Date.now(), at: output.now(), faults: new Map(), user: false };
+    } else if (away) {
+      // A moment for the events and the clock that waited.
+      const gone = away;
+      setTimeout(() => {
+        if (hidden()) return;
+        if (away === gone) away = null;
+        report(gone);
+      }, 300);
     }
     pump();
   });
 
-  // Another station, or the same one live again: everything scheduled or held goes.
+  // Another station, or the same one live again: everything ahead or held goes.
   const join = (profile) => {
     worker.postMessage({ type: 'tune', profile, tune: ++tune });
-    const now = context.currentTime;
-    bus.gain.setValueAtTime(1, now);
-    bus.gain.linearRampToValueAtTime(0, now + FADE);
-    for (const source of sources) { source.onended = null; source.stop(now + FADE); }
-    bus = newBus();
-    sources.clear();
+    if (away) away.jumped = true;      // the clock jumps: it does not count the time
+    output.flush();
     held.length = 0;
     due = [];
     tape.length = 0;
     beats.length = 0;
-    next = 0;
     pump();
   };
 
-  window.radioContext = context;
   Object.defineProperty(window, 'radioAhead', { get: ahead, configurable: true });
 
-  return {
-    context,
+  const player = {
+    get context() { return output.context; },
+    running: () => output.running(),
+    onstatechange: null,
     // Call from a click where there is one: the browser may refuse sound without it.
     resume() {
       wanted = true;
       if (stopped) { stopped = false; join(); }   // Play joins live, not where it stopped
-      context.resume();
-      element?.play().then(() => route(stream), () => route(context.destination));
+      output.resume();
       if (session) session.playbackState = 'playing';
+      release();
       pump();
     },
     pause() {
       wanted = false;
       stopped = true;
-      context.suspend();
-      element?.pause();
+      output.pause();
       if (session) session.playbackState = 'paused';
     },
     // The worker's 'ready' and 'audio' messages.
@@ -168,14 +404,9 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause }) {
       pump();
       return gone.pop();
     },
-    // The time on the context's clock of what is heard now, not what is rendered.
-    heard() {
-      const stamp = context.getOutputTimestamp?.();
-      return stamp?.contextTime > 0
-        ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
-        : context.currentTime - (context.outputLatency || 0);
-    },
-    // Fills `out` with the mono audio that ends at `time` on the context's clock; silence where none.
+    // The time on the output's clock of what is heard now, not what is rendered.
+    heard: () => output.heard(),
+    // Fills `out` with the mono audio that ends at `time` on the output's clock; silence where none.
     samples(time, out) {
       out.fill(0);
       const first = Math.round(time * RATE) - out.length;
@@ -194,4 +425,5 @@ function createPlayer(worker, { hold = false, keep = false, onPlay, onPause }) {
       return now;
     },
   };
+  return player;
 }

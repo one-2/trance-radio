@@ -35,21 +35,22 @@ const player = createPlayer(worker, {
   hold: true,
   onPlay: () => player.resume(),
   onPause: () => player.pause(),
+  onReport: (line) => { if (line) document.getElementById('status').textContent = line; },
+  onError: fail,
 });
-const context = player.context;
 
 // The pictures follow what is heard now, not what is rendered.
 function paint() {
   const heard = player.heard();
   show(player.take(heard).picture);
-  pose(context.state === 'running' ? opening(heard) : 1);
+  pose(player.running() ? opening(heard) : 1);
   requestAnimationFrame(paint);
 }
 paint();
 
 // No sound yet: drop buffers at the speed they would play. After the first sound the player holds none.
 setInterval(() => {
-  if (context.state === 'running') return;
+  if (player.running()) return;
   if (silentFrom === null) silentFrom = performance.now();
   const owed = Math.floor(((performance.now() - silentFrom) / 1000) * RATE / FRAMES) - silentTaken;
   const last = player.skip(owed);
@@ -57,8 +58,8 @@ setInterval(() => {
   show(last?.screens.at(-1));
 }, 40);
 
-const offer = () => { button.hidden = context.state === 'running'; };
-context.onstatechange = offer;
+const offer = () => { button.hidden = player.running(); };
+player.onstatechange = offer;
 button.onclick = () => player.resume();
 player.resume();                       // starts at once where the browser allows it
 offer();
