@@ -16,6 +16,15 @@ object Native {
     external fun render(session: Long, out: FloatArray)
     external fun destroy(session: Long)
 
+    /** Width, height, then x, y, w, h of each button of the head unit (face::Button's order). */
+    external fun faceLayout(wide: Boolean): IntArray
+
+    /** The head unit's pixels for the frame `heard` (-1: nothing plays), into a direct buffer. */
+    external fun faceDraw(
+        buffer: java.nio.ByteBuffer, heard: Long, playing: Boolean, station: Int, mode: Int,
+        pressed: Int, seconds: Double, wide: Boolean,
+    )
+
     /** How far apart the cymbals are at this frame: 0 = they meet, 1 = open. */
     external fun opening(heard: Long): Float
 }

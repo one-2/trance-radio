@@ -2,6 +2,7 @@
 // The Kotlin object io.github.one_2.tranceradio.Native. In a JNI name "_1" stands for "_".
 #include <jni.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <exception>
 #include <string>
@@ -49,3 +50,30 @@ NATIVE(void, render)(JNIEnv* env, jobject, jlong session, jfloatArray out) {
 NATIVE(void, destroy)(JNIEnv*, jobject, jlong session) { delete reinterpret_cast<app::Session*>(session); }
 
 NATIVE(jfloat, opening)(JNIEnv*, jobject, jlong heard) { return app::opening(heard); }
+
+// Width, height, then x, y, w, h of each button in face::Button's order.
+NATIVE(jintArray, faceLayout)(JNIEnv* env, jobject, jboolean wide) {
+    const face::Layout& l = face::layout(wide);
+    jint values[2 + 4 * face::BUTTONS] = {l.width, l.height};
+    for (int i = 0; i < face::BUTTONS; ++i) {
+        const face::Rect& r = l.buttons[i];
+        const jint v[4] = {r.x, r.y, r.w, r.h};
+        memcpy(values + 2 + i * 4, v, sizeof v);
+    }
+    jintArray out = env->NewIntArray(2 + 4 * face::BUTTONS);
+    env->SetIntArrayRegion(out, 0, 2 + 4 * face::BUTTONS, values);
+    return out;
+}
+
+// Draws into a direct buffer of width x height x 4 bytes, which is what Bitmap.copyPixelsFromBuffer
+// takes for ARGB_8888. The screen's thread only.
+NATIVE(void, faceDraw)(JNIEnv* env, jobject, jobject buffer, jlong heard, jboolean playing, jint station, jint mode,
+                       jint pressed, jdouble seconds, jboolean wide) {
+    static face::HeadUnit unit;
+    const face::Layout& l = face::layout(wide);
+    const jlong size = static_cast<jlong>(l.width) * l.height * 4;
+    void* to = env->GetDirectBufferAddress(buffer);
+    if (!to || env->GetDirectBufferCapacity(buffer) < size) return;
+    memcpy(to, app::draw_unit(unit, heard, playing, station, mode, static_cast<uint32_t>(pressed), seconds, wide),
+           static_cast<size_t>(size));
+}

@@ -7,58 +7,27 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.view.Gravity
-import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.Button
+import android.view.KeyEvent
 import android.widget.LinearLayout
-import android.widget.Spinner
 
-/** The one screen: the monkey, the stations, Play/Stop. */
+/** The one screen: the head unit with the monkey on top. */
 class MainActivity : Activity() {
-    private lateinit var monkey: MonkeyView
-    private lateinit var button: Button
+    private lateinit var radio: RadioView
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        monkey = MonkeyView(this).apply {
-            contentDescription = getString(R.string.monkey)
-            setOnClickListener { toggle() }
-        }
-        val stations = Spinner(this).apply {
-            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_item, Native.stations())
-                .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            setSelection(Player.station)
-            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    Player.station = position
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
-            }
-        }
-        button = Button(this).apply { setOnClickListener { toggle() } }
-        val inner = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(pad, pad, pad, pad)
-            addView(monkey, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(stations, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            addView(button, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        }
+        radio = RadioView(this) { press(it) }
         // fitsSystemWindows replaces a view's own padding, so it goes on an outer view.
         setContentView(LinearLayout(this).apply {
             fitsSystemWindows = true
-            addView(inner, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
+            addView(radio, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
         })
     }
 
     override fun onResume() {
         super.onResume()
-        Player.onChange = { show() }
-        show()
+        Player.onChange = { radio.describe() }
+        radio.describe()
     }
 
     override fun onPause() {
@@ -66,9 +35,27 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
-    private fun show() {
-        button.setText(if (Player.playing) R.string.stop else R.string.play)
-        monkey.invalidate()
+    // A keyboard: 1-6 station, space play/stop, arrows previous/next.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val button = when (val code = event.keyCode) {
+            in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_6 -> RadioView.PRESET + code - KeyEvent.KEYCODE_1
+            KeyEvent.KEYCODE_SPACE -> RadioView.PLAY
+            KeyEvent.KEYCODE_DPAD_LEFT -> RadioView.PREVIOUS
+            KeyEvent.KEYCODE_DPAD_RIGHT -> RadioView.NEXT
+            else -> return super.dispatchKeyEvent(event)
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) press(button)
+        return true
+    }
+
+    private fun press(button: Int) {
+        when (button) {
+            RadioView.PLAY -> toggle()
+            RadioView.PREVIOUS -> Player.station = (Player.station + RadioView.STATIONS - 1) % RadioView.STATIONS
+            RadioView.NEXT -> Player.station = (Player.station + 1) % RadioView.STATIONS
+            RadioView.DISPLAY -> Player.mode = (Player.mode + 1) % 3
+            else -> Player.station = button - RadioView.PRESET
+        }
     }
 
     private fun toggle() {

@@ -7,9 +7,9 @@ The generator is code, not a language model. It uses no tokens while it runs.
 
 ## Phone app (Android)
 
-"Trance Radio": a monkey, a list of stations, Play/Stop. The monkey claps on the beat. It plays with
-the screen off; Stop is also in the notification. A call or another player stops it. A new station is
-heard from the next 8-bar unit. arm64 only, Android 8 or later.
+"Trance Radio": the same car radio head unit as the web page, with the monkey on top. The monkey claps
+on the beat. It plays with the screen off; Stop is also in the notification. A call or another player
+stops it. A new station starts at once. arm64 only, Android 8 or later.
 
 To install, add `https://github.com/one-2/trance-radio` to
 [Obtainium](https://github.com/ImranR98/Obtainium) and turn on "Include prereleases".

@@ -13,7 +13,7 @@ add_subdirectory("${ROOT}" radio EXCLUDE_FROM_ALL)
 
 add_library(tranceradio SHARED jni.cpp)
 target_include_directories(tranceradio PRIVATE "${ROOT}/src/core")
-target_link_libraries(tranceradio PRIVATE radiocore)
+target_link_libraries(tranceradio PRIVATE radiocore headunit)
 target_compile_options(tranceradio PRIVATE -Wall -Wextra)
 if(CMAKE_SYSTEM_NAME STREQUAL "Android")
     target_link_libraries(tranceradio PRIVATE log)
