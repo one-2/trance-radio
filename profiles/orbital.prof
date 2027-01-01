@@ -3,54 +3,56 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = orbital
-title = Layered interlocking loops over breaks and wide pads (after Orbital)
-link = https://music.apple.com/us/playlist/orbital-essentials/pl.a72bcbf9683843e08c5c3b4b00839bec
-link_text = Originals by Orbital (Apple Music), not this station
-bpm = 126 134
-bpm_set = 115 140
+title = One held riff while the chords move under it, breakbeats (after Orbital)
+link = https://orbitalofficial.bandcamp.com/album/in-sides
+link_text = In Sides by Orbital (Bandcamp), not this station
+bpm = 120 132
+bpm_set = 112 140
 bpm_drift = 2
-modes = minor:45 dorian:40 major:15
+modes = minor:40 dorian:40 major:20
 key_moves = 3 5 7 10
 break_fill = hats
 form = intro build drop breakdown build drop
-chords = walk 0 3 5 6 2
-limiter = 80
+chords = 0 0 2 2
+chords = 0 5 2 6
+chords = 0 2 5 3
+chords = 0 0 3 3
+limiter = FF
 
 [section intro]
 units = 2 3
-play = pad seq hats@1 seq2@1
-lpf = 30 80
-pad_vol = 40
-reverb_wet = 70
+play = seq pad hats@1
+lpf = 60 A0
+pad_vol = 34
+reverb_wet = 60
 
 [section build]
 units = 2 3
-play = kick@1 hats bass@1 pad seq seq2 lead@2
-lpf = 40 C0
-roll = on
+play = kick hats bass@1 seq seq2@1 clap@1 pad
+lpf = 50 C0
 
 [section drop]
-units = 4 5
-play = kick clap hats bass pad seq seq2 lead@1
+units = 4 6
+play = kick clap hats bass seq seq2 pad@1 lead@2
 lpf = 90 F0
 crash = on
 open_hats = on
-pad_vol = 40
-lead_vol = 54
+pad_vol = 44
+lead_vol = 50
 
 [section breakdown]
-units = 2 4
-play = pad seq lead seq2@last
-lpf = E0 50
+units = 2 3
+play = pad seq lead
+lpf = E0 60
 pad_hold = on
-pad_vol = 58
-lead_vol = 58
+pad_vol = 62
+lead_vol = 5C
 reverb_wet = 80
-delay_wet = 80
+delay_wet = 78
 
 [part kick]
 pattern = x.....x..x......
-pattern = x.........x..x..
+pattern = x.........xx....
 pattern = x...x...x...x...
 vol = 70
 
@@ -74,44 +76,44 @@ jump = 10
 
 [part seq]
 low = 60
-vol = 38
-delay = 60
-degrees = 0 4 2 7 9 4
-density = 70
-accent = 25
-mutate = 1
+vol = 3C
+delay = 50
+degrees = 0 4 2 7 4
+density = 82
+accent = 30
+mutate = 0
 rates = 1
 lengths = 12
+gate = 1
+follow = key
+
+[part seq2]
+low = 45
+vol = 34
+degrees = 0 0 0 7 3
+density = 65
+accent = 30
+mutate = 1
+rates = 1
+lengths = 7 10 14
 evolve = on
 gate = 1
 
-[part seq2]
-low = 48
-vol = 32
-degrees = 0 7 4 2
-density = 55
-accent = 20
-mutate = 1
-rates = 2
-lengths = 7 10
-evolve = on
-
 [part pad]
 low = 52
-kind = add9
+kind = seventh
 
 [part lead]
-low = 64
-delay = 70
+low = 72
+delay = 60
 style = loop
 degrees = 4 2 0 6 7
-lengths = 32
+lengths = 24 32
 rates = 4
-density = 55
+density = 60
 accent = 10
 mutate = 1
 evolve = on
-gate = 0
 
 [inst kick]
 type = SAMPLE
@@ -203,30 +205,29 @@ RATE = 30
 low_cut = 220
 
 [inst lead]
-type = MACRO
-model = HARM
-timbre = 100
-color = 60
-hold = 80
-decay = 120
-volume = 54
-reverb = 70
-low_cut = 200
+type = FM
+volume = 50
+reverb = 60
 delay = 60
+mod_ratio = 350
+mod_level = 55
+mod_rate = 99 50 30 60
+mod_env = 99 40 10 0
+car_rate = 99 40 30 60
+car_env = 99 60 0 0
+low_cut = 300
 
 [inst stab]
-type = MONO
-volume = 60
-delay = 40
-reverb = 30
-OSC = E0
-CUTOFF = 60
-RESO = 50
-ENV = 50
-DECAY = 38
-SUSTN = 00
+type = ACID
+volume = 58
+delay = 30
+reverb = 20
+CUTOFF = 48
+RESO = B0
+ENVMOD = 70
+DECAY = 50
 pan = A8
-low_cut = 180
+low_cut = 150
 
 [vary]
 pad.CUTOFF = 60 A8
