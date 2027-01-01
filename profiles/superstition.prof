@@ -16,7 +16,7 @@ form = intro build drop breakdown build drop
 chords = 0 0 0 0
 chords = 0 0 5 5
 chords = 0 0 6 0
-limiter = 27
+limiter = 38
 
 [section intro]
 units = 2 3
@@ -35,8 +35,8 @@ play = kick clap hats bass seq pad stab@2 lead@3
 lpf = 70 D0
 crash = on
 open_hats = on
-pad_vol = 34
-lead_vol = 54
+pad_vol = 0C
+lead_vol = 7F
 delay_wet = 60
 
 [section breakdown]
@@ -44,8 +44,8 @@ units = 2 4
 play = pad lead seq@1
 lpf = 20 90
 pad_hold = on
-pad_vol = 5C
-lead_vol = 70
+pad_vol = 34
+lead_vol = 7F
 reverb_wet = 80
 delay_wet = A0
 
@@ -55,7 +55,7 @@ vol = 78
 
 [part clap]
 pattern = ....x.......x...
-vol = 5C
+vol = 7F
 
 [part hats]
 pattern = ..o...o...o...o.
@@ -68,7 +68,7 @@ pattern = -.x.-.x.-.x.-.xx
 pattern = -.xo-.x.-.xo-.x.
 pattern = -.xx-.xo-.xx-.x5
 low = 33
-vol = 6C
+vol = 7F
 
 [part seq]
 low = 55
@@ -110,7 +110,7 @@ low_cut = 30
 [inst clap]
 type = SAMPLE
 sample = Claps/clap_group.wav
-volume = 68
+volume = FF
 reverb = 40
 low_cut = 200
 
@@ -152,15 +152,16 @@ low_cut = 200
 
 [inst bass]
 type = MONO
-volume = E8
+volume = FF
 OSC = F0
 SUB = 00
-CUTOFF = 48
+CUTOFF = 60
 RESO = 20
 ENV = 48
 DECAY = 30
 SUSTN = 20
 low_cut = 40
+bell = 90 6
 
 [inst seq]
 type = ACID
@@ -175,7 +176,7 @@ low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 38
+volume = 0D
 reverb = 60
 chorus = 80
 SWITCH = 12
@@ -188,7 +189,7 @@ low_cut = 250
 
 [inst lead]
 type = POLY
-volume = 68
+volume = FF
 delay = 60
 reverb = 50
 SWITCH = 10

@@ -16,7 +16,7 @@ form = intro build drop breakdown drop
 chords = 0 0 0 0
 chords = 0 0 0 0
 chords = 0 0 0 1
-limiter = 08
+limiter = 96
 
 [section intro]
 units = 2 3
@@ -53,7 +53,7 @@ vol = 78
 [part clap]
 pattern = ....x.......x...
 pattern = .......x....x..o
-vol = 48
+vol = 7F
 
 [part hats]
 pattern = xxo.xxo.xxo.xxox
@@ -96,14 +96,14 @@ grid = 4
 [inst kick]
 type = SAMPLE
 sample = Kicks/bd_klub.flac
-volume = D4
+volume = 71
 reverb = 00
 low_cut = 30
 
 [inst clap]
 type = SAMPLE
 sample = Claps/clap_solo.wav
-volume = 58
+volume = FF
 reverb = 30
 low_cut = 300
 pan = 50
@@ -111,7 +111,7 @@ pan = 50
 [inst hat]
 type = SAMPLE
 sample = Hats/hat_cab.flac
-volume = 34
+volume = B9
 reverb = 10
 low_cut = 3000
 pan = B0
@@ -119,7 +119,7 @@ pan = B0
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_open.flac
-volume = 30
+volume = AA
 reverb = 10
 low_cut = 2500
 hold = 8
@@ -146,15 +146,16 @@ low_cut = 200
 
 [inst bass]
 type = MONO
-volume = E0
+volume = FB
 OSC = A0
 SUB = 00
-CUTOFF = 40
+CUTOFF = 60
 RESO = 30
 ENV = 48
 DECAY = 30
 SUSTN = 30
-low_cut = 38
+low_cut = 55
+bell = 80 9
 
 [inst seq]
 type = ACID
@@ -169,7 +170,7 @@ low_cut = 200
 
 [inst pad]
 type = POLY
-volume = 34
+volume = A4
 reverb = 80
 chorus = 60
 SWITCH = 10

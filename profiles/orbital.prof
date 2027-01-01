@@ -17,19 +17,20 @@ chords = 0 0 2 2
 chords = 0 5 2 6
 chords = 0 2 5 3
 chords = 0 0 3 3
-limiter = FF
+limiter = 98
 
 [section intro]
 units = 2 3
 play = seq pad hats@1
 lpf = 60 A0
-pad_vol = 34
+pad_vol = 24
 reverb_wet = 60
 
 [section build]
 units = 2 3
 play = kick hats bass@1 seq seq2@1 clap@1 pad
 lpf = 50 C0
+pad_vol = 26
 
 [section drop]
 units = 4 6
@@ -37,16 +38,16 @@ play = kick clap hats bass seq seq2 pad@1 lead@2
 lpf = 90 F0
 crash = on
 open_hats = on
-pad_vol = 44
-lead_vol = 50
+pad_vol = 22
+lead_vol = 7F
 
 [section breakdown]
 units = 2 3
 play = pad seq lead
-lpf = E0 60
+lpf = 50 90
 pad_hold = on
-pad_vol = 62
-lead_vol = 5C
+pad_vol = 20
+lead_vol = 58
 reverb_wet = 80
 delay_wet = 78
 
@@ -132,7 +133,7 @@ low_cut = 200
 [inst hat]
 type = SAMPLE
 sample = Hats/hat_cab.flac
-volume = 40
+volume = 80
 reverb = 18
 low_cut = 2000
 pan = A8
@@ -140,7 +141,7 @@ pan = A8
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_pedal.flac
-volume = 38
+volume = 70
 reverb = 18
 low_cut = 2000
 pan = 58
@@ -165,11 +166,11 @@ low_cut = 200
 
 [inst bass]
 type = POLY
-volume = A0
+volume = 7F
 SWITCH = 10
-SUB = 60
+SUB = 00
 CUTOFF = 50
-ENV = 50
+ENV = 98
 ATK = 00
 DEC = 38
 SUS = 80
@@ -206,7 +207,7 @@ low_cut = 220
 
 [inst lead]
 type = FM
-volume = 50
+volume = FF
 reverb = 60
 delay = 60
 mod_ratio = 350

@@ -19,7 +19,7 @@ chords = 0 0 0 0
 chords = 0 0 3 0
 chords = 0 0 6 0
 
-limiter = 73
+limiter = E8
 
 [section intro]
 units = 1 2
@@ -149,11 +149,11 @@ low_cut = 200
 
 [inst bass]
 type = POLY
-volume = 90
+volume = D0
 reverb = 60
 SWITCH = 10
 SUB = 00
-CUTOFF = 38
+CUTOFF = 58
 ATK = 50
 SUS = FF
 REL = 60
