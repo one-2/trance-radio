@@ -93,7 +93,6 @@ function begin() {
     keep: true,
     onMute: shown,
     onReport: (line) => { if (line) { report = line; status(); } },
-    onError: (what) => { report = `Audio error: ${what}`; status(); },
   });
   shown(muted);
   player.resume();

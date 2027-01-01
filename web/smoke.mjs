@@ -231,6 +231,24 @@ try {
   await until('sound on the old route',
     `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01`);
 
+  // A stream that breaks while it plays: a new one takes over, then the live output. The keys go on working.
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the presets before a break', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
+  await click('mute');
+  await until('sound before a break', `window.radioRoute === 'stream' && window.radioElement.currentTime > 1 &&
+    window.radioHeard > 0.01`);
+  await evaluate(`window.broken = window.radioElement; window.broken.dispatchEvent(new Event('error'))`);
+  await until('a new stream after a break', `window.radioElement !== window.broken && window.radioRoute === 'stream' &&
+    window.radioElement.currentTime > 1 && !window.radioElement.paused && !window.radioElement.muted &&
+    /^Audio restarted after/.test(${status})`, 10000);
+  await click('preset2');
+  await until('the keys after a break', `document.getElementById('playing').textContent === 'Harthouse'`, 5000);
+  await evaluate(`window.radioElement.dispatchEvent(new Event('error'))`);
+  await until('the live output after a second break', `window.radioRoute === 'live' &&
+    window.radioContext.state === 'running' && window.radioAhead > 0.5 && window.radioHeard > 0.01`, 10000);
+  await click('preset1');
+  await until('the keys on the live output', `document.getElementById('playing').textContent === 'Eye Q'`, 5000);
+
   // A browser that says it has the stream and then refuses it: the page plays on the old route.
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source:
     `MediaSource.prototype.addSourceBuffer = () => { throw new DOMException('refused', 'NotSupportedError'); };` });

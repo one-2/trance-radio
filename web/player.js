@@ -115,7 +115,7 @@ function liveOutput({ direct, note, changed, ended, wanted, paused }) {
 
 // stream. The clock is the element's. A station change removes what is buffered, appends the new station after
 // a hole and jumps there: a jump also drops what the browser has already decoded.
-function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
+function streamOutput({ note, changed, ended, wanted, paused, unsupported, failed }) {
   const element = new Audio();
   const media = new MediaSource();
   let sink = null;                     // the SourceBuffer
@@ -134,7 +134,8 @@ function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
     note(what);
     // Nothing has played: this browser has no such stream, whatever it said before. Firefox can say yes, then no.
     if (element.currentTime === 0) return unsupported();
-    window.radioStreamError(`${what}; try ?route=live`);
+    // It broke while it played. It takes nothing more, so the player makes another output.
+    setTimeout(() => failed(what), 0);
   };
   const within = (time) => {
     const ranges = element.buffered;
@@ -209,6 +210,12 @@ function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
     running: () => !element.paused,
     now: () => element.currentTime,
     mute(on) { element.muted = on; },
+    // Lets go of a broken element, so that it is not the page's media any more.
+    release() {
+      element.pause();
+      element.removeAttribute('src');
+      element.load();
+    },
     ahead: () => Math.max(next / RATE - (jump ?? element.currentTime), 0),
     put(audio) {
       if (fresh) fadeIn(audio);
@@ -246,7 +253,7 @@ function streamOutput({ note, changed, ended, wanted, paused, unsupported }) {
 // hold: until the output runs, keep the buffers back, for the page to skip() by its own clock.
 // onMute: the mute changed. onReport: what went wrong while hidden, or ''.
 // keep: samples() is wanted. Uses `beats` of monkey.js.
-function createPlayer(worker, { hold = false, keep = false, onMute, onReport, onError }) {
+function createPlayer(worker, { hold = false, keep = false, onMute, onReport }) {
   const held = [];                     // chunks not sent to the output yet
   let due = [];                        // { time, state } or { time, picture }, oldest first
   const tape = [];                     // { time, audio }: the buffers sent, if `keep`
@@ -257,7 +264,7 @@ function createPlayer(worker, { hold = false, keep = false, onMute, onReport, on
   let away = null;                     // while hidden and playing: since when, and what went wrong
   const hidden = () => document.visibilityState === 'hidden';
 
-  window.radioStreamError = (what) => onError?.(what);
+  let failures = 0;                    // streams that broke while they played
   const route = new URLSearchParams(location.search).get('route');
   const hooks = {
     direct: route === 'direct',
@@ -270,22 +277,36 @@ function createPlayer(worker, { hold = false, keep = false, onMute, onReport, on
     wanted: () => wanted,
     paused: () => { stalled = true; },
     unsupported: () => fallBack(),
+    failed: (what) => recover(what),
   };
   const streams = route !== 'live' && route !== 'direct' && !!window.MediaSource?.isTypeSupported(FlacMp4.TYPE);
   let output = streams ? streamOutput(hooks) : liveOutput(hooks);
   window.radioRoute = output.name;
   output.mute(muted);
   const ahead = () => output.ahead() + held.length * DUR;
-  // The stream was refused: go on with the live output. What was sent to the stream is dropped.
-  const fallBack = () => {
-    output = liveOutput(hooks);
+  // Goes on with another output. What was sent to the old one is dropped.
+  const replace = (to) => {
+    output = to;
     window.radioRoute = output.name;
     output.mute(muted);
     due = [];
     tape.length = 0;
     beats.length = 0;
     if (wanted) output.resume();
+  };
+  // The stream was refused: go on with the live output.
+  const fallBack = () => {
+    replace(liveOutput(hooks));
     pump();
+  };
+  // A stream broke while it played: one new stream, and if that one breaks too, the live output.
+  // Where the new output may not start by itself, the next press starts it.
+  const recover = (what) => {
+    output.release();
+    const again = ++failures < 2;
+    replace(again ? streamOutput(hooks) : liveOutput(hooks));
+    join();
+    onReport?.(`Audio restarted${again ? '' : ' on the live route'} after: ${what}`);
   };
 
   const session = navigator.mediaSession;
