@@ -58,7 +58,7 @@ def paths(element, inherited):
     yield "<path " + "\n        ".join(out) + " />"
 
 
-def vector(name, body, size=512, dp=512):
+def vector(name, body, size=72, dp=72):
     (RES / name).parent.mkdir(parents=True, exist_ok=True)
     (RES / name).write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
@@ -84,5 +84,5 @@ vector("drawable/monkey_arm_right.xml", lines(parts["arm-right"]))
 # The icon: the clap pose, inside the adaptive icon's safe circle.
 everything = lines(parts["body"] + parts["arm-left"] + parts["arm-right"])
 vector("drawable/ic_launcher_foreground.xml",
-       f'    <group android:translateX="124" android:translateY="124">\n{everything}\n    </group>',
-       size=760, dp=108)
+       f'    <group android:translateX="18" android:translateY="18">\n{everything}\n    </group>',
+       size=108, dp=108)
