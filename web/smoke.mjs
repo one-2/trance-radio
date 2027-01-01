@@ -14,6 +14,8 @@ const children = [
   spawn('python3', ['-I', '-m', 'http.server', '8000', '--bind', '127.0.0.1', '--directory', site], { stdio: 'ignore' }),
   spawn(process.env.CHROMIUM_BIN || 'chromium', [
     '--headless=new', '--no-sandbox', '--remote-debugging-port=9222', '--no-first-run',
+    // Firefox lets muted <audio> start by itself, and this makes Chromium do so. A refusal is tested below.
+    '--autoplay-policy=no-user-gesture-required',
     `--user-data-dir=${mkdtempSync(join(tmpdir(), 'radio-chrome-'))}`, 'about:blank',
   ], { stdio: 'inherit' }),
 ];
@@ -212,6 +214,19 @@ try {
     `window.radioRoute === 'live' && window.radioContext.state === 'running' && window.radioPeak > 0.01 &&
      window.radioAhead > 0.5 && document.getElementById('mute').getAttribute('aria-pressed') === 'false'`);
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+
+  // A browser that refuses even muted audio before a press: the first press on MUTE starts it and unmutes.
+  const refusal = await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { return navigator.userActivation.hasBeenActive ? play.call(this)
+      : Promise.reject(new DOMException('refused', 'NotAllowedError')); }; }` });
+  await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the presets when refused', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
+  await until('muted and waiting', `window.radioElement.paused && window.radioElement.muted &&
+    window.radioElement.readyState > 2 && /^Muted/.test(${status})`);
+  await click('mute');
+  await until('one press starts and unmutes', `!window.radioElement.paused && !window.radioElement.muted &&
+    window.radioElement.currentTime > 1 && window.radioHeard > 0.01`);
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: refusal.identifier });
 
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/tracker.html?seed=7' });
   await until('the tracker screen, before any input', `window.radioPictures > 5`);
