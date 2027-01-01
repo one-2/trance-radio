@@ -92,7 +92,17 @@ add_library(radioscreen STATIC EXCLUDE_FROM_ALL src/web/screen.cpp)
 target_include_directories(radioscreen PUBLIC src/core src/web)
 target_link_libraries(radioscreen PUBLIC radiocore pt-ui)
 
+# The car head unit that the web page and the Android app show: the tracker's canvas and font, no engine.
+add_library(headunit STATIC EXCLUDE_FROM_ALL src/face/headunit.cpp engine/native/ui/canvas.cpp)
+target_include_directories(headunit PUBLIC src/face engine/native)
+set_source_files_properties(src/face/headunit.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+
 if(NOT EMSCRIPTEN)
+    add_executable(test-headunit EXCLUDE_FROM_ALL tests/test_headunit.cpp)
+    target_link_libraries(test-headunit PRIVATE headunit radiocore)
+    target_include_directories(test-headunit PRIVATE src/core)
+    target_compile_options(test-headunit PRIVATE -Wall -Wextra -Werror)
+
     add_executable(test-screen EXCLUDE_FROM_ALL tests/test_screen.cpp)
     target_link_libraries(test-screen PRIVATE radioscreen)
     target_compile_options(test-screen PRIVATE -Wall -Wextra -Werror)
@@ -108,6 +118,15 @@ if(EMSCRIPTEN)
             -sENVIRONMENT=worker
             -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_beats,_radio_state,_radio_profiles,_radio_set_profile,_radio_screen
             -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPF32,HEAP32
+            -sASSERTIONS=1)
+    add_executable(face src/face/web.cpp)
+    target_link_libraries(face PRIVATE headunit)
+    target_link_options(face PRIVATE
+            -sMODULARIZE=1
+            -sEXPORT_NAME=createFace
+            -sENVIRONMENT=web
+            -sEXPORTED_FUNCTIONS=_main,_face_layout,_face_samples,_face_draw
+            -sEXPORTED_RUNTIME_METHODS=ccall,HEAPU8,HEAP32,HEAPF32
             -sASSERTIONS=1)
 else()
     add_executable(trance-radio src/player/main.cpp)

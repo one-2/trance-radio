@@ -8,12 +8,13 @@ window.radioPeak = 0;
 window.radioGaps = 0;                  // buffers that came too late to follow the one before
 
 // hold: until the context has run, keep the buffers unscheduled, for the page to skip() by its own clock.
-// onPlay, onPause: the system's media controls. Uses `beats` of monkey.js.
-function createPlayer(worker, { hold = false, onPlay, onPause }) {
+// onPlay, onPause: the system's media controls. keep: samples() is wanted. Uses `beats` of monkey.js.
+function createPlayer(worker, { hold = false, keep = false, onPlay, onPause }) {
   const context = new AudioContext({ sampleRate: RATE });
   const out = context.createGain();
   const held = [];                     // chunks not scheduled yet
   let due = [];                        // { time, state } or { time, picture }, oldest first
+  const tape = [];                     // { time, audio }: the scheduled buffers, if `keep`
   let ready = false, pending = 0, next = 0, wanted = false, tune = 0;
   const sources = new Set();           // scheduled and not ended
   const hidden = () => document.visibilityState === 'hidden';
@@ -66,12 +67,14 @@ function createPlayer(worker, { hold = false, onPlay, onPause }) {
     source.start(next);
     for (const frame of at) beats.push({ time: next + frame / RATE, bpm: state.bpm });
     due.push({ time: next, state });
+    if (keep) tape.push({ time: next, audio });
     // Each picture shows the song at the end of its part of the buffer.
     screens.forEach((picture, i) => due.push({ time: next + ((i + 1) * DUR) / screens.length, picture }));
     next += DUR;
     // A page that is not painted keeps no backlog.
     while (due.length && due[0].time < now - 1) due.shift();
     while (beats.length > 1 && beats[1].time < now - 1) beats.shift();
+    while (tape.length && tape[0].time + DUR < now - 1) tape.shift();
   };
 
   const release = () => {
@@ -128,6 +131,7 @@ function createPlayer(worker, { hold = false, onPlay, onPause }) {
       sources.clear();
       held.length = 0;
       due = [];
+      tape.length = 0;
       beats.length = 0;
       next = 0;
       pump();
@@ -144,6 +148,18 @@ function createPlayer(worker, { hold = false, onPlay, onPause }) {
       return stamp?.contextTime > 0
         ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
         : context.currentTime - (context.outputLatency || 0);
+    },
+    // Fills `out` with the mono audio that ends at `time` on the context's clock; silence where none.
+    samples(time, out) {
+      out.fill(0);
+      const first = Math.round(time * RATE) - out.length;
+      for (const { time: at, audio } of tape) {
+        const start = Math.round(at * RATE) - first;   // where this buffer begins in `out`
+        const end = Math.min(start + FRAMES, out.length);
+        for (let i = Math.max(start, 0); i < end; i++) {
+          out[i] = (audio[(i - start) * 2] + audio[(i - start) * 2 + 1]) / 2;
+        }
+      }
     },
     // The newest state and picture that are due at `time`, each at most once.
     take(time) {

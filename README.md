@@ -90,15 +90,24 @@ only the newest units of one profile.
 
 ## Web page
 
-The monkey, a station list and one Play/Stop button; a click on the monkey does the same. It shows
-station, section, BPM, key and seed. `?seed=N` picks the seed and `?profile=NAME` the style. Static files only.
+A car radio head unit in the tracker's style, with the monkey on top. The display shows the station, BPM,
+key, section and bar, an animated picture of the audio and a scrolling line. The buttons on the faceplate
+are the only input:
+
+| Button | Key | Effect |
+|---|---|---|
+| PLAY / STOP | space | play or stop |
+| `<<`, `>>` | left, right arrow | previous, next station, at once |
+| 1 to 6 | 1 to 6 | choose a station, at once |
+| DISP | | spectrum, scope or tunnel |
+
+`?seed=N` picks the seed and `?profile=NAME` the station. Static files only. `src/face/` draws the unit,
+for this page (`face.wasm`) and for the Android app.
 CI builds it and uploads it as the artifact `web`. To serve it:
 
 ```sh
 python3 -m http.server -d path/to/web 8000
 ```
-
-The list changes the station while it plays. The page has no other controls.
 
 ### Tracker screen, for an iframe
 

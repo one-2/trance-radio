@@ -12,3 +12,4 @@ __pycache__/
 /android/app/.cxx/
 /android/build/
 /android/local.properties
+/agent-out/
