@@ -121,7 +121,7 @@ The unit shows a station's number as dotted binary, like a tuner's frequency: st
 16 is 100.00. The keys 1 to 6 of a keyboard pick the six preset keys from left to right.
 
 Under the unit is a link to the original recordings of the artist or label whose name the station has.
-It is not the station's music. Capricorn has no link.
+It is not the station's music. The sources for the links are in docs/PROFILES.md.
 
 `?seed=N` picks the seed and `?profile=NAME` the station. Static files only. `src/face/` draws the unit,
 for this page (`face.wasm`) and for the Android app.
