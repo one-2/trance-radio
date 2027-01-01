@@ -126,7 +126,8 @@ try {
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
   await until('the page title', `document.title === 'Headgun'`);
   await until('the six presets', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
-  await until('the monkey, arms open', `!!document.getElementById('arm-left') && window.radioOpening === 1`);
+  await until('the monkey, arms open', `document.getElementById('arm-left')?.getAttribute('transform') === 'translate(-9 -2)' &&
+    document.getElementById('arm-right')?.getAttribute('transform') === 'translate(9 -2)' && window.radioOpening === 1`);
   await until('the head unit, before any input', `window.radioPictures > 5`);
   for (const [w, h] of [[360, 640], [320, 568], [1280, 720], [800, 600]]) await fits(w, h);
   await send('Emulation.clearDeviceMetricsOverride');
