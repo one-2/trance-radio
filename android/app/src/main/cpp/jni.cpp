@@ -23,6 +23,19 @@ NATIVE(jobjectArray, stations)(JNIEnv* env, jobject) {
     return out;
 }
 
+NATIVE(jobjectArray, links)(JNIEnv* env, jobject) {
+    const auto& all = radio::profiles();
+    const jsize count = (static_cast<jsize>(all.size()) - radio::FIRST_STATION) * 2;
+    jobjectArray out = env->NewObjectArray(count, env->FindClass("java/lang/String"), nullptr);
+    for (jsize i = 0; i < count; ++i) {
+        const radio::Profile& p = all[static_cast<size_t>(i / 2 + radio::FIRST_STATION)];
+        jstring text = env->NewStringUTF((i % 2 ? p.linkText : p.link).c_str());
+        env->SetObjectArrayElement(out, i, text);
+        env->DeleteLocalRef(text);
+    }
+    return out;
+}
+
 // 0 = cannot start. `since` is the seconds since the app loaded: the station is that far past its start
 // point. `cache` is where the drum samples are written: Android has no /tmp.
 NATIVE(jlong, create)(JNIEnv* env, jobject, jlong seed, jint station, jdouble since, jstring cache) {
@@ -70,13 +83,13 @@ NATIVE(jintArray, faceLayout)(JNIEnv* env, jobject, jboolean wide) {
 
 // Draws into a direct buffer of width x height x 4 bytes, which is what Bitmap.copyPixelsFromBuffer
 // takes for ARGB_8888. The screen's thread only.
-NATIVE(void, faceDraw)(JNIEnv* env, jobject, jobject buffer, jlong heard, jboolean muted, jint station, jint mode,
-                       jint pressed, jdouble seconds, jboolean wide) {
+NATIVE(void, faceDraw)(JNIEnv* env, jobject, jobject buffer, jlong heard, jboolean muted, jint station, jint bank,
+                       jint mode, jint pressed, jdouble seconds, jboolean wide) {
     static face::HeadUnit unit;
     const face::Layout& l = face::layout(wide);
     const jlong size = static_cast<jlong>(l.width) * l.height * 4;
     void* to = env->GetDirectBufferAddress(buffer);
     if (!to || env->GetDirectBufferCapacity(buffer) < size) return;
-    memcpy(to, app::draw_unit(unit, heard, muted, station, mode, static_cast<uint32_t>(pressed), seconds, wide),
+    memcpy(to, app::draw_unit(unit, heard, muted, station, bank, mode, static_cast<uint32_t>(pressed), seconds, wide),
            static_cast<size_t>(size));
 }

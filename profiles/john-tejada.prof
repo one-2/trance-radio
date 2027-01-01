@@ -1,0 +1,257 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/john-tejada.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = john-tejada
+title = Melodic tech house: tight syncopation and long phrases (after John Tejada)
+link = https://johntejada.bandcamp.com/
+link_text = Originals by John Tejada (his Bandcamp), not this station
+bpm = 121 125
+bpm_set = 115 132
+bpm_drift = 1
+modes = minor:50 dorian:50
+key_moves = 5 7 3
+break_fill = hats
+form = intro build drop breakdown drop
+chords = 0 0 3 3
+chords = 0 6 5 6
+chords = 5 5 0 0
+chords = 0 2 3 4
+limiter = B0
+
+[section intro]
+units = 1 2
+play = kick hats bass@1 stab@1
+
+[section build]
+units = 2 2
+play = kick clap hats bass stab seq
+lpf = 38 90
+
+[section drop]
+units = 4 6
+play = kick clap hats bass stab seq lead@1 pad@2
+lpf = 60 C0
+open_hats = on
+pad_vol = 30
+lead_vol = 64
+reverb_wet = 40
+
+[section breakdown]
+units = 2 2
+play = pad lead seq hats
+pad_vol = 44
+lead_vol = 68
+lpf = A0 50
+reverb_wet = 60
+delay_wet = 60
+
+[part kick]
+pattern = x...x...x...x...
+pattern = x...x...x..x..x.
+vol = 70
+
+[part clap]
+pattern = ....x.......x...
+pattern = ....x..o....x...
+vol = 58
+
+[part hats]
+pattern = ..ox..o...ox..o.
+pattern = .xo..xo..xo.x.o.
+vol = 40
+ghost = 10
+
+[part bass]
+pattern = x..x...x.-x..b..
+pattern = -.x..x.x-.x..o..
+pattern = x.-..x.x..5.x...
+low = 33
+vol = 6C
+
+[part seq]
+low = 55
+vol = 32
+delay = 40
+degrees = 0 4 2 6 7
+density = 42
+accent = 25
+mutate = 1
+rates = 1
+lengths = 16
+evolve = on
+gate = 1
+
+[part pad]
+low = 52
+kind = seventh
+
+[part lead]
+low = 60
+delay = 40
+style = loop
+degrees = 0 1 2 4 6 4 3
+lengths = 32
+rates = 2
+density = 65
+accent = 15
+mutate = 1
+evolve = on
+gate = 0
+
+[part stab]
+low = 55
+vol = 40
+every = 1
+chord = on
+pattern = ..........x.....
+pattern = ...x.......x....
+pattern = ......x.........
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 120
+color = 60
+hold = 14
+decay = 40
+volume = D4
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 80
+color = 200
+hold = 0
+decay = 28
+volume = 64
+reverb = 18
+low_cut = 250
+
+[inst hat]
+type = SAMPLE
+sample = Hats/drum_cymbal_closed.flac
+volume = 40
+reverb = 00
+low_cut = 3000
+pan = A8
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_open.flac
+volume = 34
+reverb = 00
+low_cut = 2500
+hold = 8
+decay = 30
+pan = 58
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = POLY
+volume = B0
+SWITCH = 10
+SUB = 40
+CUTOFF = 50
+RESO = 30
+ENV = 60
+ATK = 00
+DEC = 28
+SUS = 40
+REL = 10
+low_cut = 40
+
+[inst seq]
+type = MONO
+volume = 70
+delay = 30
+reverb = 20
+OSC = E0
+CUTOFF = 50
+RESO = 70
+ENV = 60
+DECAY = 20
+SUSTN = 00
+pan = 50
+low_cut = 200
+
+[inst pad]
+type = POLY
+volume = 30
+reverb = 40
+chorus = 40
+SWITCH = 10
+CUTOFF = 68
+ATK = 40
+SUS = C0
+REL = 40
+low_cut = 250
+
+[inst lead]
+type = POLY
+volume = 60
+delay = 30
+reverb = 30
+chorus = 30
+SWITCH = 12
+CUTOFF = 70
+RESO = 20
+ENV = 80
+DEC = 48
+SUS = 60
+REL = 30
+low_cut = 200
+
+[inst stab]
+type = POLY
+volume = 40
+delay = 40
+reverb = 30
+SWITCH = 10
+CUTOFF = 60
+ENV = 90
+ATK = 00
+DEC = 18
+SUS = 00
+REL = 18
+low_cut = 250
+
+[vary]
+seq.CUTOFF = 40 70
+lead.CUTOFF = 58 90
+
+[effects]
+reverb_algo = 3
+reverb_size = 40
+reverb_decay = 48 68
+reverb_damp = 80
+delay_time = 10
+delay_feedback = 38 58
+delay_tone = B0
+delay_reverb = 10
+delay_pong = on
+chorus_mode = 0
+chorus_wet = 50
+reverb_low_cut = 250
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 10

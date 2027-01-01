@@ -1,0 +1,228 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/capricorn.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = capricorn
+title = Sub bass, broken drums and bleeps (after Capricorn, Hans Weekhout)
+bpm = 128 132
+bpm_set = 120 145
+bpm_drift = 1
+modes = minor:60 phrygian:40
+key_moves = 5 7
+break_fill = hats
+form = intro drop breakdown build drop
+chords = 0 0 0 0
+chords = 0 0 5 5
+chords = 0 0 0 1
+limiter = 28
+
+[section intro]
+units = 1 2
+play = kick hats bass@1
+
+[section build]
+units = 1 1
+play = kick@cut clap hats bass@cut lead
+roll = on
+riser = on
+
+[section drop]
+units = 3 5
+play = kick clap hats bass lead stab@1 seq@2
+lpf = 50 D0
+crash = on
+open_hats = on
+lead_vol = 50
+reverb_wet = 38
+
+[section breakdown]
+units = 1 2
+play = bass lead pad hats@1
+pad_vol = 44
+lead_vol = 54
+pad_hold = on
+reverb_wet = 60
+delay_wet = 70
+
+[part kick]
+pattern = x.........x.....
+pattern = x.x.......xx....
+pattern = x......x..x.....
+vol = 78
+
+[part clap]
+pattern = ....x.......x...
+pattern = ....x..x.x..x..x
+vol = 68
+
+[part hats]
+pattern = x.xxx.xxx.xxx.xx
+pattern = xxx.xxx.xxx.xxx.
+vol = 48
+ghost = 20
+
+[part bass]
+pattern = x.....x...x.....
+pattern = x..x......x..x..
+low = 28
+vol = 70
+
+[part seq]
+low = 48
+vol = 30
+degrees = 0 0 7 1
+density = 30
+accent = 30
+mutate = 1
+rates = 2
+lengths = 16
+gate = 1
+
+[part pad]
+low = 55
+kind = triad
+follow = key
+
+[part lead]
+low = 72
+delay = 60
+style = loop
+degrees = 0 4 7 0
+lengths = 16
+rates = 2
+density = 45
+accent = 30
+mutate = 1
+evolve = on
+gate = 1
+follow = key
+
+[part stab]
+low = 45
+vol = 48
+every = 2
+chord = on
+pattern = ...x......x.....
+
+[inst kick]
+type = SAMPLE
+sample = Kicks/bd_fat.flac
+volume = E0
+reverb = 00
+low_cut = 30
+
+[inst clap]
+type = SAMPLE
+sample = Snares/sn_generic.flac
+volume = 90
+reverb = 28
+low_cut = 150
+
+[inst hat]
+type = SAMPLE
+sample = Hats/hat_cab.flac
+volume = 48
+reverb = 00
+low_cut = 2000
+pan = A0
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_open.flac
+volume = 38
+reverb = 00
+low_cut = 2000
+hold = 8
+decay = 32
+pan = 60
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = FM
+volume = F0
+reverb = 00
+delay = 00
+mod_ratio = 100
+mod_level = 20
+mod_rate = 99 60 40 70
+mod_env = 99 60 0 0
+car_rate = 99 40 30 70
+car_env = 99 90 80 0
+low_cut = 25
+
+[inst seq]
+type = ACID
+volume = 58
+reverb = 20
+RESO = 60
+ENVMOD = 40
+low_cut = 150
+
+[inst pad]
+type = POLY
+volume = 30
+reverb = 60
+SWITCH = 10
+CUTOFF = 50
+ATK = 50
+SUS = C0
+REL = 40
+low_cut = 250
+
+[inst lead]
+type = FM
+volume = 48
+reverb = 40
+delay = 50
+mod_ratio = 200
+mod_level = 22
+mod_rate = 99 60 40 70
+mod_env = 99 50 0 0
+car_rate = 99 45 35 60
+car_env = 99 80 0 0
+low_cut = 250
+
+[inst stab]
+type = HOOVER
+volume = 40
+delay = 40
+reverb = 20
+chorus = 40
+
+[vary]
+pad.CUTOFF = 40 68
+
+[effects]
+reverb_algo = 2
+reverb_size = 38
+reverb_decay = 50 68
+reverb_damp = 80
+delay_time = 10
+delay_feedback = 50 70
+delay_tone = 90
+delay_reverb = 10
+delay_pong = on
+chorus_mode = 0
+chorus_wet = 50
+reverb_low_cut = 400
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 10

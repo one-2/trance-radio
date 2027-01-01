@@ -111,6 +111,12 @@ int main(int argc, char** argv) {
         check(ok, std::string(wide ? "wide" : "tall") + ": buttons are large, inside, apart and off the display");
     }
 
+    // A station's number, as the keys and the display show it.
+    const std::pair<int, const char*> numbers[] = {{1, "00.01"},  {2, "00.10"},   {6, "01.10"},  {15, "11.11"},
+                                                   {16, "100.00"}, {17, "100.01"}, {32, "1000.00"}};
+    for (const auto& n : numbers)
+        check(face::station_number(n.first) == n.second, "station " + std::to_string(n.first) + " is " + n.second);
+
     // A tone shows in its own part of the analyzer, and silence lets the bars fall.
     std::vector<float> tone(face::SAMPLES);
     face::State on;
@@ -142,7 +148,7 @@ int main(int argc, char** argv) {
     listen(20);
 
     face::State s;
-    s.station = "Shingo Nakamura";   // the longest title
+    s.station = "Superstition Records";   // the longest title
     s.key = "F# harmonic-minor";   // the longest key
     s.section = "breakdown";
     s.preset = 3;
@@ -216,6 +222,29 @@ int main(int argc, char** argv) {
         check(!same_inside(quiet, picture(e, muted, mono.data(), 2.0, wide), l.width, l.buttons[face::MUTE], false),
               std::string(wide ? "wide" : "tall") + ": the mute key is lit while muted");
         if (argc > 1) write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-muted.png", quiet, wide);
+    }
+    // Banks: the keys and the display show the bank; a key without a station looks different.
+    for (const bool wide : {false, true}) {
+        const face::Layout& l = face::layout(wide);
+        face::State b;
+        b.station = "Jam & Spoon";
+        b.stations = 17;
+        b.preset = 13;
+        std::vector<std::vector<uint8_t>> banks;
+        for (int bank = 0; bank < 3; ++bank) {
+            face::HeadUnit d;
+            b.bank = bank;
+            banks.push_back(picture(d, b, nullptr, 0.0, wide));
+            if (argc > 1)
+                write_png(std::string(argv[1]) + "/headunit-" + (wide ? "wide" : "tall") + "-bank" + std::to_string(bank + 1) + ".png",
+                          banks.back(), wide);
+        }
+        const std::string at = wide ? "wide" : "tall";
+        check(!same_inside(banks[0], banks[1], l.width, l.display, false), at + ": the display shows the bank");
+        // Station 14 is in bank 3: in banks 1 and 2 no key is lit, so only the number differs.
+        check(!same_inside(banks[0], banks[1], l.width, l.buttons[face::PRESET1], false), at + ": the key shows its station's number");
+        check(!same_inside(banks[0], banks[2], l.width, l.buttons[face::PRESET1 + 1], false), at + ": the bank's key is lit");
+        check(!same_inside(banks[0], banks[2], l.width, l.buttons[face::PRESET1 + 5], false), at + ": a key without a station is dim");
     }
     check(radio.invalid_cells() == 0, "no invalid cell");
     return failed ? 1 : 0;

@@ -1,0 +1,251 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/orbital.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = orbital
+title = Layered interlocking loops over breaks and wide pads (after Orbital)
+link = https://music.apple.com/us/playlist/orbital-essentials/pl.a72bcbf9683843e08c5c3b4b00839bec
+link_text = Originals by Orbital (Apple Music), not this station
+bpm = 126 134
+bpm_set = 115 140
+bpm_drift = 2
+modes = minor:45 dorian:40 major:15
+key_moves = 3 5 7 10
+break_fill = hats
+form = intro build drop breakdown build drop
+chords = walk 0 3 5 6 2
+limiter = 80
+
+[section intro]
+units = 2 3
+play = pad seq hats@1 seq2@1
+lpf = 30 80
+pad_vol = 40
+reverb_wet = 70
+
+[section build]
+units = 2 3
+play = kick@1 hats bass@1 pad seq seq2 lead@2
+lpf = 40 C0
+roll = on
+
+[section drop]
+units = 4 5
+play = kick clap hats bass pad seq seq2 lead@1
+lpf = 90 F0
+crash = on
+open_hats = on
+pad_vol = 40
+lead_vol = 54
+
+[section breakdown]
+units = 2 4
+play = pad seq lead seq2@last
+lpf = E0 50
+pad_hold = on
+pad_vol = 58
+lead_vol = 58
+reverb_wet = 80
+delay_wet = 80
+
+[part kick]
+pattern = x.....x..x......
+pattern = x.........x..x..
+pattern = x...x...x...x...
+vol = 70
+
+[part clap]
+pattern = ....x.......x...
+pattern = ....x..o.o..x...
+vol = 60
+
+[part hats]
+pattern = x.xxx.xxx.xxx.xx
+pattern = ..x.x.o...x.x.o.
+vol = 44
+ghost = 30
+
+[part bass]
+pattern = x..x..x...x..x..
+pattern = -.xx..o.-.xx..5.
+low = 33
+vol = 68
+jump = 10
+
+[part seq]
+low = 60
+vol = 38
+delay = 60
+degrees = 0 4 2 7 9 4
+density = 70
+accent = 25
+mutate = 1
+rates = 1
+lengths = 12
+evolve = on
+gate = 1
+
+[part seq2]
+low = 48
+vol = 32
+degrees = 0 7 4 2
+density = 55
+accent = 20
+mutate = 1
+rates = 2
+lengths = 7 10
+evolve = on
+
+[part pad]
+low = 52
+kind = add9
+
+[part lead]
+low = 64
+delay = 70
+style = loop
+degrees = 4 2 0 6 7
+lengths = 32
+rates = 4
+density = 55
+accent = 10
+mutate = 1
+evolve = on
+gate = 0
+
+[inst kick]
+type = SAMPLE
+sample = Kicks/bd_haus.flac
+volume = D0
+reverb = 00
+low_cut = 35
+
+[inst clap]
+type = SAMPLE
+sample = Snares/sn_generic.flac
+volume = 70
+reverb = 40
+low_cut = 200
+
+[inst hat]
+type = SAMPLE
+sample = Hats/hat_cab.flac
+volume = 40
+reverb = 18
+low_cut = 2000
+pan = A8
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_pedal.flac
+volume = 38
+reverb = 18
+low_cut = 2000
+pan = 58
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = POLY
+volume = A0
+SWITCH = 10
+SUB = 60
+CUTOFF = 50
+ENV = 50
+ATK = 00
+DEC = 38
+SUS = 80
+REL = 18
+low_cut = 35
+
+[inst seq]
+type = FM
+volume = 68
+reverb = 40
+delay = 50
+mod_ratio = 300
+mod_level = 52
+mod_rate = 99 60 40 70
+mod_env = 99 55 30 0
+car_rate = 99 55 40 70
+car_env = 99 70 0 0
+pan = 58
+low_cut = 200
+
+[inst pad]
+type = POLY
+volume = 40
+reverb = 70
+chorus = 90
+SWITCH = 16
+PWM = 90
+CUTOFF = 80
+ATK = 60
+SUS = E0
+REL = 60
+RATE = 30
+low_cut = 220
+
+[inst lead]
+type = MACRO
+model = HARM
+timbre = 100
+color = 60
+hold = 80
+decay = 120
+volume = 54
+reverb = 70
+low_cut = 200
+delay = 60
+
+[inst stab]
+type = MONO
+volume = 60
+delay = 40
+reverb = 30
+OSC = E0
+CUTOFF = 60
+RESO = 50
+ENV = 50
+DECAY = 38
+SUSTN = 00
+pan = A8
+low_cut = 180
+
+[vary]
+pad.CUTOFF = 60 A8
+stab.CUTOFF = 40 80
+
+[effects]
+reverb_algo = 1
+reverb_size = A0
+reverb_decay = 90 B8
+reverb_damp = 60
+delay_time = 10
+delay_feedback = 58 80
+delay_tone = 90
+delay_reverb = 40
+delay_pong = on
+chorus_mode = 1
+chorus_wet = 80
+reverb_low_cut = 250
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 30

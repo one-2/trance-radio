@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/torsten-fenslau.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = torsten-fenslau
+title = Early Frankfurt club sound: house keys and a hook (after Torsten Fenslau)
+link = https://open.spotify.com/artist/3Wov9dnN4CWzxX5rloqQTb
+link_text = Originals by Torsten Fenslau (artist page, Spotify), not this station
+bpm = 124 128
+bpm_set = 115 135
+bpm_drift = 1
+modes = minor:55 major:45
+key_moves = 5 7 2
+form = intro drop breakdown build drop
+chords = 0 5 3 4
+chords = 0 0 5 6
+chords = 0 3 0 4
+limiter = 70
+
+[section intro]
+units = 1 2
+play = kick clap hats bass@1 stab@1
+crash = on
+
+[section build]
+units = 1 1
+play = kick@cut clap hats stab pad lead
+roll = on
+riser = on
+
+[section drop]
+units = 3 4
+play = kick clap hats bass stab lead pad@1
+open_hats = on
+crash = on
+pad_vol = 30
+lead_vol = 60
+reverb_wet = 50
+
+[section breakdown]
+units = 1 2
+play = pad lead stab hats
+pad_hold = on
+pad_vol = 50
+lead_vol = 60
+reverb_wet = 70
+
+[part kick]
+pattern = x...x...x...x...
+vol = 78
+
+[part clap]
+pattern = ....X.......X...
+vol = 74
+
+[part hats]
+pattern = ..o...o...o...o.
+pattern = x.o.x.o.x.o.x.oo
+vol = 60
+ghost = 10
+
+[part bass]
+pattern = x.o.x.o.x.o.x.o.
+pattern = x..o..x.x..o..5.
+low = 33
+vol = 68
+
+[part pad]
+low = 55
+kind = seventh
+
+[part lead]
+low = 64
+delay = 40
+style = loop
+degrees = 0 2 4 5 4 2
+lengths = 16 32
+rates = 2
+density = 50
+accent = 30
+mutate = 1
+evolve = on
+gate = 2
+
+[part stab]
+low = 55
+vol = 56
+every = 1
+chord = on
+pattern = x..x..x...x.x...
+pattern = ..x..x..x..x..x.
+pattern = x.....x..x....x.
+
+[inst kick]
+type = SAMPLE
+sample = Kicks/bd_haus.flac
+volume = E0
+reverb = 00
+low_cut = 30
+
+[inst clap]
+type = SAMPLE
+sample = Claps/clap_group.wav
+volume = 94
+reverb = 48
+low_cut = 200
+
+[inst hat]
+type = SAMPLE
+sample = Hats/drum_cymbal_closed.flac
+volume = 4C
+reverb = 08
+low_cut = 2000
+pan = A0
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_open.flac
+volume = 4C
+reverb = 10
+low_cut = 2000
+hold = 12
+decay = 44
+pan = A0
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = FM
+volume = B0
+reverb = 00
+delay = 00
+mod_ratio = 100
+mod_level = 62
+mod_rate = 99 60 40 70
+mod_env = 99 55 0 0
+car_rate = 99 40 30 80
+car_env = 99 85 60 0
+feedback = 2
+low_cut = 35
+
+[inst seq]
+type = POLY
+volume = 40
+SWITCH = 10
+low_cut = 150
+
+[inst pad]
+type = POLY
+volume = 38
+reverb = 50
+chorus = 50
+SWITCH = 10
+CUTOFF = 80
+ATK = 30
+SUS = C0
+REL = 30
+low_cut = 250
+
+[inst lead]
+type = MACRO
+model = SWRM
+timbre = 60
+color = 40
+hold = 40
+decay = 60
+volume = 50
+reverb = 40
+low_cut = 250
+delay = 30
+
+[inst stab]
+type = FM
+volume = 68
+reverb = 40
+delay = 18
+mod_ratio = 100
+mod_level = 70
+mod_rate = 99 60 40 70
+mod_env = 99 70 40 0
+car_rate = 99 45 25 70
+car_env = 99 75 0 0
+low_cut = 200
+
+[vary]
+pad.CUTOFF = 68 98
+
+[effects]
+reverb_algo = 3
+reverb_size = 60
+reverb_decay = 68 88
+reverb_damp = 80
+delay_time = 3
+delay_feedback = 30 50
+delay_tone = C0
+delay_reverb = 18
+delay_pong = off
+chorus_mode = 1
+chorus_wet = 60
+reverb_low_cut = 250
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 15

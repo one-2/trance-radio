@@ -98,12 +98,14 @@ inline std::string title(int station) {
 
 // The head unit's picture for the frame that is heard now; `heard` < 0 while there is none. `station`, `muted`,
 // `mode` and `pressed` are the screen's. One thread (the screen's) calls this.
-inline const uint8_t* draw_unit(face::HeadUnit& unit, int64_t heard, bool muted, int station, int mode,
+inline const uint8_t* draw_unit(face::HeadUnit& unit, int64_t heard, bool muted, int station, int bank, int mode,
                                 uint32_t pressed, double seconds, bool wide) {
     float samples[face::SAMPLES] = {};
     face::State state;
     state.station = title(station);
     state.preset = station;
+    state.bank = bank;
+    state.stations = static_cast<int>(radio::profiles().size()) - radio::FIRST_STATION;
     state.muted = muted;
     state.mode = mode;
     state.pressed = pressed;

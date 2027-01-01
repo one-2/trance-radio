@@ -1,0 +1,239 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/kraftwerk.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = kraftwerk
+title = Dry machine pop: exact sequences and a vowel voice (after Kraftwerk)
+link = https://music.apple.com/us/playlist/kraftwerk-essentials/pl.6d28512c1ffb4d279be6d31407fe5f6c
+link_text = Originals by Kraftwerk (Apple Music), not this station
+bpm = 110 124
+bpm_set = 100 132
+bpm_drift = 1
+modes = major:55 minor:35 dorian:10
+key_moves = 5 7
+break_fill = hats
+form = intro build drop breakdown drop
+chords = 0 0 0 0
+chords = 0 0 3 3
+chords = 0 0 4 3
+chords = 0 3 0 4
+limiter = A0
+
+[section intro]
+units = 1 2
+play = kick hats bass seq@1
+
+[section build]
+units = 1 2
+play = kick clap hats bass seq lead@1
+
+[section drop]
+units = 4 6
+play = kick clap hats bass seq pad@2 lead seq2@1
+pad_vol = 38
+lead_vol = 68
+reverb_wet = 30
+delay_wet = 40
+
+[section breakdown]
+units = 1 2
+play = seq pad lead hats
+pad_vol = 44
+lead_vol = 68
+reverb_wet = 40
+delay_wet = 50
+
+[part kick]
+pattern = x.......x.x.....
+pattern = x...x...x...x...
+pattern = x.....x.x.......
+vol = 74
+
+[part clap]
+pattern = ....x.......x...
+vol = 6C
+
+[part hats]
+pattern = x.x.x.x.x.x.x.x.
+pattern = x.xxx.x.x.xxx.x.
+vol = 40
+
+[part bass]
+pattern = x.-.x.x.-.x.x.-.
+pattern = x.o.x.o.x.o.x.o.
+low = 33
+vol = 60
+
+[part seq]
+low = 55
+vol = 42
+degrees = 0 4 7 4 2
+density = 62
+accent = 20
+mutate = 1
+rates = 1
+lengths = 8 16
+gate = 1
+
+[part seq2]
+low = 67
+vol = 30
+delay = 40
+degrees = 0 2 4
+density = 30
+accent = 10
+mutate = 1
+rates = 2
+lengths = 8
+gate = 1
+
+[part pad]
+low = 55
+kind = triad
+
+[part lead]
+low = 60
+style = loop
+degrees = 0 2 4 2 5
+lengths = 32
+rates = 4
+density = 60
+accent = 10
+mutate = 1
+gate = 3
+
+[inst kick]
+type = MACRO
+model = KICK
+timbre = 90
+color = 70
+hold = 10
+decay = 34
+volume = D8
+reverb = 00
+
+[inst clap]
+type = MACRO
+model = SNAR
+timbre = 110
+color = 120
+hold = 0
+decay = 30
+volume = 70
+reverb = 18
+low_cut = 200
+
+[inst hat]
+type = MACRO
+model = CYMB
+timbre = 150
+color = 160
+hold = 0
+decay = 16
+volume = 48
+reverb = 00
+low_cut = 2000
+
+[inst openhat]
+type = MACRO
+model = CYMB
+timbre = 150
+color = 160
+hold = 6
+decay = 40
+volume = 40
+reverb = 00
+low_cut = 2000
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = MONO
+volume = D8
+OSC = C0
+SUB = 00
+CUTOFF = 48
+RESO = 40
+ENV = 50
+DECAY = 28
+SUSTN = 40
+low_cut = 40
+
+[inst seq]
+type = MONO
+volume = 90
+reverb = 10
+OSC = F0
+CUTOFF = 60
+RESO = 48
+ENV = 40
+DECAY = 28
+SUSTN = 00
+pan = 58
+low_cut = 150
+
+[inst pad]
+type = POLY
+volume = 38
+reverb = 30
+chorus = 30
+SWITCH = 10
+CUTOFF = 70
+ATK = 28
+SUS = FF
+REL = 30
+low_cut = 250
+
+[inst lead]
+type = MACRO
+model = VOWL
+timbre = 100
+color = 150
+hold = 60
+decay = 60
+volume = 60
+reverb = 28
+low_cut = 200
+
+[inst stab]
+type = POLY
+volume = 40
+SWITCH = 10
+low_cut = 150
+
+[vary]
+seq.CUTOFF = 50 80
+
+[effects]
+reverb_algo = 2
+reverb_size = 30
+reverb_decay = 40 60
+reverb_damp = 80
+delay_time = 3
+delay_feedback = 30 48
+delay_tone = C0
+delay_reverb = 08
+delay_pong = off
+chorus_mode = 0
+chorus_wet = 60
+reverb_low_cut = 250
+reverb_high_cut = 6000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 10

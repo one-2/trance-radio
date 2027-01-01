@@ -186,17 +186,20 @@ static void controls() {
 
 static void reader() {
     const auto& all = profiles();
-    CHECK(all.size() == 7, "seven profiles");
+    CHECK(all.size() == 18, "eighteen profiles");
     CHECK(!all.empty() && all[0].name == "radio", "the first profile is the default");
     for (size_t i = 0; i < all.size(); ++i) CHECK(find_profile(all[i].name) == static_cast<int>(i), "names are unique");
     CHECK(find_profile("nothing") == -1, "an unknown name");
+    // Where the originals are. No page was found for Capricorn.
+    for (const Profile& d : all)
+        CHECK(d.link.empty() == (d.name == "radio" || d.name == "capricorn"), "a link for each station with a page");
     Profile p;
     std::string error;
     const char* bad[] = {"", "name = x\n", "nonsense\n", "[inst tuba]\n", "[part kick]\npattern = x...\n",
                          "bpm = 140 130\n", "modes = funk:10\n", "[section drop]\nplay = kick@soon\n",
                          "[vary]\nseq = 10 20\n", "chords = 0 1 2\n", "[inst bass]\nvolume = 100\n",
                          "chords = 0 1 2 b3\n", "chords = 0 1 2 7M\n", "harmony = modal\n",
-                         "[section drop]\nkey_shift = 12\n"};
+                         "[section drop]\nkey_shift = 12\n", "link = http://x\n", "link = https://a b\n"};
     for (const char* text : bad) CHECK(!parse_profile(text, p, error) && !error.empty(), "a wrong file is refused");
 }
 

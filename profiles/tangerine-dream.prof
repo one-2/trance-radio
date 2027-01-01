@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# A style reference only. No connection with any artist or label. See docs/PROFILES.md.
+# A style reference only. No connection with any artist or label. See docs/styles/tangerine-dream.md.
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
-name = berlin-school
-title = Berlin school: long changing sequences over drones, no drums
+name = tangerine-dream
+title = Long changing sequences over drones, no drums (after Tangerine Dream)
+link = https://music.apple.com/us/playlist/tangerine-dream-essentials/pl.d16e8a4351af43e29fd71da4f8257ec3
+link_text = Originals by Tangerine Dream (Apple Music), not this station
 bpm = 96 116
 bpm_set = 80 130
 bpm_drift = 3

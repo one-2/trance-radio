@@ -4,6 +4,8 @@
 
 name = harthouse
 title = Early 1990s Frankfurt, hard minimal acid (after the Harthouse label)
+link = https://harthouse.bandcamp.com/music
+link_text = Original Harthouse releases (label's Bandcamp), not this station
 bpm = 138 144
 bpm_set = 135 150
 bpm_drift = 2

@@ -2,11 +2,14 @@
 package io.github.one_2.tranceradio
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.net.Uri
 import android.view.View
 import android.view.Gravity
 import android.view.ViewGroup
@@ -39,6 +42,14 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         setTextColor(0xFF9999AA.toInt())
     }
     private var shownUnderruns = 0
+    // Under the unit: the originals of the station tuned. Opens the browser.
+    private val originals = TextView(context).apply {
+        gravity = Gravity.CENTER
+        textSize = 12f
+        setTextColor(0xFF99CCFF.toInt())
+        setOnClickListener { open() }
+    }
+    private val links = Native.links()
     private var geometry = Native.faceLayout(false)
     private var wide = false
 
@@ -47,6 +58,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         addView(monkey)
         buttons.forEach { addView(it) }
         addView(late)
+        addView(originals)
         describe()
     }
 
@@ -58,9 +70,33 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
             context.getString(if (Player.muted) R.string.unmute else R.string.mute),
             context.getString(R.string.next),
             context.getString(R.string.display),
-        ) + stations.mapIndexed { i, title -> context.getString(R.string.station, i + 1, title) }
-        buttons.forEachIndexed { i, b -> b.contentDescription = names[i] }
+            context.getString(R.string.band),
+        ) + List(PRESETS) { i ->
+            val at = Player.bank * PRESETS + i
+            if (at < stations.size) context.getString(R.string.station, at + 1, stations[at])
+            else context.getString(R.string.no_station)
+        }
+        buttons.forEachIndexed { i, b ->
+            b.contentDescription = names[i]
+            b.isEnabled = i < PRESET || Player.bank * PRESETS + i - PRESET < stations.size
+        }
+        val at = Player.station
+        val linked = links[2 * at].isNotEmpty()
+        originals.text =
+            if (linked) links[2 * at + 1] else context.getString(R.string.no_originals, stations[at])
+        originals.isClickable = linked
+        originals.paint.isUnderlineText = linked
         monkey.invalidate()
+    }
+
+    private fun open() {
+        val link = links[2 * Player.station]
+        if (link.isEmpty()) return
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+        } catch (e: ActivityNotFoundException) {
+            originals.text = link   // no browser: the address can be read
+        }
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -78,16 +114,20 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         val size = if (wide) 200f else 180f
         // The largest unit that fits with the monkey; the buttons (52 pixels) stay 48 dp where they can.
         val least = 48f / 52f * resources.displayMetrics.density
-        var scale = min(across / width.toFloat(), down / (height + size * FEET))
+        // The link's height, and the underrun line under it.
+        val link = (48 * resources.displayMetrics.density).roundToInt()
+        val line = (18 * resources.displayMetrics.scaledDensity).roundToInt()
+        val room = down - link - line
+        var scale = min(across / width.toFloat(), room / (height + size * FEET))
         scale = max(scale, min(least, across / width.toFloat()))
-        val side = max(0f, min(size * scale, (down - height * scale) / FEET))
+        val side = max(0f, min(size * scale, (room - height * scale) / FEET))
         val w = (width * scale).roundToInt()
         val h = (height * scale).roundToInt()
         val left = (across - w) / 2
-        val top = (side * FEET).roundToInt() + max(0, (down - h - (side * FEET).roundToInt()) / 2)
+        val top = (side * FEET).roundToInt() + max(0, (room - h - (side * FEET).roundToInt()) / 2)
 
         place(unit, left, top, w, h)
-        val line = (18 * resources.displayMetrics.scaledDensity).roundToInt()
+        place(originals, 0, top + h, across, link)
         place(late, 0, down - line, across, line)
         val m = side.roundToInt()
         place(monkey, (across - m) / 2, top - (side * FEET).roundToInt(), m, m)
@@ -125,7 +165,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
             val heard = Player.heard
             Native.faceDraw(
                 buffer, heard?.now() ?: -1L, Player.muted,
-                Player.station, Player.mode, held, System.nanoTime() / 1e9, wide,
+                Player.station, Player.bank, Player.mode, held, System.nanoTime() / 1e9, wide,
             )
             buffer.rewind()
             bitmap!!.copyPixelsFromBuffer(buffer)
@@ -146,9 +186,10 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         const val MUTE = 1
         const val NEXT = 2
         const val DISPLAY = 3
-        const val PRESET = 4
-        const val STATIONS = 6
-        private const val BUTTONS = PRESET + STATIONS
+        const val BAND = 4
+        const val PRESET = 5
+        const val PRESETS = 6
+        private const val BUTTONS = PRESET + PRESETS
 
         /** art/monkey.svg: the soles, from the top of the drawing. */
         private const val FEET = 496.5f / 512f

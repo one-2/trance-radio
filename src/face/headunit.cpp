@@ -32,11 +32,12 @@ Layout make_layout(bool wide) {
         l.width = 360;
         l.height = 420;
         l.display = {14, 42, 332, 198};
-        l.buttons[PREV] = {14, 263, 68, 62};
-        l.buttons[MUTE] = {85, 255, 94, 78};
-        l.buttons[NEXT] = {182, 263, 68, 62};
-        l.buttons[DISP] = {260, 250, 90, 90};
-        for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {13 + i * 56, 350, 54, 56};
+        l.buttons[PREV] = {14, 263, 58, 62};
+        l.buttons[MUTE] = {75, 255, 80, 78};
+        l.buttons[NEXT] = {158, 263, 58, 62};
+        l.buttons[BAND] = {219, 263, 52, 62};
+        l.buttons[DISP] = {274, 256, 76, 76};
+        for (int i = 0; i < PRESETS; ++i) l.buttons[PRESET1 + i] = {13 + i * 56, 350, 54, 56};
     } else {
         l.width = 640;
         l.height = 340;
@@ -45,7 +46,8 @@ Layout make_layout(bool wide) {
         l.buttons[MUTE] = {101, 224, 108, 54};
         l.buttons[NEXT] = {212, 225, 76, 52};
         l.buttons[DISP] = {536, 229, 98, 98};
-        for (int i = 0; i < STATIONS; ++i) l.buttons[PRESET1 + i] = {20 + i * 84, 284, 82, 53};
+        l.buttons[BAND] = {296, 225, 58, 52};
+        for (int i = 0; i < PRESETS; ++i) l.buttons[PRESET1 + i] = {20 + i * 84, 284, 82, 53};
     }
     return l;
 }
@@ -118,6 +120,15 @@ void key(paint::Surface& s, float x, float y, float w, float h, Shape shape, boo
 }
 
 }  // namespace
+
+std::string station_number(int station) {
+    std::string out;
+    for (int bit = 0; bit < 4 || (station >> bit) != 0; ++bit) {
+        if (bit == 2) out.insert(out.begin(), '.');
+        out.insert(out.begin(), (station >> bit) & 1 ? '1' : '0');
+    }
+    return out;
+}
 
 const Layout& layout(bool wide) {
     static const Layout tall = make_layout(false), broad = make_layout(true);
@@ -205,7 +216,7 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
         paint::round(f, r, 0xFF3A3F49, 0xFF777E8A);
     };
     const Rect &prev = l.buttons[PREV], &mute = l.buttons[MUTE], &next = l.buttons[NEXT], &disp = l.buttons[DISP];
-    const Rect &first = l.buttons[PRESET1], &last = l.buttons[PRESET1 + STATIONS - 1];
+    const Rect &first = l.buttons[PRESET1], &last = l.buttons[PRESET1 + PRESETS - 1];
     cluster({static_cast<float>(prev.x - 6), static_cast<float>(mute.y), static_cast<float>(next.x + next.w - prev.x + 12),
              static_cast<float>(mute.h), static_cast<float>(mute.h) / 2});
     const Round bar{static_cast<float>(first.x - 6), static_cast<float>(first.y - 1),
@@ -259,16 +270,35 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
         text("MUTE", cx, y + 21, 2, ink);
     }
 
+    // BAND: the next bank of stations.
+    {
+        const Rect& r = l.buttons[BAND];
+        const float x = static_cast<float>(r.x), y = static_cast<float>(r.y), w = static_cast<float>(r.w),
+                    h = static_cast<float>(r.h);
+        const Round pill{x + 2, y + 4, w - 4, h - 8, 12};
+        key(f, x, y, w, h, pill, down(BAND));
+        text("BAND", x + w / 2, y + h / 2 - 4 + (down(BAND) ? 2.0f : 0.0f), 1.5f, RED);
+    }
+
     // The preset keys: pieces of one long oval.
-    for (int i = 0; i < STATIONS; ++i) {
+    for (int i = 0; i < PRESETS; ++i) {
         const Rect& r = l.buttons[PRESET1 + i];
         const float x = static_cast<float>(r.x), y = static_cast<float>(r.y), w = static_cast<float>(r.w),
                     h = static_cast<float>(r.h);
         const Round own{x + 1, y + 2, w - 2, h - 4, 11}, within = bar.grow(-3);
-        const bool chosen = i == s.preset, held = down(PRESET1 + i);
+        const int station = s.bank * PRESETS + i;
+        const bool chosen = station == s.preset, held = down(PRESET1 + i), none = station >= s.stations;
         key(f, x, y, w, h, [&](float px, float py) { return own(px, py) && within(px, py); }, held);
         const float cx = x + w / 2, sink = held ? 2.0f : 0.0f;
-        text(std::to_string(i + 1), cx, y + 12 + sink, 4, chosen ? 0xFFE0102C : 0xFF6E2531);
+        // The number of the station that the key picks. Whole pixels for each dot, so that it stays sharp.
+        const std::string number = station_number(station + 1);
+        const float across = wide ? 3.0f : 2.0f;
+        const float left = std::floor(cx - static_cast<float>(paint::number_wide(number)) * across / 2);
+        const Argb ink = chosen ? 0xFFE0102C : none ? 0xFF8D939E : 0xFF4A1420;
+        paint::number(number, [&](int c, int row) {
+            paint::round(f, {left + static_cast<float>(c) * across, y + 13 + sink + static_cast<float>(row) * 3, across, 3, 0},
+                         ink, ink);
+        });
         const Round led{cx - 12, y + h - 16 + sink, 24, 6, 3};
         if (chosen) paint::round(f, led.grow(2), paint::alpha(LED_ON, 0.45f), paint::alpha(LED_ON, 0.45f));
         paint::round(f, led, chosen ? 0xFFD8F6FF : 0xFF2A3038, chosen ? LED_ON : 0xFF565D68);
@@ -296,16 +326,23 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
             else if (r > cap - 6) c = paint::mix(c, 0xFF3C424D, 0.5f);
             return held ? paint::mix(c, 0xFF20242C, 0.18f) : c;
         });
-        text("DISP", cx, cy - 5 + (held ? 1.0f : 0.0f), 2, SEAM);
+        text("DISP", cx, cy - (wide ? 5 : 4) + (held ? 1.0f : 0.0f), wide ? 2.0f : 1.5f, SEAM);
     }
 
     // A small blue LCD, where the wide unit has room.
     if (wide) {
-        const Round lcd{304, 232, 216, 40, 8};
+        const Round lcd{362, 232, 166, 40, 8};
         paint::round(f, lcd.grow(3), SEAM, 0xFFE8EBEF);
         paint::round(f, lcd, 0xFF0A1FB0, 0xFF2A55F0);
-        const std::string line = "P" + std::to_string(s.preset + 1) + (s.muted ? "  MUTE" : "  ON AIR");
-        text(line, lcd.x + lcd.w / 2, lcd.y + 12, 3, 0xFFD6E4FF);
+        // The station's number and what the radio does, centred together.
+        const std::string number = station_number(s.preset + 1), line = s.muted ? "MUTE" : "ON AIR";
+        const float digits = static_cast<float>(paint::number_wide(number)) * 2;
+        const float x = std::floor(lcd.x + (lcd.w - digits - 10 - paint::lettering_wide(line, 2.5f)) / 2);
+        paint::number(number, [&](int c, int r) {
+            paint::round(f, {x + static_cast<float>(c) * 2, lcd.y + 12.0f + static_cast<float>(r) * 3, 2, 3, 0},
+                         0xFFD6E4FF, 0xFFD6E4FF);
+        });
+        paint::lettering(f, line, x + digits + 10, lcd.y + 13, 2.5f, 0xFFD6E4FF);
     }
 
     // The gloss: a slanted sheen over the black half.
@@ -391,9 +428,14 @@ void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r,
     // The source label at the left, behind a curve: the preset and a note that hops on the beat.
     const int pane = wide ? 84 : 66;
     const int top = wide ? 82 : 96;   // the height of the label and the text; the analyzer is under it
-    const std::string preset = "P" + std::to_string(s.preset + 1);
-    const int pitch = wide ? 5 : 4;
-    matrix(canvas_, preset, r.x + 8, r.y + 10, pitch, DOT_WHITE, DOT_BLUE);
+    // The station's number; dim while the keys show another bank.
+    const bool here = s.preset / PRESETS == s.bank;
+    const int pitch = wide ? 5 : 4;   // of the note under the number
+    const int across = wide ? 3 : 2, down = wide ? 5 : 4;   // one dot of the number
+    paint::number(station_number(s.preset + 1), [&](int col, int row) {
+        const Argb color = here ? paint::mix(DOT_WHITE, DOT_BLUE, static_cast<float>(row) / 4.0f) : DOT_DEEP;
+        canvas_.fill_rect(r.x + 8 + col * across, r.y + 10 + row * down, across, down - 1, color);
+    });
     const int hop = !s.muted && s.opening < 0.5f ? 3 : 0;
     static const char* const NOTE[6] = {"..##.", "..#.#", "..#..", "..#..", "###..", "###.."};
     for (int row = 0; row < 6; ++row)
@@ -413,6 +455,7 @@ void HeadUnit::draw_display(const State& s, const float* samples, const Rect& r,
     const bool on[3] = {s.muted, s.tuning || s.section.empty(), !s.muted && s.opening < 0.4f};
     for (int i = 0; i < 3; ++i)
         canvas_.text(marks[i], left + i * 60, r.y + 6, on[i] ? DOT_AMBER : LABEL_DIM, TextSize::SMALL);
+    canvas_.text("BANK " + std::to_string(s.bank + 1), left + 180, r.y + 6, DOT_AMBER, TextSize::SMALL);
     const char* const looks[MODES] = {"SPEC", "WAVE", "TUNL"};
     if (wide) text_right(canvas_, looks[s.mode % MODES], right, r.y + 6, DOT_BLUE, TextSize::SMALL);
 
@@ -483,8 +526,10 @@ const uint8_t* HeadUnit::draw(const State& state, const float* samples, double s
     analyze(state.muted ? nullptr : samples, dt);
 
     // The faceplate anew only when something on it changed.
-    const uint32_t shows = (state.pressed & 0x3FFu) | static_cast<uint32_t>(state.preset & 7) << 10 |
-                           (state.muted ? 1u << 13 : 0u) | (state.seed ? 1u << 14 : 0u) | (wide ? 1u << 15 : 0u);
+    const uint32_t shows = (state.pressed & 0x7FFu) | static_cast<uint32_t>(state.preset & 31) << 11 |
+                           static_cast<uint32_t>(state.bank & 7) << 16 | (state.muted ? 1u << 19 : 0u) |
+                           (state.seed ? 1u << 20 : 0u) | (wide ? 1u << 21 : 0u) |
+                           static_cast<uint32_t>(state.stations & 31) << 22;
     if (shows != plateShows_) {
         plateShows_ = shows;
         draw_faceplate(state, wide);

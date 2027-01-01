@@ -175,11 +175,38 @@ try {
   await until('the next display mode', `window.radioMode === 1`, 2000);
   await click('face');                    // the display takes no input
   if (await evaluate('window.radioContext.state') !== 'running') throw new Error('input on the display stopped the audio');
+  // Banks of six: BAND and b change what the keys pick, and the link follows the station tuned.
+  const label = (id) => `document.getElementById('${id}').getAttribute('aria-label')`;
+  const original = `document.getElementById('originals')`;
+  await until('the link of bank 1', `${original}.href.startsWith('https://') && ${original}.textContent.includes('Logic')`);
+  await click('band');
+  await until('bank 2 on the keys', `${label('preset1')} === 'Station 7: Kraftwerk'`, 2000);
+  await until('BAND leaves the station', `document.getElementById('playing').textContent === 'Logic'`, 2000);
+  await press('1');
+  await until('key 1 of bank 2', `document.getElementById('playing').textContent === 'Kraftwerk'`, 5000);
+  await until('the link of the new station', `${original}.href.includes('kraftwerk') &&
+    ${original}.textContent.includes('not this station')`, 2000);
+  await press('b');
+  await until('b: bank 3, no sixth station', `${label('preset1')} === 'Station 13: Torsten Fenslau' &&
+    document.getElementById('preset6').disabled`, 2000);
+  await press('5');
+  await until('a station without a link', `document.getElementById('playing').textContent === 'Capricorn' &&
+    !${original}.hasAttribute('href')`, 5000);
+  await click('next');
+  await until('next wraps to the first station, and its bank', `document.getElementById('playing').textContent === 'Eye Q' &&
+    ${label('preset1')} === 'Station 1: Eye Q'`, 5000);
+  await click('prev');
+  await until('previous wraps to the last', `document.getElementById('playing').textContent === 'Capricorn'`, 5000);
+  await click('next');
   // Space on a focused button toggles once.
   await evaluate(`document.getElementById('disp').focus()`);
   await press(' ');
   await until('space mutes: arms open, bars flat, still running', `window.radioElement.muted && window.radioMode === 1 &&
     window.radioOpening === 1 && window.radioHeard === 0 && window.radioContext.state === 'running'`, 5000);
+  // The banks work on a muted radio too, and leave it muted.
+  await press('b');
+  await until('b while muted: bank 2, still muted',
+    `${label('preset1')} === 'Station 7: Kraftwerk' && window.radioElement.muted`, 2000);
   const muted = await evaluate('window.radioContext.currentTime');
   await until('the clock to go on while muted', `window.radioContext.currentTime > ${muted} + 2`, 10000);
   await background('the muted radio page');

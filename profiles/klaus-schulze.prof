@@ -1,0 +1,230 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A style reference only. No connection with any artist or label. See docs/styles/klaus-schulze.md.
+# Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
+
+name = klaus-schulze
+title = Very long drones, a gliding solo, a late sequence (after Klaus Schulze)
+link = https://music.apple.com/us/playlist/klaus-schulze-essentials/pl.da5da9d05e954fdc84597d47c0913c14
+link_text = Originals by Klaus Schulze (Apple Music), not this station
+bpm = 82 96
+bpm_set = 70 120
+bpm_drift = 2
+modes = minor:45 dorian:35 harmonic-minor:20
+key_moves = 5 7
+break_fill = hats
+fill = seq
+form = intro build drop breakdown
+chords = 0 0 0 0
+chords = 0 0 0 3
+limiter = D0
+
+[section intro]
+units = 4 6
+play = pad bass@1 lead@2
+pad_vol = 60
+lead_vol = 54
+reverb_wet = 90
+delay_wet = 60
+
+[section build]
+units = 4 6
+play = pad bass lead seq@2
+lpf = 10 70
+pad_vol = 54
+lead_vol = 60
+reverb_wet = 80
+delay_wet = 60
+
+[section drop]
+units = 8 12
+play = pad bass lead seq seq2@4
+lpf = 40 C0
+pad_vol = 44
+lead_vol = 70
+reverb_wet = 70
+delay_wet = 70
+
+[section breakdown]
+units = 3 5
+play = pad lead bass seq@1
+lpf = 80 10
+pad_vol = 58
+lead_vol = 60
+reverb_wet = 90
+delay_wet = 70
+
+[part bass]
+pattern = x...............
+low = 28
+vol = 48
+
+[part seq]
+low = 40
+vol = 44
+degrees = 0 0 0 7 0 3
+density = 95
+accent = 15
+mutate = 1
+rates = 1
+lengths = 24
+evolve = on
+gate = 1
+
+[part seq2]
+low = 64
+vol = 22
+delay = 60
+degrees = 0 4 7 9
+density = 40
+accent = 10
+mutate = 1
+rates = 3
+lengths = 16
+evolve = on
+follow = key
+
+[part pad]
+low = 48
+kind = triad
+follow = key
+
+[part lead]
+low = 55
+delay = 60
+style = walk
+strong = 35
+weak = 3
+grid = 4
+
+[inst kick]
+type = SAMPLE
+sample = Kicks/bd_fat.flac
+volume = 60
+reverb = 40
+low_cut = 30
+
+[inst clap]
+type = SAMPLE
+sample = Claps/clap_solo.wav
+volume = 30
+reverb = 80
+low_cut = 200
+
+[inst hat]
+type = SAMPLE
+sample = Hats/hat_cab.flac
+volume = 20
+reverb = 40
+low_cut = 2000
+
+[inst openhat]
+type = SAMPLE
+sample = Hats/drum_cymbal_pedal.flac
+volume = 20
+reverb = 40
+low_cut = 2000
+
+[inst riser]
+type = MACRO
+model = NOIS
+timbre = 128
+color = 128
+hold = 24
+decay = 90
+volume = 30
+reverb = 60
+low_cut = 200
+
+[inst crash]
+type = SAMPLE
+sample = Cymbals/drum_cymbal_soft.flac
+volume = 30
+reverb = 70
+low_cut = 200
+
+[inst bass]
+type = POLY
+volume = 80
+reverb = 50
+SWITCH = 10
+CUTOFF = 30
+ATK = 90
+SUS = FF
+REL = 7C
+low_cut = 35
+
+[inst seq]
+type = MONO
+volume = C0
+delay = 50
+reverb = 50
+OSC = C8
+CUTOFF = 40
+RESO = 58
+ENV = 50
+DECAY = 30
+SUSTN = 00
+RELSE = 20
+low_cut = 100
+
+[inst pad]
+type = POLY
+volume = 40
+reverb = 90
+chorus = 90
+SWITCH = 16
+PWM = 50
+SUB = 20
+CUTOFF = 60
+ATK = A8
+SUS = FF
+REL = 7F
+RATE = 18
+DELAY = 60
+LFODCO = 10
+low_cut = 160
+
+[inst lead]
+type = MONO
+volume = 68
+delay = 70
+reverb = 80
+OSC = E8
+CUTOFF = 58
+RESO = 50
+ENV = 20
+ATTACK = 48
+DECAY = 90
+SUSTN = D0
+RELSE = 80
+PORTA = 68
+low_cut = 180
+
+[inst stab]
+type = POLY
+volume = 30
+SWITCH = 10
+low_cut = 150
+
+[vary]
+seq.CUTOFF = 30 60
+lead.CUTOFF = 40 78
+pad.CUTOFF = 48 80
+
+[effects]
+reverb_algo = 1
+reverb_size = F0
+reverb_decay = C8 E0
+reverb_damp = 60
+delay_time = 11
+delay_feedback = 60 88
+delay_tone = 70
+delay_reverb = 80
+delay_pong = on
+chorus_mode = 2
+chorus_wet = 80
+reverb_low_cut = 160
+reverb_high_cut = 5000
+delay_low_cut = 300
+delay_high_cut = 4500
+reverb_pre = 40
