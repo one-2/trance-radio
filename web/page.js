@@ -24,7 +24,7 @@ worker.onmessage = ({ data }) => {
   list.disabled = false;
 };
 $('profile').onchange = () => {
-  if (player) worker.postMessage({ type: 'profile', profile: Number($('profile').value) });
+  player?.tune(Number($('profile').value));
 };
 
 // Stop pauses the audio; Play goes on from there.

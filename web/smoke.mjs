@@ -109,8 +109,8 @@ try {
   await until('the second bar', `!document.getElementById('section').textContent.includes('bar 1/8')`, 20000);
   // Switch while playing: the new style starts at the next 8-bar unit, and the sound goes on.
   await evaluate(`(() => { const l = document.getElementById('profile');
-    l.selectedIndex = [...l.options].findIndex((o) => o.text === 'Harthouse style'); l.onchange(); })()`);
-  await until('the new profile', `document.getElementById('playing').textContent === 'Harthouse style'`, 60000);
+    l.selectedIndex = [...l.options].findIndex((o) => o.text === 'Harthouse'); l.onchange(); })()`);
+  await until('the new profile', `document.getElementById('playing').textContent === 'Harthouse'`, 5000);
   await evaluate('window.radioPeak = 0');
   await until('sound after the switch', `window.radioPeak > 0.01`);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));

@@ -14,7 +14,8 @@ function createPlayer(worker, { hold = false, onPlay, onPause }) {
   const out = context.createGain();
   const held = [];                     // chunks not scheduled yet
   let due = [];                        // { time, state } or { time, picture }, oldest first
-  let ready = false, pending = 0, next = 0, wanted = false;
+  let ready = false, pending = 0, next = 0, wanted = false, tune = 0;
+  const sources = new Set();           // scheduled and not ended
   const hidden = () => document.visibilityState === 'hidden';
   const ahead = () => Math.max(next - context.currentTime, 0) + held.length * DUR;
 
@@ -60,7 +61,8 @@ function createPlayer(worker, { hold = false, onPlay, onPause }) {
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(out);
-    source.onended = pump;
+    source.onended = () => { sources.delete(source); pump(); };
+    sources.add(source);
     source.start(next);
     for (const frame of at) beats.push({ time: next + frame / RATE, bpm: state.bpm });
     due.push({ time: next, state });
@@ -112,10 +114,22 @@ function createPlayer(worker, { hold = false, onPlay, onPause }) {
       if (data.type === 'ready') ready = true;
       else {
         pending--;
+        if (data.tune !== tune) return pump();   // the station before
         if (hidden()) data.screens = [];
         release();
         if (hold) held.push(data); else schedule(data);
       }
+      pump();
+    },
+    // Another station, at once: everything scheduled or held goes.
+    tune(profile) {
+      worker.postMessage({ type: 'tune', profile, tune: ++tune });
+      for (const source of sources) { source.onended = null; source.stop(); }
+      sources.clear();
+      held.length = 0;
+      due = [];
+      beats.length = 0;
+      next = 0;
       pump();
     },
     // While held: drops up to `count` buffers and returns the last one.

@@ -27,7 +27,7 @@ int main() {
     CHECK(near(c.opening(100128 + 199 * 20000), 0.0f));
     CHECK(near(c.opening(100128 + 150 * 20000 + 10000), 1.0f));
     CHECK(c.opening(100128) == 1.0f);             // older than the ring
-    CHECK(radio::station_title("eye-q") == "Eye Q style");
+    CHECK(radio::station_title("eye-q") == "Eye Q");
     CHECK(radio::station_title("new-one") == "new-one");
     std::printf("%s\n", failures ? "FAILED" : "ok");
     return failures ? 1 : 0;

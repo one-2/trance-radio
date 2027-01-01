@@ -12,10 +12,11 @@
 
 NATIVE(jobjectArray, stations)(JNIEnv* env, jobject) {
     const auto& all = radio::profiles();
-    jobjectArray out = env->NewObjectArray(static_cast<jsize>(all.size()), env->FindClass("java/lang/String"), nullptr);
-    for (size_t i = 0; i < all.size(); ++i) {
+    const jsize count = static_cast<jsize>(all.size()) - radio::FIRST_STATION;
+    jobjectArray out = env->NewObjectArray(count, env->FindClass("java/lang/String"), nullptr);
+    for (size_t i = radio::FIRST_STATION; i < all.size(); ++i) {
         jstring title = env->NewStringUTF(radio::station_title(all[i].name).c_str());
-        env->SetObjectArrayElement(out, static_cast<jsize>(i), title);
+        env->SetObjectArrayElement(out, static_cast<jsize>(i) - radio::FIRST_STATION, title);
         env->DeleteLocalRef(title);
     }
     return out;
@@ -29,9 +30,9 @@ NATIVE(jlong, create)(JNIEnv* env, jobject, jlong seed, jint station, jstring ca
     try {
         std::string error;
         if (!radio::check_profiles(error)) return 0;
-        const int count = static_cast<int>(radio::profiles().size());
+        const int count = static_cast<int>(radio::profiles().size()) - radio::FIRST_STATION;
         return reinterpret_cast<jlong>(new app::Session(static_cast<uint64_t>(seed),
-                                                        station >= 0 && station < count ? station : 0));
+                                                        (station >= 0 && station < count ? station : 0) + radio::FIRST_STATION));
     } catch (const std::exception&) {
         return 0;
     }
@@ -43,10 +44,6 @@ NATIVE(void, render)(JNIEnv* env, jobject, jlong session, jfloatArray out) {
     if (env->GetArrayLength(out) < app::CHUNK * 2) return;
     reinterpret_cast<app::Session*>(session)->render(audio);
     env->SetFloatArrayRegion(out, 0, app::CHUNK * 2, audio);
-}
-
-NATIVE(void, setStation)(JNIEnv*, jobject, jlong session, jint station) {
-    reinterpret_cast<app::Session*>(session)->set_station(station);
 }
 
 NATIVE(void, destroy)(JNIEnv*, jobject, jlong session) { delete reinterpret_cast<app::Session*>(session); }

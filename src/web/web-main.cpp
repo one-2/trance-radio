@@ -36,12 +36,13 @@ void draw_screen(int at) {
 }  // namespace
 
 extern "C" {
-EMSCRIPTEN_KEEPALIVE int radio_start(unsigned seed, int profile) {
+EMSCRIPTEN_KEEPALIVE int radio_start(unsigned seed, int station) {
     std::string error;
-    const bool known = profile >= 0 && profile < static_cast<int>(radio::profiles().size());
+    const int profile = station + radio::FIRST_STATION;
+    const bool known = station >= 0 && profile < static_cast<int>(radio::profiles().size());
     if (!radio::check_profiles(error)) return 0;
     g_screen.reset();
-    g_radio = std::make_unique<radio::Radio>(seed, "/", known ? profile : 0);
+    g_radio = std::make_unique<radio::Radio>(seed, "/", known ? profile : radio::FIRST_STATION);
     g_clock = radio::BeatClock();
     g_rendered = 0;
     return FRAMES;
@@ -73,13 +74,10 @@ EMSCRIPTEN_KEEPALIVE const char* radio_state() {
 EMSCRIPTEN_KEEPALIVE const char* radio_profiles() {
     static std::string names;
     names.clear();
-    for (const radio::Profile& p : radio::profiles()) names += p.name + "\t" + radio::station_title(p.name) + "\n";
-    return names.c_str();
-}
-EMSCRIPTEN_KEEPALIVE void radio_set_profile(int profile) {
     const auto& all = radio::profiles();
-    if (!g_radio || profile < 0 || profile >= static_cast<int>(all.size())) return;
-    g_radio->command("{\"cmd\":\"set_profile\",\"name\":\"" + all[static_cast<size_t>(profile)].name + "\"}");
+    for (size_t i = radio::FIRST_STATION; i < all.size(); ++i)
+        names += all[i].name + "\t" + radio::station_title(all[i].name) + "\n";
+    return names.c_str();
 }
 }
 

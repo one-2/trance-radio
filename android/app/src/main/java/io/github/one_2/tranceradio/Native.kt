@@ -14,7 +14,6 @@ object Native {
     external fun stations(): Array<String>
     external fun create(seed: Long, station: Int, cache: String): Long
     external fun render(session: Long, out: FloatArray)
-    external fun setStation(session: Long, station: Int)
     external fun destroy(session: Long)
 
     /** How far apart the cymbals are at this frame: 0 = they meet, 1 = open. */
