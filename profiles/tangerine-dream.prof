@@ -19,7 +19,7 @@ chords = 0 0 3 0
 chords = 0 0 6 6
 chords = 0 5 0 6
 
-limiter = E0
+limiter = FF
 [section intro]
 units = 2 3
 play = pad bass lead@1 seq@last
@@ -58,11 +58,11 @@ delay_wet = 90
 [part bass]
 pattern = x...............
 low = 33
-vol = 38
+vol = 50
 
 [part seq]
 low = 45
-vol = 58
+vol = 52
 degrees = 0 0 7 4 2 0 9 6
 density = 88
 accent = 18
@@ -152,11 +152,11 @@ low_cut = 200
 
 [inst bass]
 type = POLY
-volume = 90
+volume = D0
 reverb = 60
 SWITCH = 10
 SUB = 00
-CUTOFF = 38
+CUTOFF = 58
 ATK = 50
 SUS = FF
 REL = 60
@@ -164,7 +164,7 @@ low_cut = 35
 
 [inst seq]
 type = MONO
-volume = FF
+volume = C8
 delay = 70
 reverb = 38
 OSC = C0
@@ -176,10 +176,11 @@ SUSTN = 00
 RELSE = 28
 pan = 60
 low_cut = 150
+ATTACK = 14
 
 [inst pad]
 type = POLY
-volume = 2C
+volume = 58
 reverb = 50
 chorus = 50
 SWITCH = 10
@@ -199,7 +200,7 @@ bell = 3500 -5
 
 [inst lead]
 type = MONO
-volume = 6F
+volume = C8
 delay = 80
 reverb = 70
 OSC = F0
@@ -230,7 +231,7 @@ low_cut = 60
 
 [vary]
 seq.CUTOFF = 48 78
-seq.RESO = 48 90
+seq.RESO = 48 6C
 stab.CUTOFF = 30 58
 pad.CUTOFF = 60 98
 
