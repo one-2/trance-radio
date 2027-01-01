@@ -135,7 +135,7 @@ try {
   await until('sound', `window.radioPeak > 0.01`);
   await until('the state on the page', `document.getElementById('bpm').textContent >= 130 &&
     document.getElementById('seed').textContent === '7' && document.getElementById('key').textContent !== '-' &&
-    /^(intro|build|drop|breakdown) [0-9]+\/[0-9]+, bar [1-8]\/8$/.test(document.getElementById('section').textContent)`);
+    /^(intro|build|drop|breakdown) [0-9]+\\/[0-9]+, bar [1-8]\\/8$/.test(document.getElementById('section').textContent)`);
   await until('the cymbals to meet', `window.radioOpening < 0.3`);
   await until('the cymbals to part', `window.radioOpening > 0.8`);
   const firstBar = await evaluate(`document.getElementById('section').textContent`);
