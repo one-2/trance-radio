@@ -3,10 +3,10 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = oliver-lieb
-title = Deep driving trance with dense percussion (after Oliver Lieb)
-link = https://open.spotify.com/artist/2dqtBtTSq5NdsycqQlKvVN
-link_text = Originals by Oliver Lieb (artist page, Spotify), not this station
-bpm = 134 140
+title = Layered tuned percussion over a very deep bass, little melody (after Oliver Lieb)
+link = https://oliverlieb.bandcamp.com/album/rendezvous-in-outer-space-lp-remastered
+link_text = Rendezvous in Outer Space by L.S.G. (Bandcamp), not this station
+bpm = 133 139
 bpm_set = 128 146
 bpm_drift = 1
 modes = phrygian:60 minor:40
@@ -14,73 +14,69 @@ key_moves = 1 5 7
 break_fill = hats
 form = intro build drop breakdown drop
 chords = 0 0 0 0
-chords = 0 0 1 0
-chords = 0 0 0 6
-limiter = 50
+chords = 0 0 0 0
+chords = 0 0 0 1
+limiter = 08
 
 [section intro]
 units = 2 3
-play = kick hats stab bass@1
-reverb_wet = 50
+play = kick hats seq2@1
 
 [section build]
-units = 2 3
-play = kick clap hats stab bass seq@1 pad@2
-lpf = 20 90
-riser = on
-pad_vol = 30
+units = 3 4
+play = kick hats clap@1 bass seq@1 seq2@2
+lpf = 10 60
 
 [section drop]
-units = 5 7
-play = kick clap hats stab bass seq pad@2 lead@3
+units = 6 9
+play = kick clap hats bass seq seq2 pad@3 lead@e80
 lpf = 40 C0
-crash = on
 open_hats = on
-pad_vol = 34
+pad_vol = 30
 lead_vol = 40
+reverb_wet = 30
+delay_wet = 50
 
 [section breakdown]
-units = 2 2
-play = pad hats stab seq lead
+units = 2 3
+play = pad bass seq2 hats@1
+pad_vol = 50
 pad_hold = on
-pad_vol = 58
-lead_vol = 50
-lpf = 80 20
-reverb_wet = 80
-delay_wet = 70
+reverb_wet = 70
+delay_wet = 80
 
 [part kick]
 pattern = x...x...x...x...
+pattern = x...x...x...x.x.
 vol = 78
 
 [part clap]
-pattern = ...x..o...x..o..
-pattern = ..o....x..o..x..
+pattern = ....x.......x...
+pattern = .......x....x..o
 vol = 48
 
 [part hats]
-pattern = xxXxxxXxxxXxxxXx
-pattern = x.xxX.xxx.xxX.xo
-vol = 38
-ghost = 40
+pattern = xxo.xxo.xxo.xxox
+pattern = x.oxx.oxx.oxx.ox
+vol = 44
+ghost = 50
 
 [part bass]
-pattern = -.xx.x.x-.xx.x.x
-pattern = -.x..x.x-.x..xx.
-low = 33
+pattern = ..x...x...x...x.
+pattern = ..x..x....x..x..
+pattern = ..xx..x...xx..x.
+low = 26
 vol = 70
-jump = 20
 
 [part seq]
-low = 45
-vol = 28
-delay = 40
-degrees = 0 0 1 0 4
-density = 45
+low = 52
+vol = 2C
+degrees = 0 0 1 0 7
+density = 35
 accent = 30
 mutate = 1
 rates = 1
-lengths = 12 16
+lengths = 16
 evolve = on
 gate = 1
 
@@ -90,27 +86,12 @@ kind = sus2
 follow = key
 
 [part lead]
-low = 67
-delay = 80
-style = loop
-degrees = 0 1 4 0
-lengths = 16 24
-rates = 4
-density = 35
-accent = 10
-mutate = 1
-evolve = on
-gate = 2
-follow = key
-
-[part stab]
-low = 43
-vol = 58
-every = 1
-chord = off
-pattern = ..x..x....x..x.x
-pattern = x..x..x...x.x...
-pattern = .x...x.xx....x..
+low = 60
+delay = 70
+style = walk
+strong = 30
+weak = 0
+grid = 4
 
 [inst kick]
 type = SAMPLE
@@ -216,13 +197,14 @@ low_cut = 300
 type = MACRO
 model = DRUM
 timbre = 90
-color = 40
-hold = 0
-decay = 50
+color = 70
+hold = 4
+decay = 44
 volume = 74
-reverb = 38
-low_cut = 120
-pan = A8
+reverb = 18
+delay = 20
+pan = 98
+low_cut = 90
 
 [vary]
 seq.CUTOFF = 28 60
@@ -245,3 +227,15 @@ reverb_high_cut = 6000
 delay_low_cut = 300
 delay_high_cut = 4500
 reverb_pre = 10
+
+[part seq2]
+low = 43
+vol = 44
+degrees = 0 0 7 4 3
+density = 55
+accent = 35
+mutate = 1
+rates = 1
+lengths = 12 14 16
+evolve = on
+gate = 1
