@@ -93,7 +93,7 @@ inline float opening(int64_t heard) {
 inline std::string title(int station) {
     const auto& all = radio::profiles();
     const size_t at = static_cast<size_t>(station + radio::FIRST_STATION);
-    return at < all.size() ? radio::station_title(all[at].name) : "Trance Radio";
+    return at < all.size() ? radio::station_title(all[at].name) : "Headgun";
 }
 
 // The head unit's picture for the frame that is heard now; `heard` < 0 while nothing plays. `station`,
