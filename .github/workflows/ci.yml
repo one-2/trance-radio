@@ -16,7 +16,7 @@ jobs:
   native:
     name: Player, tests, 2 h render, MCP, switching
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,7 +51,7 @@ jobs:
           cmake --build build --target test-screen -j"$(nproc)"
           ./build/test-screen
       - name: Join a station in the middle, and no cut notes
-        timeout-minutes: 8
+        timeout-minutes: 20   # 17 stations
         run: |
           cmake --build build --target test-radio -j"$(nproc)"
           ./build/test-radio

@@ -21,10 +21,11 @@ limiter = 60
 
 [section intro]
 units = 2 3
-play = seq pad@1
-lpf = 30 60
+play = seq pad
+lpf = 50 80
 reverb_wet = 60
 delay_wet = 80
+pad_vol = 58
 
 [section build]
 units = 2 4

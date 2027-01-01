@@ -53,7 +53,7 @@ The owner's demo style: hypnotic, minimal, repetitive, but progressive. No chipt
 | The lead is a figure of 1 or 2 bars, not a melody | `style = loop` |
 | Figures change by 1 or 2 notes in 8 bars | `evolve = on`, `mutate = 1` |
 | A section grows by its filter and by parts that enter | `lpf`, `@N` |
-| Drums are CC0 samples (`sounds/`), not synthesised | `type = SAMPLE` |
+| Drums are CC0 samples (`sounds/`), not synthesised. `kraftwerk` and `john-tejada` synthesise some, for a drum-machine sound | `type = SAMPLE` |
 | No square or pulse voice for a lead or a sequence | `[inst lead]`, `[inst seq]` |
 | Each part has its place: EQ, pan, filtered reverb and delay, bass between the kicks | `low_cut`, `pan`, `*_cut` |
 

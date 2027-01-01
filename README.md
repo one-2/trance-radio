@@ -43,7 +43,7 @@ A profile selects the whole style: `radio` (default), `eye-q`, `harthouse`, `log
 
 **The radio has no connection with any artist or record label named in a profile.** A name says which
 style the profile refers to. All notes are generated. No melody, riff or song is copied. The drums
-are CC0 samples (`sounds/README.md`); `tdj` synthesises its drums.
+are CC0 samples (`sounds/README.md`); `tdj` and `kraftwerk` synthesise their drums, `john-tejada` its kick and snare.
 
 ## Listen
 
