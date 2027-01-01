@@ -17,7 +17,7 @@ chords = 0 0 0 0
 chords = 0 0 5 5
 chords = 0 0 6 6
 chords = 0 3 5 6
-limiter = 3F
+limiter = 7C
 
 [section intro]
 units = 3 4
@@ -35,15 +35,15 @@ play = kick clap hats bass seq seq2 pad@2 lead@2
 lpf = 60 E0
 crash = on
 open_hats = on
-pad_vol = 34
-lead_vol = 54
+pad_vol = 08
+lead_vol = 7F
 
 [section breakdown]
 units = 3 4
 play = pad lead bass@last
 pad_hold = on
-pad_vol = 60
-lead_vol = 74
+pad_vol = 30
+lead_vol = 68
 reverb_wet = 90
 delay_wet = 90
 
@@ -54,7 +54,7 @@ vol = 7C
 [part clap]
 pattern = ....x.......x...
 pattern = ....x.......x.o.
-vol = 60
+vol = 7F
 
 [part hats]
 pattern = ..o...o...o...o.
@@ -98,21 +98,21 @@ gate = 0
 [inst kick]
 type = SAMPLE
 sample = Kicks/bd_haus.flac
-volume = D0
+volume = 83
 reverb = 00
 low_cut = 30
 
 [inst clap]
 type = SAMPLE
 sample = Claps/clap_solo.wav
-volume = 60
+volume = FF
 reverb = 60
 low_cut = 200
 
 [inst hat]
 type = SAMPLE
 sample = Hats/drum_cymbal_closed.flac
-volume = 3C
+volume = A9
 reverb = 20
 low_cut = 2000
 pan = A0
@@ -120,7 +120,7 @@ pan = A0
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_pedal.flac
-volume = 38
+volume = 9E
 reverb = 20
 low_cut = 2000
 pan = A0
@@ -145,15 +145,16 @@ low_cut = 200
 
 [inst bass]
 type = MONO
-volume = F0
+volume = FE
 OSC = B0
 SUB = 00
-CUTOFF = 48
+CUTOFF = 5C
 RESO = 18
 ENV = 30
 DECAY = 60
 SUSTN = 80
 low_cut = 35
+bell = 90 5
 
 [inst seq]
 type = MONO
@@ -173,9 +174,9 @@ low_cut = 120
 
 [inst pad]
 type = POLY
-volume = 40
-reverb = 70
-chorus = A0
+volume = 12
+reverb = 50
+chorus = 60
 SWITCH = 14
 PWM = 70
 SUB = 20
@@ -191,8 +192,8 @@ model = PLUK
 timbre = 90
 color = 90
 hold = 120
-decay = 150
-volume = A8
+decay = 230
+volume = FE
 reverb = 70
 delay = 70
 low_cut = 200

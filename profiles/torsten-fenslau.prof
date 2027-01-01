@@ -15,7 +15,7 @@ form = intro drop breakdown build drop
 chords = 0 0 0 0
 chords = 0 0 5 6
 chords = 0 0 3 3
-limiter = 30
+limiter = 60
 
 [section intro]
 units = 1 2
@@ -31,7 +31,7 @@ units = 4 5
 play = kick clap hats bass stab pad@2 lead@2
 crash = on
 open_hats = on
-pad_vol = 30
+pad_vol = 18
 lead_vol = 44
 reverb_wet = 38
 delay_wet = 38
@@ -126,7 +126,7 @@ model = NOIS
 timbre = 128
 color = 128
 hold = 24
-decay = 90
+decay = 60
 volume = 30
 reverb = 60
 low_cut = 200
@@ -160,7 +160,7 @@ low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 38
+volume = 28
 reverb = 50
 chorus = 50
 SWITCH = 10

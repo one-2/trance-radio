@@ -17,7 +17,7 @@ chords = 0 0 0 0
 chords = 0 0 3 3
 chords = 0 5 3 4
 chords = 0 0 5 6
-limiter = BA
+limiter = FF
 
 [section intro]
 units = 2 3
@@ -34,7 +34,7 @@ play = kick clap hats bass seq lead pad@2
 lpf = 70 C0
 open_hats = on
 pad_vol = 30
-lead_vol = 60
+lead_vol = 6C
 reverb_wet = 28
 delay_wet = 40
 
@@ -42,7 +42,7 @@ delay_wet = 40
 units = 2 2
 play = bass pad lead hats
 pad_vol = 44
-lead_vol = 64
+lead_vol = 24
 reverb_wet = 38
 delay_wet = 50
 
@@ -111,9 +111,9 @@ type = MACRO
 model = KICK
 timbre = 120
 color = 60
-hold = 14
+hold = 20
 decay = 40
-volume = D4
+volume = FC
 reverb = 00
 
 [inst clap]
@@ -123,14 +123,14 @@ timbre = 80
 color = 200
 hold = 0
 decay = 28
-volume = 64
+volume = 97
 reverb = 18
 low_cut = 250
 
 [inst hat]
 type = SAMPLE
 sample = Hats/drum_cymbal_closed.flac
-volume = 40
+volume = 81
 reverb = 00
 low_cut = 3000
 pan = A8
@@ -138,7 +138,7 @@ pan = A8
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_open.flac
-volume = 34
+volume = 69
 reverb = 00
 low_cut = 2500
 hold = 8
@@ -165,12 +165,12 @@ low_cut = 200
 
 [inst bass]
 type = POLY
-volume = B0
+volume = DE
 SWITCH = 10
-SUB = 40
+SUB = 00
 CUTOFF = 50
 RESO = 30
-ENV = 60
+ENV = 98
 ATK = 00
 DEC = 28
 SUS = 40
@@ -179,7 +179,7 @@ low_cut = 40
 
 [inst seq]
 type = MONO
-volume = 70
+volume = E5
 delay = 30
 reverb = 20
 OSC = E0
@@ -205,7 +205,7 @@ low_cut = 250
 
 [inst lead]
 type = POLY
-volume = 60
+volume = E6
 delay = 30
 reverb = 30
 chorus = 30

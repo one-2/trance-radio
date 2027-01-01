@@ -30,7 +30,7 @@ play = kick hats bass seq clap@1
 [section drop]
 units = 4 5
 play = kick clap hats bass seq lead@1 seq2@2
-lead_vol = 6C
+lead_vol = 74
 reverb_wet = 20
 delay_wet = 28
 
@@ -38,9 +38,9 @@ delay_wet = 28
 units = 1 2
 play = seq lead pad hats
 pad_vol = 40
-lead_vol = 6C
+lead_vol = 58
 reverb_wet = 30
-delay_wet = 38
+delay_wet = 60
 
 [part kick]
 pattern = x.......x.x.....
@@ -56,14 +56,14 @@ vol = 60
 [part hats]
 pattern = x.x.x.x.x.x.x.x.
 pattern = x.xxx.x.x.xxx.x.
-vol = 38
+vol = 3F
 
 [part bass]
 pattern = x.-.x.-.x.-.x.-.
 pattern = x.-.x.o.-.x.o.-.
 pattern = x.x.-.x.x.x.-.o.
 low = 33
-vol = 60
+vol = 62
 
 [part seq]
 low = 55
@@ -108,9 +108,9 @@ type = MACRO
 model = KICK
 timbre = 90
 color = 70
-hold = 10
-decay = 34
-volume = D8
+hold = 22
+decay = 44
+volume = 99
 reverb = 00
 
 [inst clap]
@@ -120,7 +120,7 @@ timbre = 110
 color = 120
 hold = 0
 decay = 30
-volume = 70
+volume = 47
 reverb = 18
 low_cut = 200
 
@@ -131,7 +131,7 @@ timbre = 150
 color = 160
 hold = 0
 decay = 16
-volume = 48
+volume = FF
 reverb = 00
 low_cut = 2000
 
@@ -142,7 +142,7 @@ timbre = 150
 color = 160
 hold = 6
 decay = 40
-volume = 40
+volume = CA
 reverb = 00
 low_cut = 2000
 
@@ -166,19 +166,19 @@ low_cut = 200
 
 [inst bass]
 type = MONO
-volume = D8
+volume = FF
 OSC = C0
 SUB = 00
 CUTOFF = 48
 RESO = 40
 ENV = 50
 DECAY = 28
-SUSTN = 40
-low_cut = 40
+SUSTN = 60
+low_cut = 50
 
 [inst seq]
 type = MONO
-volume = 90
+volume = DF
 reverb = 10
 OSC = F0
 CUTOFF = 60
@@ -188,6 +188,7 @@ DECAY = 28
 SUSTN = 00
 pan = 58
 low_cut = 150
+ATTACK = 20
 
 [inst pad]
 type = POLY
@@ -206,15 +207,15 @@ type = MACRO
 model = VOWL
 timbre = 100
 color = 150
-hold = 60
+hold = 130
 decay = 60
-volume = 60
+volume = CB
 reverb = 28
-low_cut = 200
+low_cut = 260
 
 [inst stab]
 type = POLY
-volume = 40
+volume = A1
 SWITCH = 10
 low_cut = 150
 

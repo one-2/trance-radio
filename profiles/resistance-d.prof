@@ -16,7 +16,7 @@ chords = 0 5 6 0
 chords = 0 0 5 6
 chords = 0 3 5 4
 chords = 0 5 3 4
-limiter = 10
+limiter = 23
 
 [section intro]
 units = 3 4
@@ -55,7 +55,7 @@ vol = 7C
 
 [part clap]
 pattern = ....x.......x...
-vol = 60
+vol = 7F
 
 [part hats]
 pattern = xxoxxxoxxxoxxxox
@@ -65,7 +65,7 @@ vol = 40
 pattern = .xxx.xxx.xxx.xxx
 pattern = .xxx.xxx.xxx.xxo
 low = 31
-vol = 58
+vol = 67
 
 [part seq]
 low = 55
@@ -109,14 +109,14 @@ low_cut = 30
 [inst clap]
 type = SAMPLE
 sample = Claps/clap_group.wav
-volume = 80
+volume = FF
 reverb = 20
 low_cut = 200
 
 [inst hat]
 type = SAMPLE
 sample = Hats/drum_cymbal_closed.flac
-volume = 54
+volume = 95
 reverb = 00
 low_cut = 2500
 pan = A0
@@ -124,7 +124,7 @@ pan = A0
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_open.flac
-volume = 50
+volume = 8E
 reverb = 00
 low_cut = 2000
 hold = 10
@@ -151,14 +151,15 @@ low_cut = 200
 
 [inst bass]
 type = MONO
-volume = E8
-CUTOFF = 48
+volume = FF
+CUTOFF = 60
 RESO = 20
 ENV = 30
 DECAY = 30
 SUB = 00
 SUSTN = 80
 low_cut = 40
+bell = 90 6
 
 [inst seq]
 type = ACID
@@ -186,7 +187,7 @@ low_cut = 250
 
 [inst lead]
 type = POLY
-volume = 58
+volume = 9C
 reverb = 90
 delay = 30
 chorus = A0

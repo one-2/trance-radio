@@ -14,7 +14,7 @@ form = intro build drop breakdown build drop
 chords = 0 0 0 0
 chords = 0 0 0 0
 chords = 0 0 0 5
-limiter = 80
+limiter = FF
 link = https://randsrecords.bandcamp.com/track/20hz
 link_text = 20 Hz by Capricorn (Bandcamp), not this station
 
@@ -39,8 +39,8 @@ reverb_wet = 60
 [section breakdown]
 units = 2 3
 play = lead pad clap@last
-pad_vol = 30
-lead_vol = 70
+pad_vol = 50
+lead_vol = 7F
 pad_hold = on
 roll = on
 reverb_wet = A0
@@ -119,7 +119,7 @@ low_cut = 200
 [inst hat]
 type = SAMPLE
 sample = Hats/hat_cab.flac
-volume = 48
+volume = B5
 reverb = 00
 low_cut = 2000
 pan = A0
@@ -127,7 +127,7 @@ pan = A0
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_open.flac
-volume = 38
+volume = 8D
 reverb = 00
 low_cut = 2000
 hold = 8
@@ -154,7 +154,7 @@ low_cut = 200
 
 [inst bass]
 type = FM
-volume = F0
+volume = 87
 reverb = 00
 delay = 00
 mod_ratio = 100
