@@ -22,7 +22,7 @@ chords = 0 5 0 4M
 chords = 0 0 3 4M
 chords = 0 0 0 0
 
-limiter = E6
+limiter = FF
 [section intro]
 units = 2 3
 play = pad kick@1 hats@1 seq@1 bass@2
@@ -59,11 +59,11 @@ delay_wet = 80
 
 [part kick]
 pattern = x...x...x...x...
-vol = 6C
+vol = 76
 
 [part clap]
 pattern = ....x.......x...
-vol = 48
+vol = 78
 
 [part hats]
 pattern = ..x...x...x...x.
@@ -76,7 +76,7 @@ pattern = -.x.-.x.-.x.-.x.
 pattern = -.x.-.x.-.5.-.x.
 pattern = -..x-.x.-..x-.x.
 low = 33
-vol = 72
+vol = 78
 
 [part seq]
 low = 48
@@ -109,21 +109,21 @@ follow = key
 [inst kick]
 type = SAMPLE
 sample = Kicks/bd_fat.flac
-volume = C8
+volume = D8
 reverb = 00
 low_cut = 30
 
 [inst clap]
 type = SAMPLE
 sample = Claps/clap_solo.wav
-volume = 60
+volume = E8
 reverb = 60
 low_cut = 200
 
 [inst hat]
 type = SAMPLE
 sample = Hats/hat_cab.flac
-volume = 40
+volume = 48
 reverb = 20
 pan = A0
 low_cut = 2000
@@ -131,7 +131,7 @@ low_cut = 2000
 [inst openhat]
 type = SAMPLE
 sample = Hats/drum_cymbal_pedal.flac
-volume = 3C
+volume = 44
 reverb = 20
 pan = A0
 low_cut = 2000
@@ -156,7 +156,7 @@ low_cut = 200
 
 [inst bass]
 type = MONO
-volume = 90
+volume = A4
 CUTOFF = 50
 RESO = 28
 ENV = 40
@@ -166,7 +166,7 @@ low_cut = 35
 
 [inst seq]
 type = ACID
-volume = 60
+volume = 6C
 delay = 60
 reverb = 40
 WAVE = 00
@@ -177,7 +177,7 @@ low_cut = 150
 
 [inst pad]
 type = POLY
-volume = 16
+volume = 18
 reverb = 20
 chorus = 22
 SWITCH = 24
@@ -198,7 +198,7 @@ bell = 3500 -5
 
 [inst lead]
 type = FM
-volume = C8
+volume = E0
 delay = 60
 reverb = 50
 mod_ratio = 350
