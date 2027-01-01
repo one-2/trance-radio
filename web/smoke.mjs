@@ -53,7 +53,8 @@ async function press(key) {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key === ' ' || /^\d$/.test(key) ? key : undefined });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key });
 }
-// A phone held upright and desktop windows: no scrolling, buttons of 44 px or more, the monkey's feet on the unit.
+// A phone held upright and desktop windows: no scrolling, buttons of 44 px or more, the monkey's feet on the unit,
+// and each button on top at its middle (the knob too).
 async function fits(width, height) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await until(`fits ${width}x${height}`, `(() => {
@@ -62,7 +63,8 @@ async function fits(width, height) {
     return innerWidth === ${width} && d.scrollWidth <= ${width} && d.scrollHeight <= ${height} &&
       [...document.querySelectorAll('button')].every((b) => {
         const r = b.getBoundingClientRect();
-        return r.width >= 43.9 && r.height >= 43.9 && r.left >= 0 && r.right <= ${width} && r.bottom <= ${height};
+        return r.width >= 43.9 && r.height >= 43.9 && r.left >= 0 && r.right <= ${width} && r.bottom <= ${height} &&
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b;
       }) && monkey.top >= 0 && Math.abs(monkey.top + monkey.height * 496.5 / 512 - unit.top) < 2; })()`, 5000);
 }
 async function until(what, expression, ms = 60000) {
@@ -122,6 +124,7 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
+  await until('the page title', `document.title === 'Headgun'`);
   await until('the six presets', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
   await until('the monkey, arms open', `!!document.getElementById('arm-left') && window.radioOpening === 1`);
   await until('the head unit, before any input', `window.radioPictures > 5`);

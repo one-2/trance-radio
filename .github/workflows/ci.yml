@@ -81,7 +81,7 @@ jobs:
             out/mcp/*.jsonl
             out/switch/*.ptp
             out/switch/*.jsonl
-            out/headunit/*.ppm
+            out/headunit/*.png
           retention-days: 14
 
   profile:

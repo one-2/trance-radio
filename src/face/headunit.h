@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
-// The radio as a car head unit: faceplate, buttons and display, drawn with the tracker's canvas and font.
+// The radio as a car head unit: faceplate, buttons and display. The display is drawn with the tracker's canvas,
+// all lettering but the wordmark with its font, and the faceplate's shapes with paint.h.
 // The web page and the Android app show this picture. No engine and no input: the caller passes the
 // radio's state and the audio that is heard, and puts its own buttons over layout()'s rectangles.
 // The monkey is not in the picture: it sits on the top edge, drawn by the caller.
+// Outside the rounded corners the picture is clear (alpha 0).
 #include <cstdint>
 #include <string>
 #include <vector>
 
+#include "paint.h"
 #include "ui/canvas.h"
 
 namespace face {
@@ -24,7 +27,7 @@ struct Rect {
     int x, y, w, h;
 };
 
-// In picture pixels. One picture pixel is at least 0.85 screen units where the caller can help it, so the
+// In picture pixels. DISP is the knob. One picture pixel is at least 0.85 screen units where the caller can help it, so the
 // smallest button side (52) stays 44 or more.
 struct Layout {
     int width, height;
@@ -58,14 +61,16 @@ class HeadUnit {
 
   private:
     void analyze(const float* samples, float dt);
-    void draw_button(const Rect& r, const std::string& label, bool down, bool lit, bool led);
-    void draw_display(const State& s, const float* samples, const Rect& r, double seconds, float dt);
+    void draw_faceplate(const State& s, bool wide);
+    void draw_display(const State& s, const float* samples, const Rect& r, double seconds, float dt, bool wide);
     void draw_bars(const Rect& r);
     void draw_scope(const Rect& r, const float* samples);
     void draw_tunnel(const Rect& r, const State& s, float dt);
 
     pt::ui::Canvas canvas_;
     std::vector<uint8_t> out_;
+    paint::Surface plate_;        // all but the display, kept while plateShows_ stays
+    uint32_t plateShows_ = ~0u;
     float bars_[BANDS] = {};
     float peaks_[BANDS] = {};
     float held_[BANDS] = {};      // seconds the peak has stood

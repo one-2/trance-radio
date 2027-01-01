@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 
 /**
  * The car head unit with the monkey on top. The picture comes from src/face/ (the web page's too); the
- * buttons over its keycaps are the only input.
+ * buttons over its keys and knob are the only input.
  */
 @SuppressLint("ViewConstructor")
 class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGroup(context) {
@@ -93,7 +93,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         view.layout(x, y, x + w, y + h)
     }
 
-    /** The picture, drawn anew for every frame while it is on the screen: the line scrolls also when stopped. */
+    /** The picture, drawn anew for every frame while it is on the screen: a long station name scrolls also when stopped. */
     private inner class UnitView(context: Context) : View(context) {
         private var bitmap: Bitmap? = null
         private var pixels: ByteBuffer? = null

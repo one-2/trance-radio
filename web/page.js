@@ -152,7 +152,7 @@ function frame(now) {
   const s = state;
   const picture = face.ccall('face_draw', 'number',
     ['string', 'string', 'string', ...Array(13).fill('number')],
-    [titles[station] ?? 'Trance Radio', s?.key ?? '', s?.section ?? '', station, s?.bpm ?? 0, s?.bar ?? 0,
+    [titles[station] ?? 'Headgun', s?.key ?? '', s?.section ?? '', station, s?.bpm ?? 0, s?.bar ?? 0,
       s?.unit_in_section ?? 0, s?.section_units ?? 0, seed, playing, !s, mode, held, open, now / 1000, wide]);
   const pixels = new Uint8ClampedArray(face.HEAPU8.buffer, picture, size.width * size.height * 4);
   canvas.putImageData(new ImageData(pixels, size.width, size.height), 0, 0);
