@@ -3,88 +3,89 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = kraftwerk
-title = Dry machine pop: exact sequences and a vowel voice (after Kraftwerk)
-link = https://music.apple.com/us/playlist/kraftwerk-essentials/pl.6d28512c1ffb4d279be6d31407fe5f6c
-link_text = Originals by Kraftwerk (Apple Music), not this station
-bpm = 110 124
+title = Dry machine pop: sparse exact repeats and a voice-like tune (after Kraftwerk)
+link = https://music.apple.com/us/album/726144557
+link_text = Trans-Europe Express by Kraftwerk (Apple Music), not this station
+bpm = 106 126
 bpm_set = 100 132
 bpm_drift = 1
-modes = major:55 minor:35 dorian:10
+modes = major:70 minor:20 dorian:10
 key_moves = 5 7
 break_fill = hats
 form = intro build drop breakdown drop
 chords = 0 0 0 0
 chords = 0 0 3 3
-chords = 0 0 4 3
-chords = 0 3 0 4
-limiter = A0
+chords = 0 0 3 4
+chords = 0 3 4 3
+limiter = FF
 
 [section intro]
 units = 1 2
-play = kick hats bass seq@1
+play = hats bass@1 seq
 
 [section build]
 units = 1 2
-play = kick clap hats bass seq lead@1
+play = kick hats bass seq clap@1
 
 [section drop]
-units = 4 6
-play = kick clap hats bass seq pad@2 lead seq2@1
-pad_vol = 38
-lead_vol = 68
-reverb_wet = 30
-delay_wet = 40
+units = 4 5
+play = kick clap hats bass seq lead@1 seq2@2
+lead_vol = 6C
+reverb_wet = 20
+delay_wet = 28
 
 [section breakdown]
 units = 1 2
-play = seq pad lead hats
-pad_vol = 44
-lead_vol = 68
-reverb_wet = 40
-delay_wet = 50
+play = seq lead pad hats
+pad_vol = 40
+lead_vol = 6C
+reverb_wet = 30
+delay_wet = 38
 
 [part kick]
 pattern = x.......x.x.....
 pattern = x...x...x...x...
-pattern = x.....x.x.......
-vol = 74
+pattern = x.........x.....
+vol = 70
 
 [part clap]
 pattern = ....x.......x...
-vol = 6C
+pattern = ....x.......x.xx
+vol = 60
 
 [part hats]
 pattern = x.x.x.x.x.x.x.x.
 pattern = x.xxx.x.x.xxx.x.
-vol = 40
+vol = 38
 
 [part bass]
-pattern = x.-.x.x.-.x.x.-.
-pattern = x.o.x.o.x.o.x.o.
+pattern = x.-.x.-.x.-.x.-.
+pattern = x.-.x.o.-.x.o.-.
+pattern = x.x.-.x.x.x.-.o.
 low = 33
 vol = 60
 
 [part seq]
 low = 55
-vol = 42
+vol = 44
 degrees = 0 4 7 4 2
-density = 62
-accent = 20
-mutate = 1
-rates = 1
+density = 55
+accent = 25
+mutate = 0
+rates = 2
 lengths = 8 16
 gate = 1
 
 [part seq2]
 low = 67
-vol = 30
-delay = 40
+vol = 2C
+delay = 30
 degrees = 0 2 4
-density = 30
+density = 25
 accent = 10
-mutate = 1
+mutate = 0
 rates = 2
-lengths = 8
+lengths = 16
 gate = 1
 
 [part pad]
@@ -94,12 +95,12 @@ kind = triad
 [part lead]
 low = 60
 style = loop
-degrees = 0 2 4 2 5
-lengths = 32
+degrees = 0 2 4 5 4 2
+lengths = 16 32
 rates = 4
-density = 60
+density = 65
 accent = 10
-mutate = 1
+mutate = 0
 gate = 3
 
 [inst kick]

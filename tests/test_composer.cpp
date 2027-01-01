@@ -190,9 +190,9 @@ static void reader() {
     CHECK(!all.empty() && all[0].name == "radio", "the first profile is the default");
     for (size_t i = 0; i < all.size(); ++i) CHECK(find_profile(all[i].name) == static_cast<int>(i), "names are unique");
     CHECK(find_profile("nothing") == -1, "an unknown name");
-    // Where the originals are. No page was found for Capricorn.
+    // Where the originals are: each station has a link.
     for (const Profile& d : all)
-        CHECK(d.link.empty() == (d.name == "radio" || d.name == "capricorn"), "a link for each station with a page");
+        CHECK(d.link.empty() == (d.name == "radio"), "a link for each station");
     Profile p;
     std::string error;
     const char* bad[] = {"", "name = x\n", "nonsense\n", "[inst tuba]\n", "[part kick]\npattern = x...\n",

@@ -3,53 +3,53 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = john-tejada
-title = Melodic tech house: tight syncopation and long phrases (after John Tejada)
-link = https://johntejada.bandcamp.com/
-link_text = Originals by John Tejada (his Bandcamp), not this station
-bpm = 121 125
+title = Crisp syncopated machine drums, a mono bass riff, long lead phrases (after John Tejada)
+link = https://johntejada.bandcamp.com/album/parabolas
+link_text = Parabolas by John Tejada (Bandcamp), not this station
+bpm = 121 126
 bpm_set = 115 132
 bpm_drift = 1
-modes = minor:50 dorian:50
+modes = minor:55 dorian:45
 key_moves = 5 7 3
 break_fill = hats
 form = intro build drop breakdown drop
+chords = 0 0 0 0
 chords = 0 0 3 3
-chords = 0 6 5 6
-chords = 5 5 0 0
-chords = 0 2 3 4
-limiter = B0
+chords = 0 5 3 4
+chords = 0 0 5 6
+limiter = BA
 
 [section intro]
-units = 1 2
-play = kick hats bass@1 stab@1
+units = 2 3
+play = kick bass hats@1
 
 [section build]
 units = 2 2
-play = kick clap hats bass stab seq
-lpf = 38 90
+play = kick clap hats bass seq@1
+lpf = 30 90
 
 [section drop]
 units = 4 6
-play = kick clap hats bass stab seq lead@1 pad@2
-lpf = 60 C0
+play = kick clap hats bass seq lead pad@2
+lpf = 70 C0
 open_hats = on
 pad_vol = 30
-lead_vol = 64
-reverb_wet = 40
+lead_vol = 60
+reverb_wet = 28
+delay_wet = 40
 
 [section breakdown]
 units = 2 2
-play = pad lead seq hats
+play = bass pad lead hats
 pad_vol = 44
-lead_vol = 68
-lpf = A0 50
-reverb_wet = 60
-delay_wet = 60
+lead_vol = 64
+reverb_wet = 38
+delay_wet = 50
 
 [part kick]
 pattern = x...x...x...x...
-pattern = x...x...x..x..x.
-vol = 70
+pattern = x...x...x.x.x...
+vol = 74
 
 [part clap]
 pattern = ....x.......x...
@@ -57,29 +57,27 @@ pattern = ....x..o....x...
 vol = 58
 
 [part hats]
-pattern = ..ox..o...ox..o.
-pattern = .xo..xo..xo.x.o.
+pattern = x.ox..x.x.ox..x.
+pattern = .xo..xx..xo..xxo
 vol = 40
-ghost = 10
+ghost = 15
 
 [part bass]
-pattern = x..x...x.-x..b..
-pattern = -.x..x.x-.x..o..
-pattern = x.-..x.x..5.x...
+pattern = x..x..x.-.x..o..
+pattern = x.-x..o.x.-x..5.
+pattern = x..-x.xx..x-..b.
 low = 33
-vol = 6C
+vol = 66
 
 [part seq]
 low = 55
-vol = 32
-delay = 40
-degrees = 0 4 2 6 7
-density = 42
+vol = 30
+degrees = 0 2 4 6
+density = 40
 accent = 25
-mutate = 1
+mutate = 0
 rates = 1
 lengths = 16
-evolve = on
 gate = 1
 
 [part pad]
@@ -87,13 +85,13 @@ low = 52
 kind = seventh
 
 [part lead]
-low = 60
+low = 64
 delay = 40
 style = loop
-degrees = 0 1 2 4 6 4 3
+degrees = 4 6 7 9 8 4 2
 lengths = 32
-rates = 2
-density = 65
+rates = 4
+density = 78
 accent = 15
 mutate = 1
 evolve = on

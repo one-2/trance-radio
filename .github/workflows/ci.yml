@@ -51,10 +51,15 @@ jobs:
           cmake --build build --target test-screen -j"$(nproc)"
           ./build/test-screen
       - name: Join a station in the middle, and no cut notes
-        timeout-minutes: 20   # 17 stations
+        timeout-minutes: 20   # 17 stations, in 4 processes
         run: |
           cmake --build build --target test-radio -j"$(nproc)"
-          ./build/test-radio
+          pids=()
+          for i in 0 1 2 3; do ./build/test-radio "$i" 4 > "join-$i.log" 2>&1 & pids+=($!); done
+          status=0
+          for p in "${pids[@]}"; do wait "$p" || status=1; done
+          cat join-?.log
+          exit "$status"
       - name: Car head unit of the web page and the app
         run: |
           cmake --build build --target test-headunit -j"$(nproc)"
