@@ -135,6 +135,12 @@ void dots(const std::string& text, Dot dot) {
     int pen = 0;
     for (const char ch : text) {
         const pt::ui::FontGlyph* g = f.find(static_cast<unsigned char>(ch));
+        if (!g && ch == '&') {   // the font has none, and a station is named with one
+            static const unsigned char AMPERSAND[5] = {0x0C, 0x12, 0x0C, 0x12, 0x0D};
+            for (int row = 0; row < 5; ++row)
+                for (int col = 0; col < 5; ++col)
+                    if (AMPERSAND[row] & (0x10 >> col)) dot(pen + col, row);
+        }
         if (g && ch != ' ')
             for (int row = 1; row < g->h; row += 3)
                 for (int col = 1; col < g->w; col += 3)

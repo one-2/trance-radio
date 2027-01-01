@@ -256,7 +256,7 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
                     h = static_cast<float>(r.h);
         const Round pill{x + 2, y + 4, w - 4, h - 8, 12};
         key(f, x, y, w, h, pill, down(BAND));
-        text("BAND", x + w / 2, y + h / 2 - 5 + (down(BAND) ? 2.0f : 0.0f), 2, RED);
+        text("BAND", x + w / 2, y + h / 2 - 4 + (down(BAND) ? 2.0f : 0.0f), 1.5f, RED);
     }
 
     // The preset keys: pieces of one long oval.
@@ -297,16 +297,16 @@ void HeadUnit::draw_faceplate(const State& s, bool wide) {
             else if (r > cap - 6) c = paint::mix(c, 0xFF3C424D, 0.5f);
             return held ? paint::mix(c, 0xFF20242C, 0.18f) : c;
         });
-        text("DISP", cx, cy - 5 + (held ? 1.0f : 0.0f), 2, SEAM);
+        text("DISP", cx, cy - (wide ? 5 : 4) + (held ? 1.0f : 0.0f), wide ? 2.0f : 1.5f, SEAM);
     }
 
     // A small blue LCD, where the wide unit has room.
     if (wide) {
-        const Round lcd{364, 232, 156, 40, 8};
+        const Round lcd{362, 232, 166, 40, 8};
         paint::round(f, lcd.grow(3), SEAM, 0xFFE8EBEF);
         paint::round(f, lcd, 0xFF0A1FB0, 0xFF2A55F0);
-        const std::string line = "P" + std::to_string(s.preset % PRESETS + 1) + (s.playing ? "  ON AIR" : "  STANDBY");
-        text(line, lcd.x + lcd.w / 2, lcd.y + 12, 3, 0xFFD6E4FF);
+        const std::string line = "P" + std::to_string(s.preset % PRESETS + 1) + (s.playing ? " ON AIR" : " STANDBY");
+        text(line, lcd.x + lcd.w / 2, lcd.y + 13, 2.5f, 0xFFD6E4FF);
     }
 
     // The gloss: a slanted sheen over the black half.
