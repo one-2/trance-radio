@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.one_2.tranceradio
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import java.nio.ByteBuffer
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * The car head unit with the monkey on top. The picture comes from src/face/ (the web page's too); the
+ * buttons over its keycaps are the only input.
+ */
+@SuppressLint("ViewConstructor")
+class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGroup(context) {
+    private val monkey = MonkeyView(context).apply { contentDescription = context.getString(R.string.monkey) }
+    private val unit = UnitView(context)
+    private val buttons = List(BUTTONS) { i ->
+        Button(context).apply {
+            background = null
+            stateListAnimator = null
+            setOnClickListener { onButton(i) }
+        }
+    }
+    private var geometry = Native.faceLayout(false)
+    private var wide = false
+
+    init {
+        addView(unit)
+        addView(monkey)
+        buttons.forEach { addView(it) }
+        describe()
+    }
+
+    /** The buttons' spoken names, and the monkey's clap. Call after a change of Player. */
+    fun describe() {
+        val stations = Native.stations()
+        val names = listOf(
+            context.getString(R.string.previous),
+            context.getString(if (Player.playing) R.string.stop else R.string.play),
+            context.getString(R.string.next),
+            context.getString(R.string.display),
+        ) + stations.mapIndexed { i, title -> context.getString(R.string.station, i + 1, title) }
+        buttons.forEachIndexed { i, b -> b.contentDescription = names[i] }
+        monkey.invalidate()
+    }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        setMeasuredDimension(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec))
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val across = r - l
+        val down = b - t
+        if (across <= 0 || down <= 0) return
+        wide = across > down
+        geometry = Native.faceLayout(wide)
+        val width = geometry[0]
+        val height = geometry[1]
+        val size = if (wide) 200f else 180f
+        // The largest unit that fits with the monkey; the buttons (52 pixels) stay 48 dp where they can.
+        val least = 48f / 52f * resources.displayMetrics.density
+        var scale = min(across / width.toFloat(), down / (height + size * FEET))
+        scale = max(scale, min(least, across / width.toFloat()))
+        val side = max(0f, min(size * scale, (down - height * scale) / FEET))
+        val w = (width * scale).roundToInt()
+        val h = (height * scale).roundToInt()
+        val left = (across - w) / 2
+        val top = (side * FEET).roundToInt() + max(0, (down - h - (side * FEET).roundToInt()) / 2)
+
+        place(unit, left, top, w, h)
+        val m = side.roundToInt()
+        place(monkey, (across - m) / 2, top - (side * FEET).roundToInt(), m, m)
+        buttons.forEachIndexed { i, button ->
+            val at = 2 + 4 * i
+            place(
+                button, left + (geometry[at] * scale).roundToInt(), top + (geometry[at + 1] * scale).roundToInt(),
+                (geometry[at + 2] * scale).roundToInt(), (geometry[at + 3] * scale).roundToInt(),
+            )
+        }
+    }
+
+    private fun place(view: View, x: Int, y: Int, w: Int, h: Int) {
+        view.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
+        view.layout(x, y, x + w, y + h)
+    }
+
+    /** The picture, drawn anew for every frame while it is on the screen: the line scrolls also when stopped. */
+    private inner class UnitView(context: Context) : View(context) {
+        private var bitmap: Bitmap? = null
+        private var pixels: ByteBuffer? = null
+        private val paint = Paint().apply { isFilterBitmap = false }
+        private val to = Rect()
+
+        override fun onDraw(canvas: Canvas) {
+            val w = geometry[0]
+            val h = geometry[1]
+            if (bitmap?.width != w || bitmap?.height != h) {
+                bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                pixels = ByteBuffer.allocateDirect(w * h * 4)
+            }
+            val buffer = pixels!!
+            var held = 0
+            buttons.forEachIndexed { i, b -> if (b.isPressed) held = held or (1 shl i) }
+            val heard = Player.heard
+            Native.faceDraw(
+                buffer, if (Player.playing && heard != null) heard.now() else -1L, Player.playing,
+                Player.station, Player.mode, held, System.nanoTime() / 1e9, wide,
+            )
+            buffer.rewind()
+            bitmap!!.copyPixelsFromBuffer(buffer)
+            to.set(0, 0, width, height)
+            canvas.drawBitmap(bitmap!!, null, to, paint)
+            postInvalidateOnAnimation()
+        }
+    }
+
+    companion object {
+        /** face::Button's order. */
+        const val PREVIOUS = 0
+        const val PLAY = 1
+        const val NEXT = 2
+        const val DISPLAY = 3
+        const val PRESET = 4
+        const val STATIONS = 6
+        private const val BUTTONS = PRESET + STATIONS
+
+        /** art/monkey.svg: the soles, from the top of the drawing. */
+        private const val FEET = 496.5f / 512f
+    }
+}

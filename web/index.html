@@ -1,23 +1,48 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The radio as a car head unit. The picture is drawn by src/face/ (face.wasm); the buttons here lie over
+     its keycaps and are the only input. The monkey sits on top of the unit. -->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trance Radio</title>
 <style>
-  select { font: inherit; }
-  body { font: 18px/1.5 system-ui, sans-serif; background: #0b0b14; color: #e8e8f0; text-align: center; padding: 2em; }
-  button { font: inherit; font-size: 1.6em; padding: .5em 2em; cursor: pointer; }
-  #monkey { display: block; width: min(22em, 90vw, 50vh); margin: 0 auto; cursor: pointer; }
-  #monkey svg { display: block; width: 100%; height: auto; }
-  dl { display: inline-grid; grid-template-columns: auto auto; gap: .3em 1.5em; text-align: left; }
-  dt { color: #99a; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  html, body { margin: 0; background: #0a0a0a; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+         justify-content: center; font: 12px/1.4 system-ui, sans-serif; color: #99a; text-align: center; }
+  h1, dl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  #monkey, #monkey svg { display: block; pointer-events: none; }
+  #monkey { position: relative; z-index: 1; margin: 0 auto; }
+  #monkey svg { width: 100%; height: 100%; }
+  #unit { position: relative; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none;
+           user-select: none; }
+  button { position: absolute; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer;
+           touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: default; }
+  button:focus-visible { outline: 2px solid #ff0; outline-offset: -2px; }
+  footer { padding: 2px 4px; }
+  footer p { margin: 0; }
   a { color: #9cf; }
 </style>
 <h1>Trance Radio</h1>
-<div id="monkey" role="button" tabindex="0" aria-label="Cymbal monkey: play or stop"></div>
-<p><label>Station <select id="profile" disabled></select></label></p>
-<p><button id="start">Play</button></p>
+<div id="radio">
+  <div id="monkey" role="img" aria-label="A wind-up monkey that claps on the beat"></div>
+  <div id="unit">
+    <canvas id="face" role="img" aria-label="The radio's display"></canvas>
+    <button id="prev" aria-label="Previous station" disabled></button>
+    <button id="start" aria-label="Play"></button>
+    <button id="next" aria-label="Next station" disabled></button>
+    <button id="disp" aria-label="Display mode"></button>
+    <button id="preset1" class="preset" aria-label="Station 1" disabled></button>
+    <button id="preset2" class="preset" aria-label="Station 2" disabled></button>
+    <button id="preset3" class="preset" aria-label="Station 3" disabled></button>
+    <button id="preset4" class="preset" aria-label="Station 4" disabled></button>
+    <button id="preset5" class="preset" aria-label="Station 5" disabled></button>
+    <button id="preset6" class="preset" aria-label="Station 6" disabled></button>
+  </div>
+</div>
+<!-- What the display shows, as text. -->
 <dl>
   <dt>Playing</dt><dd id="playing">-</dd>
   <dt>Section</dt><dd id="section">-</dd>
@@ -25,12 +50,15 @@
   <dt>Key</dt><dd id="key">-</dd>
   <dt>Seed</dt><dd id="seed">-</dd>
 </dl>
-<p id="status">Generated in your browser. No two visits with different seeds are the same.</p>
-<p><small>GPL-3.0-or-later; contains AGPL-3.0 parts.
-  <a href="NOTICE.md">Notices</a>, <a href="LICENSE">GPL</a>, <a href="LICENSE-AGPL-3.0.txt">AGPL</a>.
-  Source: <a href="https://github.com/one-2/trance-radio">trance-radio</a>,
-  engine: <a href="https://github.com/one-2/TranceTracker">TranceTracker</a>.</small></p>
+<footer>
+  <p id="status" role="status">Keys: 1-6 station, space play/stop, arrows previous/next.</p>
+  <p>GPL-3.0-or-later; contains AGPL-3.0 parts.
+    <a href="NOTICE.md">Notices</a>, <a href="LICENSE">GPL</a>, <a href="LICENSE-AGPL-3.0.txt">AGPL</a>.
+    Source: <a href="https://github.com/one-2/trance-radio">trance-radio</a>,
+    engine: <a href="https://github.com/one-2/TranceTracker">TranceTracker</a>.</p>
+</footer>
 <script src="monkey.js"></script>
 <script src="player.js"></script>
+<script src="face.js"></script>
 <script src="page.js"></script>
 </html>

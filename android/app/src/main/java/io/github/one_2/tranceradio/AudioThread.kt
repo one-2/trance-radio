@@ -31,7 +31,7 @@ class AudioThread(
         used = true
 
         var station = Player.station
-        val session = Native.create(System.currentTimeMillis(), station, cache.absolutePath)
+        var session = Native.create(System.currentTimeMillis(), station, cache.absolutePath)
         var track: AudioTrack? = null
         try {
             check(session != 0L) { "the radio did not start" }
@@ -42,8 +42,15 @@ class AudioThread(
             var written = 0L
             while (run) {
                 if (station != Player.station) {
+                    // A new radio, so the station starts at once; the half second already queued goes.
                     station = Player.station
-                    Native.setStation(session, station)
+                    Native.destroy(session)
+                    session = Native.create(System.currentTimeMillis(), station, cache.absolutePath)
+                    check(session != 0L) { "the radio did not start" }
+                    track.pause()
+                    track.flush()
+                    track.play()
+                    written = 0L
                 }
                 Native.render(session, audio)
                 var at = 0

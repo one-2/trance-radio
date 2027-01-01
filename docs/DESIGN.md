@@ -10,6 +10,7 @@
 | Player | `src/player/` | PCM on stdout, control socket, statistics |
 | Web | `src/web/`, `web/` | the core as WebAssembly in a Web Worker |
 | Tracker page | `src/web/screen.*`, `web/tracker.*` | the engine's UI draws the song that plays; the worker sends 2 pictures a buffer |
+| Head unit | `src/face/`, `web/index.html`, `web/page.js` | the tracker's canvas draws faceplate and display from state and audio; a second small WebAssembly program, on the page itself, so a button shows at once |
 | MCP | `mcp/trance_mcp.py` | stdio JSON-RPC to the player's socket |
 
 ## Choices

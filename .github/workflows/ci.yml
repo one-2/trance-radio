@@ -50,6 +50,11 @@ jobs:
         run: |
           cmake --build build --target test-screen -j"$(nproc)"
           ./build/test-screen
+      - name: Car head unit of the web page and the app
+        run: |
+          cmake --build build --target test-headunit -j"$(nproc)"
+          mkdir -p out/headunit
+          ./build/test-headunit out/headunit
       - name: Profiles, and that the matrix below names each one
         run: |
           ./build/trance-radio profiles
@@ -76,6 +81,7 @@ jobs:
             out/mcp/*.jsonl
             out/switch/*.ptp
             out/switch/*.jsonl
+            out/headunit/*.ppm
           retention-days: 14
 
   profile:
@@ -150,9 +156,9 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
             emscripten/emsdk@sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7 \
-            bash -c 'emcmake cmake -C engine/shell/web/cache.cmake -S . -B build-web && cmake --build build-web --target trance -j"$(nproc)"'
+            bash -c 'emcmake cmake -C engine/shell/web/cache.cmake -S . -B build-web && cmake --build build-web --target trance face -j"$(nproc)"'
           mkdir -p site
-          cp web/index.html web/page.js web/player.js web/monkey.js web/worker.js web/tracker.html web/tracker.js art/monkey.svg build-web/trance.js build-web/trance.wasm site/
+          cp web/index.html web/page.js web/player.js web/monkey.js web/worker.js web/tracker.html web/tracker.js art/monkey.svg build-web/trance.js build-web/trance.wasm build-web/face.js build-web/face.wasm site/
           cp LICENSE NOTICE.md engine.pin site/
           cp sounds/LICENSE-CC0.txt site/SOUNDS-LICENSE-CC0.txt
           cp sounds/SOURCES.tsv site/SOUNDS-SOURCES.tsv

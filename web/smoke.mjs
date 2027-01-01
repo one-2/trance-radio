@@ -34,6 +34,37 @@ async function evaluate(expression) {
   if (r.exceptionDetails) throw new Error(`evaluate ${expression}: ${r.exceptionDetails.text}`);
   return r.result.value;
 }
+// A real click: the browser counts it as the user's. The page lays itself out again after a size change, so the
+// click waits until the button stays where it is.
+async function click(id) {
+  const where = () => evaluate(`(() => { const b = document.getElementById('${id}'); b.scrollIntoView({ block: 'nearest' });
+    const r = b.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  let at, next = await where();
+  do {
+    at = next;
+    await sleep(250);
+    next = await where();
+  } while (next.x !== at.x || next.y !== at.y);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...at });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...at });
+}
+async function press(key) {
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key === ' ' || /^\d$/.test(key) ? key : undefined });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key });
+}
+// A phone held upright and desktop windows: no scrolling, buttons of 44 px or more, the monkey's feet on the unit.
+async function fits(width, height) {
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  await until(`fits ${width}x${height}`, `(() => {
+    const d = document.documentElement, unit = document.getElementById('unit').getBoundingClientRect();
+    const monkey = document.getElementById('monkey').getBoundingClientRect();
+    return innerWidth === ${width} && d.scrollWidth <= ${width} && d.scrollHeight <= ${height} &&
+      [...document.querySelectorAll('button')].every((b) => {
+        const r = b.getBoundingClientRect();
+        return r.width >= 43.9 && r.height >= 43.9 && r.left >= 0 && r.right <= ${width} && r.bottom <= ${height};
+      }) && monkey.top >= 0 && Math.abs(monkey.top + monkey.height * 496.5 / 512 - unit.top) < 2; })()`, 5000);
+}
 async function until(what, expression, ms = 60000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
@@ -91,14 +122,12 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
-  await until('the list of profiles', `document.getElementById('profile')?.options.length === 7`);
+  await until('the six presets', `document.querySelectorAll('.preset:not(:disabled)').length === 6`);
   await until('the monkey, arms open', `!!document.getElementById('arm-left') && window.radioOpening === 1`);
-  // The picture can push the button below a short window; a click needs it in view.
-  const at = await evaluate(`(() => { const b = document.getElementById('start'); b.scrollIntoView({ block: 'center' });
-    const r = b.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
-  await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...at });
-  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...at });
+  await until('the head unit, before any input', `window.radioPictures > 5`);
+  for (const [w, h] of [[360, 640], [320, 568], [1280, 720], [800, 600]]) await fits(w, h);
+  await send('Emulation.clearDeviceMetricsOverride');
+  await click('start');
   await until('the audio context to run', `window.radioContext?.state === 'running'`);
   await until('sound', `window.radioPeak > 0.01`);
   await until('the state on the page', `document.getElementById('bpm').textContent >= 130 &&
@@ -107,15 +136,31 @@ try {
   await until('the cymbals to meet', `window.radioOpening < 0.3`);
   await until('the cymbals to part', `window.radioOpening > 0.8`);
   await until('the second bar', `!document.getElementById('section').textContent.includes('bar 1/8')`, 20000);
-  // Switch while playing: the new style starts at the next 8-bar unit, and the sound goes on.
-  await evaluate(`(() => { const l = document.getElementById('profile');
-    l.selectedIndex = [...l.options].findIndex((o) => o.text === 'Harthouse style'); l.onchange(); })()`);
-  await until('the new profile', `document.getElementById('playing').textContent === 'Harthouse style'`, 60000);
+  await until('the analyzer to get the audio', `window.radioHeard > 0.01`);
+  // Switch while playing: the new station starts at once, and the sound goes on.
+  await click('preset2');
+  await until('the new station', `document.getElementById('playing').textContent === 'Harthouse'`, 5000);
   await evaluate('window.radioPeak = 0');
   await until('sound after the switch', `window.radioPeak > 0.01`);
+  await press('3');
+  await until('key 3', `document.getElementById('playing').textContent === 'Logic'`, 5000);
+  await press('ArrowLeft');
+  await until('left arrow', `document.getElementById('playing').textContent === 'Harthouse'`, 5000);
+  await click('next');
+  await until('the next button', `document.getElementById('playing').textContent === 'Logic'`, 5000);
+  await click('disp');
+  await until('the next display mode', `window.radioMode === 1`, 2000);
+  await click('face');                    // the display takes no input
+  if (await evaluate('window.radioContext.state') !== 'running') throw new Error('input on the display stopped the audio');
+  // Space on a focused button toggles once.
+  await evaluate(`document.getElementById('disp').focus()`);
+  await press(' ');
+  await until('space stops', `window.radioContext.state === 'suspended' && window.radioMode === 1`, 5000);
+  await press(' ');
+  await until('space plays', `window.radioContext.state === 'running' && window.radioMode === 1`, 5000);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await background('the radio page');
-  await evaluate(`document.getElementById('start').click()`);
+  await click('start');
   await until('stop: arms open, audio suspended',
     `window.radioOpening === 1 && window.radioContext.state === 'suspended'`);
 

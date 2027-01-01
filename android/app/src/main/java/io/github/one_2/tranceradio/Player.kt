@@ -15,6 +15,9 @@ object Player {
     var playing = false
     var onChange: (() -> Unit)? = null
 
+    /** The display's look (DISP). Main thread. */
+    var mode = 0
+
     @Volatile var station = 0
     @Volatile var heard: Heard? = null
 }

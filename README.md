@@ -7,9 +7,9 @@ The generator is code, not a language model. It uses no tokens while it runs.
 
 ## Phone app (Android)
 
-"Trance Radio": a monkey, a list of stations, Play/Stop. The monkey claps on the beat. It plays with
-the screen off; Stop is also in the notification. A call or another player stops it. A new station is
-heard from the next 8-bar unit. arm64 only, Android 8 or later.
+"Trance Radio": the same car radio head unit as the web page, with the monkey on top. The monkey claps
+on the beat. It plays with the screen off; Stop is also in the notification. A call or another player
+stops it. A new station starts at once. arm64 only, Android 8 or later.
 
 To install, add `https://github.com/one-2/trance-radio` to
 [Obtainium](https://github.com/ImranR98/Obtainium) and turn on "Include prereleases".
@@ -90,15 +90,24 @@ only the newest units of one profile.
 
 ## Web page
 
-The monkey, a station list and one Play/Stop button; a click on the monkey does the same. It shows
-station, section, BPM, key and seed. `?seed=N` picks the seed and `?profile=NAME` the style. Static files only.
+A car radio head unit in the tracker's style, with the monkey on top. The display shows the station, BPM,
+key, section and bar, an animated picture of the audio and a scrolling line. The buttons on the faceplate
+are the only input:
+
+| Button | Key | Effect |
+|---|---|---|
+| PLAY / STOP | space | play or stop |
+| `<<`, `>>` | left, right arrow | previous, next station, at once |
+| 1 to 6 | 1 to 6 | choose a station, at once |
+| DISP | | spectrum, scope or tunnel |
+
+`?seed=N` picks the seed and `?profile=NAME` the station. Static files only. `src/face/` draws the unit,
+for this page (`face.wasm`) and for the Android app.
 CI builds it and uploads it as the artifact `web`. To serve it:
 
 ```sh
 python3 -m http.server -d path/to/web 8000
 ```
-
-The list changes the station while it plays. The page has no other controls.
 
 ### Tracker screen, for an iframe
 

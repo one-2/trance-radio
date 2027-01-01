@@ -2,6 +2,7 @@
 // The Kotlin object io.github.one_2.tranceradio.Native. In a JNI name "_1" stands for "_".
 #include <jni.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <exception>
 #include <string>
@@ -12,10 +13,11 @@
 
 NATIVE(jobjectArray, stations)(JNIEnv* env, jobject) {
     const auto& all = radio::profiles();
-    jobjectArray out = env->NewObjectArray(static_cast<jsize>(all.size()), env->FindClass("java/lang/String"), nullptr);
-    for (size_t i = 0; i < all.size(); ++i) {
+    const jsize count = static_cast<jsize>(all.size()) - radio::FIRST_STATION;
+    jobjectArray out = env->NewObjectArray(count, env->FindClass("java/lang/String"), nullptr);
+    for (size_t i = radio::FIRST_STATION; i < all.size(); ++i) {
         jstring title = env->NewStringUTF(radio::station_title(all[i].name).c_str());
-        env->SetObjectArrayElement(out, static_cast<jsize>(i), title);
+        env->SetObjectArrayElement(out, static_cast<jsize>(i) - radio::FIRST_STATION, title);
         env->DeleteLocalRef(title);
     }
     return out;
@@ -29,9 +31,9 @@ NATIVE(jlong, create)(JNIEnv* env, jobject, jlong seed, jint station, jstring ca
     try {
         std::string error;
         if (!radio::check_profiles(error)) return 0;
-        const int count = static_cast<int>(radio::profiles().size());
+        const int count = static_cast<int>(radio::profiles().size()) - radio::FIRST_STATION;
         return reinterpret_cast<jlong>(new app::Session(static_cast<uint64_t>(seed),
-                                                        station >= 0 && station < count ? station : 0));
+                                                        (station >= 0 && station < count ? station : 0) + radio::FIRST_STATION));
     } catch (const std::exception&) {
         return 0;
     }
@@ -45,10 +47,33 @@ NATIVE(void, render)(JNIEnv* env, jobject, jlong session, jfloatArray out) {
     env->SetFloatArrayRegion(out, 0, app::CHUNK * 2, audio);
 }
 
-NATIVE(void, setStation)(JNIEnv*, jobject, jlong session, jint station) {
-    reinterpret_cast<app::Session*>(session)->set_station(station);
-}
-
 NATIVE(void, destroy)(JNIEnv*, jobject, jlong session) { delete reinterpret_cast<app::Session*>(session); }
 
 NATIVE(jfloat, opening)(JNIEnv*, jobject, jlong heard) { return app::opening(heard); }
+
+// Width, height, then x, y, w, h of each button in face::Button's order.
+NATIVE(jintArray, faceLayout)(JNIEnv* env, jobject, jboolean wide) {
+    const face::Layout& l = face::layout(wide);
+    jint values[2 + 4 * face::BUTTONS] = {l.width, l.height};
+    for (int i = 0; i < face::BUTTONS; ++i) {
+        const face::Rect& r = l.buttons[i];
+        const jint v[4] = {r.x, r.y, r.w, r.h};
+        memcpy(values + 2 + i * 4, v, sizeof v);
+    }
+    jintArray out = env->NewIntArray(2 + 4 * face::BUTTONS);
+    env->SetIntArrayRegion(out, 0, 2 + 4 * face::BUTTONS, values);
+    return out;
+}
+
+// Draws into a direct buffer of width x height x 4 bytes, which is what Bitmap.copyPixelsFromBuffer
+// takes for ARGB_8888. The screen's thread only.
+NATIVE(void, faceDraw)(JNIEnv* env, jobject, jobject buffer, jlong heard, jboolean playing, jint station, jint mode,
+                       jint pressed, jdouble seconds, jboolean wide) {
+    static face::HeadUnit unit;
+    const face::Layout& l = face::layout(wide);
+    const jlong size = static_cast<jlong>(l.width) * l.height * 4;
+    void* to = env->GetDirectBufferAddress(buffer);
+    if (!to || env->GetDirectBufferCapacity(buffer) < size) return;
+    memcpy(to, app::draw_unit(unit, heard, playing, station, mode, static_cast<uint32_t>(pressed), seconds, wide),
+           static_cast<size_t>(size));
+}

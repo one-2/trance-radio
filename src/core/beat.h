@@ -9,12 +9,15 @@
 
 namespace radio {
 
+// A listener's station 0 is this profile: the default, "radio", is not offered as a station.
+constexpr int FIRST_STATION = 1;
+
 inline std::string station_title(const std::string& profile) {
     static const char* const titles[][2] = {
-        {"radio", "Trance Radio"},        {"eye-q", "Eye Q style"},
-        {"harthouse", "Harthouse style"}, {"logic", "Logic style"},
-        {"shingo-nakamura", "Shingo Nakamura style"},
-        {"berlin-school", "Berlin school"}, {"tdj", "TDJ style"},
+        {"radio", "Trance Radio"},        {"eye-q", "Eye Q"},
+        {"harthouse", "Harthouse"},     {"logic", "Logic"},
+        {"shingo-nakamura", "Shingo Nakamura"},
+        {"berlin-school", "Berlin school"}, {"tdj", "TDJ"},
     };
     for (const auto& t : titles)
         if (profile == t[0]) return t[1];
