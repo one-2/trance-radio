@@ -3,55 +3,58 @@
 # Levels, sends and engine parameters are hex (00-FF). Counts, percent, BPM and notes are decimal.
 
 name = klaus-schulze
-title = Very long drones, a gliding solo, a late sequence (after Klaus Schulze)
-link = https://music.apple.com/us/playlist/klaus-schulze-essentials/pl.da5da9d05e954fdc84597d47c0913c14
-link_text = Originals by Klaus Schulze (Apple Music), not this station
-bpm = 82 96
+title = One slow drone, a bass sequence that moves by key, a wandering solo (after Klaus Schulze)
+link = https://music.apple.com/us/album/timewind/714562581
+link_text = Timewind by Klaus Schulze (Apple Music), not this station
+bpm = 76 92
 bpm_set = 70 120
 bpm_drift = 2
-modes = minor:45 dorian:35 harmonic-minor:20
+modes = minor:55 dorian:20 harmonic-minor:25
 key_moves = 5 7
 break_fill = hats
 fill = seq
 form = intro build drop breakdown
 chords = 0 0 0 0
-chords = 0 0 0 3
-limiter = D0
+chords = 0 0 0 0
+chords = 0 0 3 3
+chords = 0 0 4 0
+limiter = 55
 
 [section intro]
-units = 4 6
-play = pad bass@1 lead@2
+units = 5 7
+play = pad bass lead@3
 pad_vol = 60
-lead_vol = 54
-reverb_wet = 90
+lead_vol = 48
+reverb_wet = A0
 delay_wet = 60
 
 [section build]
 units = 4 6
-play = pad bass lead seq@2
-lpf = 10 70
-pad_vol = 54
-lead_vol = 60
+play = pad bass seq lead@2
+lpf = 08 70
+pad_vol = 50
+lead_vol = 54
 reverb_wet = 80
-delay_wet = 60
+delay_wet = 70
 
 [section drop]
 units = 8 12
-play = pad bass lead seq seq2@4
-lpf = 40 C0
-pad_vol = 44
-lead_vol = 70
-reverb_wet = 70
-delay_wet = 70
+play = pad bass seq lead kick@4 hats@4 clap@6
+lpf = 50 E0
+pad_vol = 40
+lead_vol = 74
+reverb_wet = 68
+delay_wet = 78
 
 [section breakdown]
 units = 3 5
-play = pad lead bass seq@1
-lpf = 80 10
-pad_vol = 58
-lead_vol = 60
-reverb_wet = 90
-delay_wet = 70
+play = pad bass lead seq@1
+lpf = 80 08
+pad_hold = on
+pad_vol = 5C
+lead_vol = 5C
+reverb_wet = A0
+delay_wet = 78
 
 [part bass]
 pattern = x...............
@@ -59,14 +62,14 @@ low = 28
 vol = 48
 
 [part seq]
-low = 40
-vol = 44
-degrees = 0 0 0 7 0 3
-density = 95
-accent = 15
+low = 36
+vol = 54
+degrees = 0 0 0 7 0 3 4
+density = 96
+accent = 25
 mutate = 1
 rates = 1
-lengths = 24
+lengths = 16
 evolve = on
 gate = 1
 
@@ -89,12 +92,12 @@ kind = triad
 follow = key
 
 [part lead]
-low = 55
-delay = 60
+low = 60
+delay = 80
 style = walk
-strong = 35
-weak = 3
-grid = 4
+strong = 45
+weak = 12
+grid = 2
 
 [inst kick]
 type = SAMPLE
@@ -228,3 +231,16 @@ reverb_high_cut = 5000
 delay_low_cut = 300
 delay_high_cut = 4500
 reverb_pre = 40
+
+[part kick]
+pattern = x.......x.......
+vol = 54
+
+[part clap]
+pattern = ........x.......
+vol = 40
+
+[part hats]
+pattern = x...x...x...x.x.
+vol = 30
+ghost = 25
