@@ -3,11 +3,12 @@
 const beats = [];                      // { time, bpm } on the audio context's clock, oldest first
 window.radioOpening = 1;               // 0 = the cymbals meet, 1 = open
 
-// art/monkey.svg; its head comment says how the arms turn.
+// art/monkey.svg; its head comment says how the arms move: by whole pixels of the drawing's grid.
 const pose = (opening) => {
   window.radioOpening = opening;
-  document.getElementById('arm-left')?.setAttribute('transform', `rotate(${-32 * opening} 150 372)`);
-  document.getElementById('arm-right')?.setAttribute('transform', `rotate(${32 * opening} 362 372)`);
+  const out = Math.round(9 * opening), up = Math.round(2 * opening);
+  document.getElementById('arm-left')?.setAttribute('transform', `translate(${-out} ${-up})`);
+  document.getElementById('arm-right')?.setAttribute('transform', `translate(${out} ${-up})`);
 };
 const loadMonkey = (element, fail) =>
   fetch('monkey.svg').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((svg) => {
