@@ -36,7 +36,6 @@ const player = createPlayer(worker, {
   hold: true,
   onMute: (on) => { muted = on; offer(); },
   onReport: (line) => { if (line) document.getElementById('status').textContent = line; },
-  onError: fail,
 });
 
 // The pictures follow what is heard now, not what is rendered.
