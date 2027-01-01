@@ -119,7 +119,8 @@ try {
   await evaluate(`window.first = ${picture}`);
   await until('the screen to go on after input', `${picture} !== window.first`);
   if (before !== 'running') {
-    const button = await evaluate(`(() => { const r = document.getElementById('sound').getBoundingClientRect();
+    const button = await evaluate(`(() => { const b = document.getElementById('sound'); b.scrollIntoView({ block: 'center' });
+      const r = b.getBoundingClientRect();
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...button });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...button });
