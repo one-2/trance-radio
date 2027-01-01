@@ -24,24 +24,50 @@ The old notes end with their old instruments. The reverb, delay and chorus setti
 | `harthouse` | 138-144 | two acid lines, dark minor progressions, long drops, no lead melody |
 | `logic` | 124-132 | broken kick patterns, FM stabs, minor with seventh chords, a short saw figure |
 | `shingo-nakamura` | 121-124 | a short FM piano figure, soft pumping pad, gentle drums, major and minor |
-| `tangerine-dream` | 96-116 | no drums, evolving sequences of 7 to 16 steps over a drone |
+| `tangerine-dream` | 100-116 | no drums, two interlocked sequences that change, a choir and a flute over a drone |
 | `tdj` | 138-145 | major and minor, rolling bass, gated wide pad, fast arpeggio, vowel chops |
-| `kraftwerk` | 110-124 | dry machine drums, exact short sequences, vowel voice, mostly major |
-| `orbital` | 126-134 | sequences of unequal length, breaks, wide pads |
-| `superstition` | 133-138 | rolling off-beat bass, bright arpeggio |
-| `oliver-lieb` | 134-140 | dense percussion, tuned drums, Phrygian |
-| `resistance-d` | 144-148 | fast acid, wide minor chords, hoover |
-| `klaus-schulze` | 82-96 | no drums, very long sections, gliding solo, late sequence |
-| `torsten-fenslau` | 124-128 | house drums, keys chords, short hook |
-| `jam-and-spoon` | 128-132 | plucks, vowel figure, long breakdowns |
-| `james-holden` | 100-114 | odd sequence lengths, distortion, glide |
-| `john-tejada` | 121-125 | syncopated drums and bass, long lead phrase, dry |
-| `capricorn` | 128-132 | sub bass, broken drums, bleeps |
+| `kraftwerk` | 106-126 | dry machine drums, sparse figures that repeat exactly, a voice-like tune, mostly major |
+| `orbital` | 120-132 | one riff that holds while the chords move, breakbeats, bells |
+| `superstition` | 134-138 | bubbling off-beat bass, a stuttering echoed figure that waits for the breakdown |
+| `oliver-lieb` | 133-139 | tuned percussion, very deep bass, little melody |
+| `resistance-d` | 142-148 | rolling bass and dense sequence under a string melody |
+| `klaus-schulze` | 76-92 | one long drone, a bass sequence that moves with the chord, gliding solo, late drums |
+| `torsten-fenslau` | 121-126 | house kit, syncopated octave bass, short FM stab hook |
+| `jam-and-spoon` | 128-134 | growling resonant line, tom line, plucked guitar hook in long breakdowns |
+| `james-holden` | 100-116 | odd loop lengths against each other, distortion, drone, one long build |
+| `john-tejada` | 121-126 | crisp syncopated drums, mono bass riff, long lead phrase, dry |
+| `capricorn` | 128-132 | marching snare rolls, marimba-like bells, off-beat bass |
 
 The head unit has 17 stations in three banks of six (the third has five). BAND shows the next bank on
 the preset keys; previous and next walk all stations. Bank 1: `eye-q` to `tdj`. Banks 2 and 3: the
 others, in the table's order. Each station from `kraftwerk` on has a style guide in `docs/styles/`, and
 so has `tangerine-dream`.
+Each guide says what its sources are worth: page read, search summary or judgement.
+
+## Links to the originals
+
+Each station links to a label compilation or to one album, set or track. S = page read. SS = search
+summary only. "Best" means that the source calls it best. Nobody opened the links to test them.
+
+| Station | Link | Source | What the source says | Read |
+|---|---|---|---|---|
+| `eye-q` | [Behind the Eye Vol.1](https://www.discogs.com/master/44374-Various-Behind-The-Eye-Eye-Q-Compilation-Vol-1) | same page | one user: "seminal" | SS |
+| `harthouse` | [The Point of No Return, Chapter 1](https://www.discogs.com/master/35463-Various-Harthouse-The-Point-Of-No-Return-Chapter-1) | same page | one user: "the first and the finest"; another rates Chapter 3 best | SS |
+| `logic` | [Logic Trance](https://www.discogs.com/master/36946-Various-Logic-Trance) | same page | no "best" claim found | SS |
+| `shingo-nakamura` | [Glow](https://music.apple.com/us/album/glow/1561661674) | <https://edmidentity.com/2021/06/11/shingo-nakamura-glow-review/> | "progressive masterclass"; no "best" | S |
+| `tangerine-dream` | [Phaedra](https://music.apple.com/us/album/phaedra/723871803) | <https://www.treblezine.com/best-tangerine-dream-albums-beginners-guide/> | best: "the undisputed top of the mountain" | S |
+| `tdj` | [TDJ123](https://tdjmusic.bandcamp.com/album/tdj123) | <https://www.ledevoir.com/culture/musique/726150/electronique-tdj123-tdj> | praises it; no "best" | SS |
+| `kraftwerk` | [Trans-Europe Express](https://music.apple.com/us/album/726144557) | <https://www.nme.com/blogs/nme-blogs/kraftwerk-rank-the-albums-763903> | first of 11 albums | S |
+| `orbital` | [In Sides](https://orbitalofficial.bandcamp.com/album/in-sides) | <https://www.besteveralbums.com/thechart.php?b=2654> | first of the Orbital albums | S |
+| `superstition` | [Nostalgia Vol.2](https://superstitionrecords.bandcamp.com/album/superstition-nostalgia-vol-2) | the linked page | the label: "groundbreaking"; no "best". The owner named this series | S |
+| `oliver-lieb` | [L.S.G., Rendezvous in Outer Space](https://oliverlieb.bandcamp.com/album/rendezvous-in-outer-space-lp-remastered) | <https://emcritic.blogspot.com/2009/12/lsg-rendezvous-in-outer-space-original.html> | "most comprehensive"; no "best" | SS |
+| `resistance-d` | [Ztringz of Life](https://resistanced.bandcamp.com/album/ztringz-of-life) | <https://www.stadtkindfrankfurt.de/pascal-f-e-o-s-1968-2020/> | "das herausragende Album" (the outstanding album) | S |
+| `klaus-schulze` | [Timewind](https://music.apple.com/us/album/timewind/714562581) | <https://www.synthtopia.com/content/2014/12/31/five-essential-klaus-schulze-albums/> | on "just about any best of list"; another critic puts Irrlicht first | S |
+| `torsten-fenslau` | [The Dream: Best Of](https://www.discogs.com/release/49333-Torsten-Fenslau-The-Dream-Best-Of-Torsten-Fenslau) | same page | 4.73 of 5, n=103, spread not shown; no "best" | SS |
+| `jam-and-spoon` | [Tripomatic Fairytales 2001](https://music.apple.com/us/album/tripomatic-fairytales-2001-deluxe-edition/767059929) | <https://tranceattack.net/jam-spoons-tripomatic-fairytales> | Mixmag: 21st most influential dance album; no "best" | S (URL: SS) |
+| `james-holden` | [The Inheritors](https://jamesholden.bandcamp.com/album/the-inheritors) | <https://ra.co/reviews/13153> | praises it; does not rank his records | S |
+| `john-tejada` | [Parabolas](https://johntejada.bandcamp.com/album/parabolas) | the linked page | the label: "a true highlight"; no "best" | S |
+| `capricorn` | [20 Hz (a single)](https://randsrecords.bandcamp.com/track/20hz) | <https://sensationrecords.com/capricorn-20hz/> | "all-time anthem" (shop text) | S |
 
 ## The sound of all styles but `tdj`
 
@@ -63,7 +89,8 @@ The mix pass ([MIXING.md](MIXING.md)) changed its levels, the bass sub-oscillato
 
 ## What the sources are worth
 
-I did not open any page. Page fetches were not permitted or not possible. **Every statement marked
+This section and the sections on `radio`, the three Frankfurt labels, `shingo-nakamura` and `tdj`
+describe the music only; their links are under "Links to the originals". For their music I did not open any page. Page fetches were not permitted or not possible. **Every statement marked
 "source" below comes from a search-result summary.** I did not check it against the page. Several
 sources are wikis, user databases and marketing text. No source gave a measured tempo, key or section
 length for any of the three labels, or for TDJ. All patterns and patches are my judgement. Nobody has
@@ -281,5 +308,5 @@ To add a profile: add the file, add its name to `PROFILES` in `CMakeLists.txt` a
 `src/core/beat.h`.
 
 `link` (an `https://` address of the artist's or label's originals) and `link_text` go together. The web
-page and the app show them under the unit. Use only a page that you saw in a search. `radio` and
-`capricorn` have none: no playlist or artist page for Capricorn was found.
+page and the app show them under the unit. Use only a URL that a search result or a page showed.
+`radio` has none.
