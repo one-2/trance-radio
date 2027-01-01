@@ -39,24 +39,28 @@
     <circle cx="382" cy="150" r="28" fill="#e8bd8c"/>
     <path d="M256 58 C176 58 140 112 142 172 C144 236 192 276 256 276 C320 276 368 236 370 172 C372 112 336 58 256 58 Z" fill="#8a5a32"/>
     <path d="M256 124 C236 92 182 96 176 142 C172 168 186 184 190 198 C190 240 220 262 256 262 C292 262 322 240 322 198 C326 184 340 168 336 142 C330 96 276 92 256 124 Z" fill="#e8bd8c"/>
-    <!-- hat -->
-    <path d="M214 68 L224 24 C244 14 268 14 288 24 L298 68 C272 56 240 56 214 68 Z" fill="#c4302b"/>
-    <path d="M217 56 C242 46 270 46 295 56" fill="none" stroke="#f2c230" stroke-width="9"/>
-    <circle cx="256" cy="18" r="11" fill="#f2c230"/>
-    <!-- eyes -->
-    <ellipse cx="220" cy="150" rx="29" ry="32" fill="#fff"/>
-    <ellipse cx="292" cy="150" rx="29" ry="32" fill="#fff"/>
-    <circle cx="226" cy="154" r="13" fill="#231409" stroke="none"/>
-    <circle cx="286" cy="154" r="13" fill="#231409" stroke="none"/>
-    <circle cx="231" cy="148" r="5" fill="#fff" stroke="none"/>
-    <circle cx="291" cy="148" r="5" fill="#fff" stroke="none"/>
-    <path d="M190 110 Q214 96 244 112 M322 110 Q298 96 268 112" fill="none" stroke-linecap="round"/>
-    <!-- nose and grin -->
-    <ellipse cx="246" cy="190" rx="5" ry="7" fill="#231409" stroke="none"/>
-    <ellipse cx="266" cy="190" rx="5" ry="7" fill="#231409" stroke="none"/>
-    <path d="M198 208 C216 222 296 222 314 208 C308 246 284 258 256 258 C228 258 204 246 198 208 Z" fill="#7c1f1a"/>
-    <path d="M204 213 C232 224 280 224 308 213 L303 229 C274 238 238 238 209 229 Z" fill="#fff" stroke-width="4"/>
-    <path d="M232 220 L233 233 M256 222 L256 236 M280 220 L279 233" fill="none" stroke-width="3"/>
+    <!-- hat, knocked sideways -->
+    <g transform="rotate(-19 256 62)">
+      <path d="M214 68 L224 24 C244 14 268 14 288 24 L298 68 C272 56 240 56 214 68 Z" fill="#c4302b"/>
+      <path d="M217 56 C242 46 270 46 295 56" fill="none" stroke="#f2c230" stroke-width="9"/>
+      <circle cx="256" cy="18" r="11" fill="#f2c230"/>
+    </g>
+    <!-- eyes: one bigger than the other, red rims, small pupils that do not agree -->
+    <ellipse cx="216" cy="144" rx="38" ry="42" fill="#fff" stroke="#b3221d" stroke-width="10"/>
+    <ellipse cx="297" cy="151" rx="30" ry="33" fill="#fff" stroke="#b3221d" stroke-width="10"/>
+    <path d="M183 130 q14 4 19 13 M188 170 q11 -4 17 -11 M249 134 q-10 6 -18 7 M323 138 q-11 3 -16 10 M318 172 q-8 -6 -14 -8"
+          fill="none" stroke="#d6453d" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="224" cy="150" r="9" fill="#231409" stroke="none"/>
+    <circle cx="292" cy="145" r="5" fill="#231409" stroke="none"/>
+    <circle cx="227" cy="146" r="3" fill="#fff" stroke="none"/>
+    <path d="M168 104 Q200 70 246 96 M336 122 Q306 118 268 108" fill="none" stroke-linecap="round" stroke-width="9"/>
+    <!-- nose and a grin that is too wide, teeth clenched -->
+    <ellipse cx="248" cy="192" rx="5" ry="7" fill="#231409" stroke="none"/>
+    <ellipse cx="268" cy="192" rx="5" ry="7" fill="#231409" stroke="none"/>
+    <path d="M182 196 C206 218 300 220 332 188 C328 248 296 268 256 268 C218 268 188 246 182 196 Z" fill="#7c1f1a"/>
+    <path d="M190 206 C222 222 292 224 325 199 L319 240 C296 256 218 258 196 236 Z" fill="#fff8dc" stroke-width="4"/>
+    <path d="M192 222 C226 238 288 240 323 219 M206 213 L208 244 M226 218 L227 251 M247 220 L247 253 M268 220 L268 253 M289 218 L288 250 M308 211 L306 242"
+          fill="none" stroke-width="3"/>
   </g>
 
   <g id="arm-left">

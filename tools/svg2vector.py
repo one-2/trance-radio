@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Writes the Android vector drawables of the monkey from art/monkey.svg. Run it after a change of the drawing."""
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -24,9 +25,19 @@ def paths(element, inherited):
     style = {**inherited, **{k: v for k, v in element.attrib.items() if k in ATTRS}}
     tag = element.tag.removeprefix(NS)
     if tag in ("svg", "g"):
+        turn = element.get("transform")
+        if turn is not None:
+            m = re.fullmatch(r"rotate\((\S+) (\S+) (\S+)\)", turn)
+            if not m:
+                raise SystemExit(f"svg2vector: cannot convert transform {turn}")
+            yield '<group android:rotation="{}" android:pivotX="{}" android:pivotY="{}">'.format(*m.groups())
         for child in element:
             yield from paths(child, style)
+        if turn is not None:
+            yield "</group>"
         return
+    if "transform" in element.attrib:
+        raise SystemExit(f"svg2vector: cannot convert a transform on <{tag}>")
     a = element.attrib
     if tag == "path":
         data = a["d"]
