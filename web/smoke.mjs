@@ -45,6 +45,25 @@ async function until(what, expression, ms = 60000) {
   throw new Error(`timed out: ${what}`);
 }
 
+// A hidden page is faked: it must schedule far ahead, and play on while its main thread does nothing.
+async function background(page) {
+  const see = (state) => evaluate(`Object.defineProperty(document, 'visibilityState',
+    { configurable: true, get: () => '${state}' }); document.dispatchEvent(new Event('visibilitychange'))`);
+  await see('hidden');
+  await until(`${page}: 10 s scheduled while hidden`, `window.radioAhead > 10`);
+  const pictures = await evaluate('window.radioPictures || 0');
+  const gaps = await evaluate('window.radioGaps');
+  const time = await evaluate('window.radioContext.currentTime');
+  await evaluate(`(() => { const end = Date.now() + 5000; while (Date.now() < end); })()`);
+  await sleep(500);
+  await evaluate('window.radioPeak = 0');
+  await until(`${page}: audio goes on after a 5 s block`,
+    `window.radioContext.currentTime > ${time + 4} && window.radioPeak > 0.01`);
+  if (await evaluate('window.radioGaps') !== gaps) throw new Error(`${page}: the audio ran out while hidden`);
+  if (await evaluate('window.radioPictures || 0') !== pictures) throw new Error(`${page}: drew while hidden`);
+  await see('visible');
+}
+
 try {
   let target;
   for (let n = 0; n < 100 && !target; n++) {
@@ -95,6 +114,7 @@ try {
   await evaluate('window.radioPeak = 0');
   await until('sound after the switch', `window.radioPeak > 0.01`);
   writeFileSync(shot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  await background('the radio page');
   await evaluate(`document.getElementById('start').click()`);
   await until('stop: arms open, audio suspended',
     `window.radioOpening === 1 && window.radioContext.state === 'suspended'`);
@@ -133,6 +153,7 @@ try {
   if (trackerShot) {
     writeFileSync(trackerShot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   }
+  await background('the tracker page');
 } catch (e) {
   console.error(`FAIL: ${e.message}`);
   for (const err of errors) console.error(`page error: ${err}`);

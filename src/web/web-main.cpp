@@ -11,7 +11,7 @@
 #include "screen.h"
 
 namespace {
-constexpr int FRAMES = 16 * radio::BLOCK;   // 4096, the page's buffer size
+constexpr int FRAMES = 16 * radio::BLOCK;   // 4096, player.js's buffer size
 std::unique_ptr<radio::Radio> g_radio;
 float g_audio[FRAMES * 2];
 std::string g_reply;
@@ -46,7 +46,7 @@ EMSCRIPTEN_KEEPALIVE int radio_start(unsigned seed, int profile) {
     g_rendered = 0;
     return FRAMES;
 }
-EMSCRIPTEN_KEEPALIVE float* radio_render() {
+EMSCRIPTEN_KEEPALIVE float* radio_render(int pictures) {
     g_beats[0] = 0;
     for (int done = 0; done < FRAMES; done += radio::BLOCK) {
         g_radio->render(g_audio + done * 2, radio::BLOCK);
@@ -54,11 +54,11 @@ EMSCRIPTEN_KEEPALIVE float* radio_render() {
             g_beats[++g_beats[0]] = done + radio::BLOCK / 2;
         g_rendered += radio::BLOCK;
         const int end = done + radio::BLOCK;
-        if (g_screen && end % (FRAMES / SCREENS) == 0) draw_screen(end / (FRAMES / SCREENS) - 1);
+        if (g_screen && pictures && end % (FRAMES / SCREENS) == 0) draw_screen(end / (FRAMES / SCREENS) - 1);
     }
     return g_audio;
 }
-// After radio_start: radio_render also draws the tracker screen. Returns the first of the two pictures.
+// After radio_start: radio_render(1) also draws the tracker screen. Returns the first of the two pictures.
 EMSCRIPTEN_KEEPALIVE const uint32_t* radio_screen() {
     g_screen = std::make_unique<radio::TrackerScreen>();
     g_pictures.assign(static_cast<size_t>(SCREENS) * PIXELS, 0);
