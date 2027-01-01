@@ -106,7 +106,7 @@ if(EMSCRIPTEN)
             -sINITIAL_MEMORY=256MB
             -sALLOW_MEMORY_GROWTH=1
             -sENVIRONMENT=worker
-            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_beats,_radio_state,_radio_profiles,_radio_set_profile,_radio_screen
+            -sEXPORTED_FUNCTIONS=_main,_radio_start,_radio_render,_radio_beats,_radio_state,_radio_profiles,_radio_screen
             -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPF32,HEAP32
             -sASSERTIONS=1)
 else()

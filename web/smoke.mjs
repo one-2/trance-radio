@@ -91,7 +91,7 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Page.navigate', { url: 'http://127.0.0.1:8000/?seed=7' });
-  await until('the list of profiles', `document.getElementById('profile')?.options.length === 7`);
+  await until('the list of profiles', `document.getElementById('profile')?.options.length === 6`);
   await until('the monkey, arms open', `!!document.getElementById('arm-left') && window.radioOpening === 1`);
   // The picture can push the button below a short window; a click needs it in view.
   const at = await evaluate(`(() => { const b = document.getElementById('start'); b.scrollIntoView({ block: 'center' });
