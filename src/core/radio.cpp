@@ -18,6 +18,7 @@ using songcore::PhraseStep;
 using songcore::Project;
 
 void (*audio_section_hook)(bool) = nullptr;
+uint32_t solo_mask = ~0u;
 
 namespace {
 
@@ -61,6 +62,11 @@ PhraseStep to_step(const Cell& c, int bank) {
     for (int i = 0; i < 2; ++i) {
         s.fx[static_cast<size_t>(i)].type = fx_code(c.fx[i]);
         s.fx[static_cast<size_t>(i)].value = c.fx[i] ? c.val[i] : 0;
+    }
+    // A muted note is a note-off: velocity 0 still sounds.
+    if (c.note >= 0 && !(solo_mask >> c.inst & 1)) {
+        s.note = songcore::Note::OFF();
+        s.fx = {};
     }
     return s;
 }
