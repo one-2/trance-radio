@@ -11,6 +11,14 @@ The generator is code, not a language model. It uses no tokens while it runs.
 on the beat. It plays with the screen off; Stop is also in the notification. A call or another player
 stops it. A new station starts at once. arm64 only, Android 8 or later.
 
+Web page and app: each station plays like a real one. At the load it is 10 to 70 minutes into its programme,
+at a random point, and it plays on while another station is heard or the radio is stopped. A join starts on
+a 16th step without audio from before it, so the reverb, the delay and a held chord are missing at first.
+
+If the sound clicks, look for a count: "Late buffers" under the web unit, "Audio underruns" at the bottom of
+the app. It shows only above 0. Without a count the click has another cause. On the web, `?route=direct`
+plays without the `<audio>` element, to compare on a device (background play may then differ).
+
 To install, add `https://github.com/one-2/trance-radio` to
 [Obtainium](https://github.com/ImranR98/Obtainium) and turn on "Include prereleases".
 

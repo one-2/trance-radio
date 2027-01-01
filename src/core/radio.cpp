@@ -8,6 +8,7 @@
 #include "songcore/effect_codes.h"
 #include "songcore/project_io.h"
 #include "songcore/project_ops.h"
+#include "songcore/timing.h"
 
 namespace radio {
 
@@ -182,7 +183,12 @@ bool check_profiles(std::string& error) {
     return true;
 }
 
-Radio::Radio(uint64_t seed, std::string saveDir, int profile)
+int64_t station_start(uint64_t seed, int profile) {
+    Rng r(seed ^ (0xD1B54A32D192ED03ULL * static_cast<uint64_t>(profile + 1)));
+    return static_cast<int64_t>(r.between(10 * 60, 70 * 60)) * RATE;
+}
+
+Radio::Radio(uint64_t seed, std::string saveDir, int profile, int64_t from)
     : engine_(std::make_unique<AudioEngine>()),
       composer_(seed, profile),
       saveDir_(std::move(saveDir)),
@@ -195,8 +201,21 @@ Radio::Radio(uint64_t seed, std::string saveDir, int profile)
     controls_.profile = profile;
     setup_project();
     compose_into(0);
-    enter_slot(0);
-    host_->play_song(0);
+    // The units before `from`: composed as if they had played, never heard.
+    int slot = 0;
+    const auto step_frames = [&] { return songcore::frames_per_step(slots_[slot]->bpm, RATE); };
+    int64_t left = from > 0 ? from : 0;
+    while (left >= BARS * STEPS * step_frames()) {
+        left -= BARS * STEPS * step_frames();
+        remember(slot);
+        slot = 1 - slot;
+        compose_into(slot);
+    }
+    const int steps = static_cast<int>(left / step_frames());
+    enter_slot(slot);
+    bar_ = steps / STEPS;
+    step_ = steps % STEPS;
+    host_->play_song(slot, steps);
 }
 
 Radio::~Radio() { host_->stop(); }
@@ -378,11 +397,16 @@ void Radio::enter_slot(int slot) {
     bar_ = step_ = 0;
     const Unit& u = *slots_[slot];
     apply_patch(u);
-    (*history_)[static_cast<size_t>(unitsStarted_ % SAVE_UNITS)] = u;
-    historyBank_[static_cast<size_t>(unitsStarted_ % SAVE_UNITS)] = static_cast<uint8_t>(slotBank_[slot]);
-    ++unitsStarted_;
+    remember(slot);
     if (skipApplied_) skipRequested_ = false;
     compose_into(1 - slot);
+}
+
+// The history that save() writes.
+void Radio::remember(int slot) {
+    (*history_)[static_cast<size_t>(unitsStarted_ % SAVE_UNITS)] = *slots_[slot];
+    historyBank_[static_cast<size_t>(unitsStarted_ % SAVE_UNITS)] = static_cast<uint8_t>(slotBank_[slot]);
+    ++unitsStarted_;
 }
 
 void Radio::update_position() {

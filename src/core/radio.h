@@ -44,9 +44,15 @@ bool check_profiles(std::string& error);
 // Set by the program that hosts the radio: true while the engine's audio code runs.
 extern void (*audio_section_hook)(bool inside);
 
+// Where a station is in its programme when the listener's program loads: 10 to 70 minutes in, in frames.
+// The apps add the time since the load, so each station plays on while another one is heard.
+int64_t station_start(uint64_t seed, int profile);
+
 class Radio {
   public:
-    Radio(uint64_t seed, std::string saveDir, int profile = 0);
+    // `from` starts the programme that many frames in. The generator runs to there without audio, so
+    // the start is on a 16th step and the reverb, the delay and a held note are missing at first.
+    Radio(uint64_t seed, std::string saveDir, int profile = 0, int64_t from = 0);
     ~Radio();
 
     // Interleaved stereo float at RATE. `frames` is a multiple of BLOCK.
@@ -76,6 +82,7 @@ class Radio {
     void load_bank(int bank, int profile);
     void load_sample(int id, const std::string& name);
     void enter_slot(int slot);
+    void remember(int slot);
     void apply_patch(const Unit& u);
     void update_position();
     bool save(int bars, const std::string& name, int& savedBars, std::string& error);

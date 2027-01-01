@@ -12,7 +12,7 @@ object Native {
     }
 
     external fun stations(): Array<String>
-    external fun create(seed: Long, station: Int, cache: String): Long
+    external fun create(seed: Long, station: Int, since: Double, cache: String): Long
     external fun render(session: Long, out: FloatArray)
     external fun destroy(session: Long)
 

@@ -12,6 +12,7 @@ const BUTTON = 52, MONKEY = { tall: 180, wide: 200 }, FEET = 496.5 / 512;   // a
 let names = [], titles = [];
 let station = 0, mode = 0, playing = false, seed = 0;
 let player = null, state = null;       // state: the newest that is heard, of the station chosen
+const loaded = Date.now();             // every station has played since now
 let face = null, size = null, wide = false, held = 0;
 const samples = new Float32Array(SAMPLES);
 const canvas = $('face').getContext('2d');
@@ -49,7 +50,13 @@ function toggle() {
   buttons[PLAY].setAttribute('aria-label', playing ? 'Stop' : 'Play');
   if (!player) return begin();
   if (playing) player.resume(); else { player.pause(); pose(1); }
-  $('status').textContent = playing ? 'Playing' : 'Stopped';
+  status();
+}
+
+// Late buffers are shown only when there are some: a click without them has another cause.
+function status() {
+  const late = window.radioGaps ? ` Late buffers: ${window.radioGaps}` : '';
+  $('status').textContent = (playing ? 'Playing' : 'Stopped') + late;
 }
 
 function begin() {
@@ -64,7 +71,7 @@ function begin() {
     onPause: () => { if (playing) toggle(); },
   });
   player.resume();
-  worker.postMessage({ type: 'start', seed, profile: station });
+  worker.postMessage({ type: 'start', seed, loaded, profile: station });
 }
 
 buttons[PLAY].onclick = toggle;
@@ -129,7 +136,7 @@ function show(s) {
   $('section').textContent = `${s.section} ${s.unit_in_section}/${s.section_units}, bar ${s.bar}/8`;
   $('bpm').textContent = s.bpm;
   $('key').textContent = s.key;
-  $('status').textContent = 'Playing';
+  status();
 }
 
 // The clap, the text and the picture follow what is heard now, not what is rendered.

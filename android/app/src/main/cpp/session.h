@@ -36,8 +36,9 @@ inline uint64_t g_stateCount = 0;
 
 class Session {
   public:
-    // `station` is the radio's profile index.
-    Session(uint64_t seed, int station) : radio_(seed, ".", station), station_(station - radio::FIRST_STATION) {
+    // `station` is the radio's profile index, `from` the frame of its programme to start at.
+    Session(uint64_t seed, int station, int64_t from = 0)
+        : radio_(seed, ".", station, from), station_(station - radio::FIRST_STATION) {
         const std::lock_guard<std::mutex> lock(g_mutex);
         g_clock = radio::BeatClock();
         g_frames = 0;

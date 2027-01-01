@@ -46,6 +46,17 @@ endif()
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/engine/native/CMakeLists.txt")
     message(FATAL_ERROR "engine/ is empty: run `sh tools/fetch-engine.sh`")
 endif()
+# One change to the engine's source. It has 8 voices, and the radio plays on all 8 tracks: with none free, a
+# new note took the slot of the note it had just begun to fade, which cut that note at a block edge, an
+# audible click (tests/test_radio.cpp). 16 holds a sounding and a fading voice for every track.
+set(voices_file "${CMAKE_CURRENT_SOURCE_DIR}/engine/native/audio-defs.h")
+file(READ "${voices_file}" voices)
+if(voices MATCHES "const int MAX_VOICES = 8;")
+    string(REPLACE "const int MAX_VOICES = 8;" "const int MAX_VOICES = 16;" voices "${voices}")
+    file(WRITE "${voices_file}" "${voices}")
+elseif(NOT voices MATCHES "const int MAX_VOICES = 16;")
+    message(FATAL_ERROR "engine/native/audio-defs.h: MAX_VOICES is not 8. Check this change against the new engine.")
+endif()
 add_subdirectory(engine/native native EXCLUDE_FROM_ALL)
 # The engine builds with -ffast-math on ARM only. Here it does on x86 and WebAssembly too: the chords cost
 # CPU, and this takes a few percent back. Its files that need IEEE rounding (MONO, the decoders) turn it
@@ -102,6 +113,11 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test-headunit PRIVATE headunit radiocore)
     target_include_directories(test-headunit PRIVATE src/core)
     target_compile_options(test-headunit PRIVATE -Wall -Wextra -Werror)
+
+    add_executable(test-radio EXCLUDE_FROM_ALL tests/test_radio.cpp)
+    target_link_libraries(test-radio PRIVATE radiocore)
+    target_include_directories(test-radio PRIVATE src/core)
+    target_compile_options(test-radio PRIVATE -Wall -Wextra -Werror)
 
     add_executable(test-screen EXCLUDE_FROM_ALL tests/test_screen.cpp)
     target_link_libraries(test-screen PRIVATE radioscreen)

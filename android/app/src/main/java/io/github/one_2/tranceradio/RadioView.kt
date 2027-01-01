@@ -8,8 +8,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.view.View
+import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.TextView
 import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.min
@@ -30,6 +32,13 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
             setOnClickListener { onButton(i) }
         }
     }
+    // Shown only when above 0, so that an underrun can be told from another cause of a click.
+    private val late = TextView(context).apply {
+        gravity = Gravity.CENTER
+        textSize = 11f
+        setTextColor(0xFF9999AA.toInt())
+    }
+    private var shownUnderruns = 0
     private var geometry = Native.faceLayout(false)
     private var wide = false
 
@@ -37,6 +46,7 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         addView(unit)
         addView(monkey)
         buttons.forEach { addView(it) }
+        addView(late)
         describe()
     }
 
@@ -77,6 +87,8 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
         val top = (side * FEET).roundToInt() + max(0, (down - h - (side * FEET).roundToInt()) / 2)
 
         place(unit, left, top, w, h)
+        val line = (18 * resources.displayMetrics.scaledDensity).roundToInt()
+        place(late, 0, down - line, across, line)
         val m = side.roundToInt()
         place(monkey, (across - m) / 2, top - (side * FEET).roundToInt(), m, m)
         buttons.forEachIndexed { i, button ->
@@ -119,6 +131,11 @@ class RadioView(context: Context, private val onButton: (Int) -> Unit) : ViewGro
             bitmap!!.copyPixelsFromBuffer(buffer)
             to.set(0, 0, width, height)
             canvas.drawBitmap(bitmap!!, null, to, paint)
+            val underruns = Player.underruns
+            if (underruns != shownUnderruns) {
+                shownUnderruns = underruns
+                late.post { late.text = if (underruns > 0) context.getString(R.string.underruns, underruns) else "" }
+            }
             postInvalidateOnAnimation()
         }
     }
