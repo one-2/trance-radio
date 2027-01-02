@@ -194,7 +194,9 @@ static void reader() {
     std::string error;
     const char* bad[] = {"", "name = x\n", "nonsense\n", "[inst tuba]\n", "[part kick]\npattern = x...\n",
                          "bpm = 140 130\n", "modes = funk:10\n", "[section drop]\nplay = kick@soon\n",
-                         "[vary]\nseq = 10 20\n", "chords = 0 1 2\n", "[inst bass]\nvolume = 100\n"};
+                         "[vary]\nseq = 10 20\n", "chords = 0 1 2\n", "[inst bass]\nvolume = 100\n",
+                         "chords = 0 1 2 b3\n", "chords = 0 1 2 7M\n", "harmony = modal\n",
+                         "[section drop]\nkey_shift = 12\n"};
     for (const char* text : bad) CHECK(!parse_profile(text, p, error) && !error.empty(), "a wrong file is refused");
 }
 
@@ -269,6 +271,89 @@ static void per_profile(int profile) {
     // Long evolving sequences: inside a section, one unit's sequence is rarely the last one's.
     if (def.parts[P_SEQ].evolve) CHECK(sequenceChanged * 10 >= sequencePairs * 9, "the sequence keeps changing");
     std::printf("%-16s %d units, sequence changed in %d of %d\n", def.name.c_str(), N, sequenceChanged, sequencePairs);
+}
+
+// ── chord harmony ──
+
+// Pitch classes above the key that fit while chord `i` of a unit sounds: natural minor, where each
+// chord tone outside it takes the place of its natural neighbour (G# for G, F# for F, C# for C, Bb for B).
+static std::set<int> fitting(const Unit& u, int i) {
+    static const std::vector<int> TONES[13] = {{0, 4, 7},     {0, 3, 7},     {0, 2, 7},     {0, 5, 7},     {0, 3, 6},
+                                               {0, 4, 8},     {0, 4, 7, 11}, {0, 3, 7, 10}, {0, 4, 7, 10}, {0, 4, 7, 9},
+                                               {0, 3, 7, 9},  {0, 4, 7, 14}, {0, 3, 7, 14}};
+    std::set<int> s{0, 2, 3, 5, 7, 8, 10};
+    for (int t = 0; t < 3; ++t) {
+        const int pc = (u.chordRoot[i] + TONES[u.chordType[i]][static_cast<size_t>(t)]) % 12;
+        if (pc == 11) s.erase(10);
+        if (pc == 9) s.erase(8);
+        if (pc == 4) s.erase(3);
+        if (pc == 1) s.erase(2);
+        s.insert(pc);
+    }
+    // Every tone of the chord, the colours too, must be in that scale.
+    for (int interval : TONES[u.chordType[i]])
+        if (!s.count((u.chordRoot[i] + interval) % 12)) return {};
+    return s;
+}
+
+static void chord_harmony() {
+    auto u = std::make_unique<Unit>();
+    Controls k;
+    int tested = 0;
+    for (int profile = 0; profile < static_cast<int>(profiles().size()); ++profile) {
+        const Profile& def = profiles()[static_cast<size_t>(profile)];
+        if (!def.chordHarmony) continue;
+        ++tested;
+        long units = 0, outsideChord = 0, shifted = 0, notes = 0;
+        std::set<std::string> progressions;
+        for (uint64_t seed = 1; seed <= 300; ++seed) {
+            Composer c(seed, profile);
+            for (int i = 0; i < 200; ++i, ++units) {
+                const int home = c.state().key;
+                const uint32_t cycle = c.state().cycle;
+                c.compose(*u, k);
+                CHECK(u->cycle == cycle, "a unit belongs to the cycle that was current");
+                CHECK(u->mode == MINOR, "minor is the home");
+                CHECK(u->chordRoot[0] == 0 && (u->chordType[0] == 1 || u->chordType[0] == 7 || u->chordType[0] == 12),
+                      "a progression starts on the minor tonic");
+                CHECK((u->key != home) == (u->section == BREAKDOWN), "the breakdown, and only it, changes key");
+                shifted += u->key != home;
+                bool outside = false;
+                std::string prog;
+                for (int ch = 0; ch < 4; ++ch) {
+                    prog += std::to_string(u->chordRoot[ch]) + "." + std::to_string(u->chordType[ch]) + " ";
+                    const std::set<int> fit = fitting(*u, ch);
+                    CHECK(!fit.empty(), "the chord's colour fits its scale");
+                    for (int pc : fit) outside = outside || !std::set<int>{0, 2, 3, 5, 7, 8, 10}.count(pc);
+                    for (int bar = 2 * ch; bar < 2 * ch + 2; ++bar)
+                        for (int t = T_BASS; t < TRACKS; ++t)
+                            for (int s = 0; s < STEPS; ++s) {
+                                const Cell& cell = u->cells[t][bar][s];
+                                if (cell.note < 0 || cell.inst == I_RISER) continue;
+                                ++notes;
+                                CHECK(fit.count((cell.note - u->key + 120) % 12), "a note fits the chord and the key");
+                                if (t == T_PAD || cell.fx[0] == FXN_CHORD)
+                                    CHECK((cell.note - u->key + 120) % 12 == u->chordRoot[ch], "pad and stab on the chord's root");
+                            }
+                }
+                outsideChord += outside;
+                progressions.insert(prog);
+            }
+        }
+        CHECK(outsideChord * 3 >= units, "at least a third of the units leave the key in a chord");
+        CHECK(progressions.size() >= 5, "several progressions");
+        std::printf("%-16s 300 seeds, %ld units, %ld notes checked, outside chord in %ld, other key in %ld, %zu progressions\n",
+                    def.name.c_str(), units, notes, outsideChord, shifted, progressions.size());
+        // A set key stays, in the breakdown too.
+        Controls fixed;
+        fixed.key = 4;
+        Composer c(5, profile);
+        for (int i = 0; i < 200; ++i) {
+            c.compose(*u, fixed);
+            CHECK(u->key == 4, "a set key stays");
+        }
+    }
+    CHECK(tested == 3, "three profiles use chord harmony");
 }
 
 // Numbers measured on the generated units, one set per profile.
@@ -376,6 +461,7 @@ int main() {
     reader();
     for (int p = 0; p < static_cast<int>(profiles().size()); ++p) per_profile(p);
     profiles_differ();
+    chord_harmony();
     switching();
     determinism();
     long_run(1);

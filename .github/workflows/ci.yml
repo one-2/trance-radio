@@ -149,7 +149,7 @@ jobs:
           mkdir -p site
           cp web/index.html web/page.js web/worker.js build-web/trance.js build-web/trance.wasm site/
           cp LICENSE NOTICE.md engine.pin site/
-          cp engine/native/synths/va/mono/sh101/LICENSE site/LICENSE-AGPL-3.0.txt
+          cp engine/native/synths/va/mono/mz101/LICENSE site/LICENSE-AGPL-3.0.txt
           cp engine/CREDITS.md site/ENGINE-CREDITS.md
           cp -r engine/docs/licenses site/engine-licenses
           cp engine/THIRD-PARTY-NOTICES.md site/ENGINE-THIRD-PARTY-NOTICES.md

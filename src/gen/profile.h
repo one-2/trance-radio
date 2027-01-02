@@ -16,6 +16,14 @@ enum Part { P_KICK, P_CLAP, P_HATS, P_BASS, P_SEQ, P_PAD, P_LEAD, P_STAB, P_SEQ2
 
 constexpr int SEQ_MAX = 32;   // steps of a sequence
 
+// A chord of a progression is one int: the scale degree, a quality and a flat. Without `harmony =
+// chord` it is the plain degree.
+enum ChordQuality { Q_SCALE, Q_MAJOR, Q_MINOR };
+constexpr int chord_code(int degree, int quality, bool flat) { return degree | quality << 4 | (flat ? 64 : 0); }
+constexpr int chord_degree(int code) { return code & 15; }
+constexpr int chord_quality(int code) { return (code >> 4) & 3; }
+constexpr bool chord_flat(int code) { return (code & 64) != 0; }
+
 // From which point of a section a part plays.
 struct PlayRule {
     bool on = false;
@@ -34,6 +42,7 @@ struct SectionDef {
     bool padHold = false;            // held chords here, whatever the pad's pattern
     int  padVol = 0x48, leadVol = 0x60;
     int  reverbWet = 0x60, delayWet = 0x58;
+    std::vector<int> keyShift;       // semitones above the key, one per cycle; empty = no key change
 };
 
 struct PartDef {
@@ -101,7 +110,8 @@ struct Profile {
     std::array<int, MODES> modeWeight{};
     std::vector<int> keyMoves{7};
     std::vector<int> walk;                          // chord walk: degrees to choose from
-    std::vector<std::array<int, 4>> progressions;   // else one of these
+    std::vector<std::array<int, 4>> progressions;   // else one of these, as chord codes
+    bool chordHarmony = false;                      // every pitched part takes the notes of the current chord's scale
     std::vector<int> form;                          // Section values
     std::array<SectionDef, SECTIONS> sections{};
     std::array<PartDef, PARTS> parts{};

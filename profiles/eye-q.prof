@@ -7,10 +7,16 @@ title = Early 1990s Frankfurt, melodic and layered (after the Eye Q label)
 bpm = 130 136
 bpm_set = 128 142
 bpm_drift = 1
-modes = harmonic-minor:50 minor:35 dorian:15
+modes = minor:100
 key_moves = 7 5 3 8
 form = intro build drop breakdown build drop
-chords = walk 5 3 6 2 4 5 3
+harmony = chord
+chords = 0 5 2 6
+chords = 0 5 3 4M
+chords = 0 3 5 4M
+chords = 0 6 5 4M
+chords = 0 2 3 4M
+chords = 0 5 b1M 4M
 
 [section intro]
 units = 2 3
@@ -37,6 +43,7 @@ reverb_wet = 70
 
 [section breakdown]
 units = 3 4
+key_shift = 3 5
 play = pad lead bass@last
 crash = on
 pad_vol = 70

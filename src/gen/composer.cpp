@@ -15,10 +15,40 @@ constexpr int SCALE[MODES][7] = {
 };
 
 // Semitones above the key of scale step `d` (any integer).
-int scale_semi(int mode, int d) {
+int scale_semi(const int* scale, int d) {
     int oct = d / 7, i = d % 7;
     if (i < 0) { i += 7; --oct; }
-    return SCALE[mode][i] + 12 * oct;
+    return scale[i] + 12 * oct;
+}
+int scale_semi(int mode, int d) { return scale_semi(SCALE[mode], d); }
+
+// The notes that every pitched part uses while one chord sounds: the key's scale, with the chord's
+// root, third and fifth written over it. A major V thus brings the raised seventh with it, and no
+// part keeps the natural one.
+std::array<int, 7> chord_scale(int mode, int code) {
+    std::array<int, 7> s{};
+    for (int i = 0; i < 7; ++i) s[static_cast<size_t>(i)] = SCALE[mode][i];
+    const int d = chord_degree(code), quality = chord_quality(code);
+    const int root = scale_semi(mode, d) - (chord_flat(code) ? 1 : 0);
+    int third = quality == Q_MAJOR ? 4 : 3;
+    if (quality == Q_SCALE) third = scale_semi(mode, d + 2) - scale_semi(mode, d) >= 4 ? 4 : 3;
+    const int tones[3] = {root, root + third, root + 7};
+    for (int i = 0; i < 3; ++i) s[static_cast<size_t>((d + 2 * i) % 7)] = (tones[i] + 12) % 12;
+    return s;
+}
+
+// The pad's chord from a chord scale. A colour that the scale does not hold becomes a plain triad.
+int chord_in_scale(const std::array<int, 7>& s, int d, int kind) {
+    const auto above = [&](int steps) { return scale_semi(s.data(), d + steps) - scale_semi(s.data(), d); };
+    const bool major = above(2) == 4;
+    if (kind == 1) {
+        const int seventh = above(6);
+        if (seventh == 10) return major ? 8 : 7;
+        if (seventh == 11 && major) return 6;
+    }
+    if (kind == 2 && above(1) == 2) return major ? 11 : 12;
+    if (kind == 3 && above(1) == 2) return 2;
+    return major ? 0 : 1;
 }
 
 // The CHD chord the scale puts on degree `d`: 0 major, 1 minor, 4 diminished, 5 augmented.
@@ -238,6 +268,15 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
         return (pos * BARS * STEPS + bar * STEPS + step) * 256 / (len * BARS * STEPS);
     };
 
+    // The scale and the root's scale degree of each chord. Without chord harmony: the key's own scale.
+    std::array<std::array<int, 7>, 4> scales{};
+    std::array<int, 4> degrees{};
+    for (size_t i = 0; i < 4; ++i) {
+        degrees[i] = p.chordHarmony ? chord_degree(m.degree[i]) : m.degree[i];
+        if (p.chordHarmony) scales[i] = chord_scale(u.mode, m.degree[i]);
+        else std::copy(SCALE[u.mode], SCALE[u.mode] + 7, scales[i].begin());
+    }
+
     // ── drums ──
     const std::string* kick = pattern(P_KICK);
     const std::string* clap = pattern(P_CLAP);
@@ -270,7 +309,12 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
             if (b == '-') {
                 off(u, T_BASS, bar, step, I_BASS);
             } else if (b != '.') {
-                int up = b == 'o' ? 12 : b == '5' ? 7 : b == 'b' ? scale_semi(u.mode, 6) : 0;
+                const size_t ch = static_cast<size_t>(bar / 2);
+                // `b`: the key's seventh above the root; with chord harmony, the chord scale's own seventh.
+                const int seventh = p.chordHarmony ? scale_semi(scales[ch].data(), degrees[ch] + 6) -
+                                                         scale_semi(scales[ch].data(), degrees[ch])
+                                                   : scale_semi(u.mode, 6);
+                int up = b == 'o' ? 12 : b == '5' ? 7 : b == 'b' ? seventh : 0;
                 if (b == 'x' && step % 4 == 3 && (m.jump & (1 << beat))) up = 12;
                 put(u, T_BASS, bar, step, playable(root + up), I_BASS, p.parts[P_BASS].vol + (b == 'X' ? 0x18 : 0));
                 bassSilent = false;
@@ -302,7 +346,7 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
             if (!sounds(P_PAD, bar, step)) continue;
             const bool fixedStart = !gate && bar % 2 == 0 && step == 0;
             const char g = gate ? (*gate)[static_cast<size_t>(step)] : '.';
-            if (g == '-') {
+            if (g == '-' || (p.chordHarmony && g == '.' && !fixedStart && bar % 2 == 0 && step == 0)) {
                 off(u, T_PAD, bar, step, I_PAD);
             } else if (fixedStart || g != '.') {
                 const int chord = bar / 2;
@@ -323,7 +367,8 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
         const int inst = which == 0 ? I_ACID : I_STAB;
         const PartDef& d = p.parts[static_cast<size_t>(part)];
         if (!sec.play[static_cast<size_t>(part)].on) {
-            if (which == 0) off(u, track, 0, 0, inst);
+            // With chord harmony the second line ends here too: its last note may not fit the next chord.
+            if (which == 0 || (p.chordHarmony && !sec.play[P_STAB].on)) off(u, track, 0, 0, inst);
             continue;
         }
         SeqLine line = lines.seq[which];
@@ -340,7 +385,8 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
         if (d.evolve) lines.seq[which] = line;
         bool played = false;
         for (int bar = 0; bar < BARS; ++bar) {
-            const int degree = d.followChord ? m.degree[bar / 2] : 0;
+            const int degree = d.followChord ? degrees[static_cast<size_t>(bar / 2)] : 0;
+            const int* scale = scales[static_cast<size_t>(bar / 2)].data();
             for (int step = 0; step < STEPS; ++step) {
                 if (!sounds(part, bar, step)) continue;
                 const uint64_t t = s_.sixteenths + static_cast<uint64_t>(bar * STEPS + step);
@@ -354,7 +400,7 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
                     off(u, track, bar, step, inst);
                     continue;
                 }
-                const int note = in_octave(u.key, d.low) + scale_semi(u.mode, degree + line.step[i]);
+                const int note = in_octave(u.key, d.low) + scale_semi(scale, degree + line.step[i]);
                 put(u, track, bar, step, playable(note), inst, line.accent[i] ? d.vol + 0x2C : d.vol);
                 if (sec.lpfFrom >= 0)
                     fx(u, track, bar, step, 0, FXN_LPF, sec.lpfFrom + (sec.lpfTo - sec.lpfFrom) * progress(bar, step) / 256);
@@ -370,7 +416,8 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
     const PartDef& lead = p.parts[P_LEAD];
     bool leadPlayed = false;
     for (int bar = 0; bar < BARS; ++bar) {
-        const int degree = m.degree[bar / 2];
+        const int degree = degrees[static_cast<size_t>(bar / 2)];
+        const int* scale = scales[static_cast<size_t>(bar / 2)].data();
         for (int step = 0; step < STEPS; ++step) {
             if (!sounds(P_LEAD, bar, step)) continue;
             const int i = (bar % 2) * STEPS + step;
@@ -390,12 +437,12 @@ void Composer::arrange(Unit& u, const Controls& c, Rng& rng, Lines& lines) const
             }
             if (sec.leadThin && step % 2 != 0) d = REST;
             if (d >= 0 && (step % 4 == 0 || rng.chance(40 + density))) {
-                const int note = in_octave(u.key, lead.low) + scale_semi(u.mode, degree + d);
+                const int note = in_octave(u.key, lead.low) + scale_semi(scale, degree + d);
                 put(u, T_LEAD, bar, step, playable(note > 88 ? note - 12 : note), I_LEAD,
                     step % 4 == 0 ? sec.leadVol : sec.leadVol * 3 / 4);
                 if (lead.delay) fx(u, T_LEAD, bar, step, 0, FXN_DELAY, lead.delay);
                 leadPlayed = true;
-            } else if (lead.gate && i % lead.gate == 0) {
+            } else if ((lead.gate && i % lead.gate == 0) || (p.chordHarmony && bar % 2 == 0 && step == 0)) {
                 off(u, T_LEAD, bar, step, I_LEAD);
             }
         }
@@ -486,6 +533,10 @@ void Composer::compose(Unit& u, const Controls& c, bool advanceForm, int section
     u.profile = s_.profile;
     u.bpm = c.bpm ? clampi(c.bpm, p.bpmSetLo, p.bpmSetHi) : s_.bpm;
     u.key = c.key >= 0 ? c.key % 12 : s_.key;
+    // A key change for one section. The next section is back in the cycle's key. A set key stays.
+    const auto& shift = p.sections[static_cast<size_t>(u.section)].keyShift;
+    if (c.key < 0 && !shift.empty())
+        u.key = (u.key + shift[mix(mix(s_.seed, name_hash(p.name)), 0x30000ULL + s_.cycle) % shift.size()]) % 12;
     u.mode = c.mode >= 0 ? c.mode % MODES : s_.mode;
 
     const SectionDef& sec = p.sections[static_cast<size_t>(u.section)];
@@ -498,8 +549,15 @@ void Composer::compose(Unit& u, const Controls& c, bool advanceForm, int section
             u.patch.vary[i] = static_cast<uint8_t>(clampi(u.patch.vary[i] + (c.energy - 60) / 2 + u.unitInSection * 4, 0, 255));
     for (int i = 0; i < 4; ++i) {
         const int d = s_.motifs.degree[i];
-        u.chordRoot[i] = static_cast<uint8_t>(scale_semi(u.mode, d) % 12);
-        u.chordType[i] = static_cast<uint8_t>(pad_chord(u.mode, d, p.parts[P_PAD].chordKind));
+        const int kind = p.parts[P_PAD].chordKind;
+        if (p.chordHarmony) {
+            const auto scale = chord_scale(u.mode, d);
+            u.chordRoot[i] = static_cast<uint8_t>(scale[static_cast<size_t>(chord_degree(d))]);
+            u.chordType[i] = static_cast<uint8_t>(chord_in_scale(scale, chord_degree(d), kind));
+        } else {
+            u.chordRoot[i] = static_cast<uint8_t>(scale_semi(u.mode, d) % 12);
+            u.chordType[i] = static_cast<uint8_t>(pad_chord(u.mode, d, kind));
+        }
     }
 
     const uint64_t recent = std::min<uint64_t>(s_.hashCount, UNIT_HISTORY);
