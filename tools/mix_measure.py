@@ -264,7 +264,7 @@ def report(result):
 
 # The targets. docs/MIXING.md gives the reason for each.
 TARGET_LUFS, TOLERANCE = -14.0, 0.5
-NO_DRUMS = {"berlin-school"}
+NO_DRUMS = {"tangerine-dream"}
 FEATURED_PAD = {"shingo-nakamura"}
 
 
