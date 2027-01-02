@@ -96,7 +96,7 @@ grid = 4
 [inst kick]
 type = SAMPLE
 sample = Kicks/bd_klub.flac
-volume = 71
+volume = 6A
 reverb = 00
 low_cut = 30
 
@@ -154,7 +154,7 @@ RESO = 30
 ENV = 48
 DECAY = 30
 SUSTN = 30
-low_cut = 55
+low_cut = 60
 bell = 80 9
 
 [inst seq]

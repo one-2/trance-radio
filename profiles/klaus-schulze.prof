@@ -18,7 +18,7 @@ chords = 0 0 0 0
 chords = 0 0 0 0
 chords = 0 0 3 3
 chords = 0 0 4 0
-limiter = 5C
+limiter = 46
 
 [section intro]
 units = 5 7
@@ -51,15 +51,15 @@ units = 3 5
 play = pad bass lead seq@1
 lpf = 80 08
 pad_hold = on
-pad_vol = 24
-lead_vol = 44
+pad_vol = 1C
+lead_vol = 38
 reverb_wet = A0
 delay_wet = 78
 
 [part bass]
 pattern = x...............
-low = 28
-vol = 48
+low = 33
+vol = 27
 
 [part seq]
 low = 36
@@ -154,7 +154,7 @@ CUTOFF = 60
 ATK = 90
 SUS = FF
 REL = 7C
-low_cut = 35
+low_cut = 45
 
 [inst seq]
 type = MONO
