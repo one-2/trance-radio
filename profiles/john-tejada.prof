@@ -17,7 +17,7 @@ chords = 0 0 0 0
 chords = 0 0 3 3
 chords = 0 5 3 4
 chords = 0 0 5 6
-limiter = FF
+limiter = EE
 
 [section intro]
 units = 2 3
@@ -40,9 +40,9 @@ delay_wet = 40
 
 [section breakdown]
 units = 2 2
-play = bass pad lead hats
+play = bass@last pad lead hats
 pad_vol = 44
-lead_vol = 24
+lead_vol = 34
 reverb_wet = 38
 delay_wet = 50
 
@@ -205,7 +205,7 @@ low_cut = 250
 
 [inst lead]
 type = POLY
-volume = E6
+volume = 5C
 delay = 30
 reverb = 30
 chorus = 30
