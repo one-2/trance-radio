@@ -17,7 +17,7 @@ chords = 0 0 0 0
 chords = 0 0 3 3
 chords = 0 0 3 4
 chords = 0 3 4 3
-limiter = FF
+limiter = F4
 
 [section intro]
 units = 1 2
@@ -30,7 +30,7 @@ play = kick hats bass seq clap@1
 [section drop]
 units = 4 5
 play = kick clap hats bass seq lead@1 seq2@2
-lead_vol = 74
+lead_vol = 7F
 reverb_wet = 20
 delay_wet = 28
 
@@ -178,7 +178,7 @@ low_cut = 50
 
 [inst seq]
 type = MONO
-volume = DF
+volume = F4
 reverb = 10
 OSC = F0
 CUTOFF = 60
@@ -188,7 +188,7 @@ DECAY = 28
 SUSTN = 00
 pan = 58
 low_cut = 150
-ATTACK = 20
+ATTACK = 30
 
 [inst pad]
 type = POLY
@@ -206,16 +206,16 @@ low_cut = 250
 type = MACRO
 model = VOWL
 timbre = 100
-color = 150
-hold = 130
+color = 160
+hold = 220
 decay = 60
-volume = CB
+volume = B4
 reverb = 28
-low_cut = 260
+low_cut = 350
 
 [inst stab]
 type = POLY
-volume = A1
+volume = E0
 SWITCH = 10
 low_cut = 150
 
